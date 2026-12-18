@@ -1,7 +1,7 @@
 {
   "name": "blue-horizon-isles",
-  "version": "2.0.0",
-  "description": "蔚蓝浮岛：大航海纪元 — 原创海洋经营、深海探索与免费 P2P 联机 H5/安卓示例项目",
+  "version": "3.0.0",
+  "description": "蔚蓝浮岛：大航海纪元 v5.0 星海交响版 — 原创海洋经营、深海探索、自适应交响 BGM 与免费 P2P 联机 H5/安卓示例项目",
   "private": true,
   "scripts": {
     "preview": "npx serve www",

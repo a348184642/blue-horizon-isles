@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蔚蓝浮岛：大航海纪元 · 旗舰3D立绘与祈愿联机版</title>
+  <title>蔚蓝浮岛：大航海纪元 · 旗舰3D立绘与星海交响版</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon.png">
   <link rel="apple-touch-icon" href="./icon.png">
@@ -182,8 +182,91 @@
   </style>
   <!-- 本地预编译的 Tailwind CSS（原 cdn.tailwindcss.com 运行时生成，已离线化；放在自定义样式之后以保持原有层叠顺序） -->
   <link rel="stylesheet" href="./tailwind.css">
+  <!-- v5.0 Cinematic UI FX & Lore Codex Styles -->
+  <style id="bh-v5-fx">
+    /* ---- Screen flash / vignette ---- */
+    .v5-flash { opacity: 0; mix-blend-mode: screen; will-change: opacity; }
+    .v5-flash.v5-go { animation: v5FlashAnim 0.62s ease-out forwards; }
+    @keyframes v5FlashAnim { 0% { opacity: 0; } 10% { opacity: 0.85; } 100% { opacity: 0; } }
+    .v5-vignette { background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 50%, rgba(2,8,20,0.40) 100%); box-shadow: inset 0 0 110px rgba(2,6,20,0.55); }
+
+    /* ---- Toasts ---- */
+    .v5-toast { backdrop-filter: blur(14px); box-shadow: 0 8px 26px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.22), 0 0 18px -6px rgba(56,189,248,0.55); letter-spacing: 0.2px; }
+
+    /* ---- Header shimmer & level badge aura ---- */
+    .aaa-header { position: relative; }
+    .aaa-header::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1.5px; height: 1.5px; pointer-events: none;
+      background: linear-gradient(90deg, rgba(253,224,71,0) 0%, rgba(253,224,71,0.95) 22%, rgba(255,255,255,0.95) 38%, rgba(56,189,248,0.9) 62%, rgba(253,224,71,0) 100%);
+      background-size: 240% 100%; animation: v5HeaderSweep 5.2s linear infinite; }
+    @keyframes v5HeaderSweep { 0% { background-position: 130% 0; } 100% { background-position: -110% 0; } }
+    #hudLevelBadge { animation: v5BadgeAura 3.2s ease-in-out infinite; }
+    @keyframes v5BadgeAura {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251,191,36,0.0), 0 6px 16px rgba(245,158,11,0.35); }
+      50% { box-shadow: 0 0 16px 2px rgba(253,224,71,0.65), 0 6px 18px rgba(245,158,11,0.5); }
+    }
+
+    /* ---- Resource pill gains ---- */
+    .v5-gain { display: inline-block; animation: v5GainPop 0.62s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+    @keyframes v5GainPop { 0% { transform: scale(1); } 28% { transform: scale(1.38); color: #ffffff; text-shadow: 0 0 10px rgba(253,224,71,0.95), 0 0 18px rgba(253,224,71,0.6); } 100% { transform: scale(1); text-shadow: 0 0 0 rgba(253,224,71,0); } }
+
+    /* ---- Button ripple ---- */
+    .nav-btn { overflow: hidden; }
+    .genshin-wish-btn { position: relative; overflow: hidden; }
+    .v5-ripple { position: absolute; border-radius: 9999px; pointer-events: none; z-index: 1;
+      background: radial-gradient(circle, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.28) 42%, rgba(255,255,255,0) 70%);
+      animation: v5RippleAnim 0.62s ease-out forwards; }
+    @keyframes v5RippleAnim { 0% { transform: scale(0.1); opacity: 0.85; } 100% { transform: scale(1); opacity: 0; } }
+
+    /* ---- Nav active glow bar ---- */
+    .nav-btn.active::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 22px; height: 2.5px; margin-left: -11px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255,255,255,0), #ffffff, rgba(255,255,255,0)); box-shadow: 0 0 8px rgba(255,255,255,0.95); animation: v5NavGlow 1.6s ease-in-out infinite; }
+    @keyframes v5NavGlow { 0%, 100% { opacity: 0.55; width: 18px; margin-left: -9px; } 50% { opacity: 1; width: 30px; margin-left: -15px; } }
+
+    /* ---- Panel & modal entrance ---- */
+    .v5-panel-enter > * { animation: v5CardIn 0.42s cubic-bezier(0.18, 0.9, 0.3, 1) both; }
+    .v5-panel-enter > *:nth-child(1) { animation-delay: 0.01s; }
+    .v5-panel-enter > *:nth-child(2) { animation-delay: 0.04s; }
+    .v5-panel-enter > *:nth-child(3) { animation-delay: 0.07s; }
+    .v5-panel-enter > *:nth-child(4) { animation-delay: 0.10s; }
+    .v5-panel-enter > *:nth-child(5) { animation-delay: 0.13s; }
+    .v5-panel-enter > *:nth-child(n+6) { animation-delay: 0.16s; }
+    @keyframes v5CardIn { 0% { opacity: 0; transform: translateY(12px) scale(0.975); filter: brightness(1.25); } 100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); } }
+    .v5-title-flash { animation: v5TitleFlash 0.6s ease-out both; }
+    @keyframes v5TitleFlash { 0% { text-shadow: 0 0 0 rgba(253,224,71,0); } 30% { text-shadow: 0 0 14px rgba(253,224,71,0.95), 0 0 24px rgba(251,191,36,0.6); } 100% { text-shadow: 0 0 0 rgba(253,224,71,0); } }
+    #modalRoot > div { animation: v5ModalPop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.12) both; }
+    @keyframes v5ModalPop { 0% { opacity: 0; transform: translateY(16px) scale(0.94); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+
+    /* ---- Ultimate cut-in ---- */
+    .v5-cutin { position: relative; background: linear-gradient(100deg, rgba(6,16,34,0.95) 0%, rgba(32,24,10,0.86) 52%, rgba(6,16,34,0.0) 100%);
+      border-left: 3px solid var(--cutin, #fde047); box-shadow: 0 0 28px -6px var(--cutin, #fde047), 0 12px 28px rgba(0,0,0,0.55); overflow: hidden; }
+    .v5-cutin-beam { position: absolute; inset: -20% -10%; pointer-events: none; mix-blend-mode: screen;
+      background: linear-gradient(112deg, rgba(255,255,255,0) 20%, var(--cutin, #fde047) 44%, rgba(255,255,255,0.85) 50%, var(--cutin, #fde047) 56%, rgba(255,255,255,0) 80%);
+      opacity: 0.55; transform: translateX(-70%); animation: v5BeamSweep 0.85s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+    @keyframes v5BeamSweep { 0% { transform: translateX(-75%); opacity: 0.15; } 45% { opacity: 0.6; } 100% { transform: translateX(75%); opacity: 0; } }
+    .v5-cutin-ring { position: absolute; inset: -5px; border-radius: 9999px; border: 2px solid var(--cutin, #fde047); animation: v5RingPulse 0.95s ease-out forwards; pointer-events: none; }
+    @keyframes v5RingPulse { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
+    .v5-cutin-name { animation: v5NameIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    @keyframes v5NameIn { 0% { opacity: 0; transform: translateX(-22px) skewX(-6deg); letter-spacing: 3px; } 100% { opacity: 1; transform: translateX(0) skewX(0); letter-spacing: normal; } }
+
+    /* ---- Lore Codex ---- */
+    .v5-lore-quote { text-align: center; font-size: 12px; line-height: 1.9; font-weight: 800; letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #fde68a, #ffffff 45%, #7dd3fc); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 6px 0 2px; }
+    .v5-lore-h { display: flex; align-items: center; gap: 7px; margin: 6px 0 4px; padding-bottom: 4px; border-bottom: 1px dashed rgba(251,191,36,0.35); }
+    .v5-lore-h span { font-size: 14px; filter: drop-shadow(0 0 6px rgba(253,224,71,0.55)); }
+    .v5-lore-h h4 { margin: 0; font-size: 12px; font-weight: 900; letter-spacing: 0.6px; color: #fde68a; }
+    .v5-lore-sec { background: linear-gradient(150deg, rgba(12,44,78,0.72), rgba(5,20,40,0.85)); border: 1px solid rgba(103,232,249,0.22); border-left: 3px solid rgba(251,191,36,0.75); border-radius: 14px; padding: 9px 11px 10px; }
+    .v5-lore-sec p { margin: 4px 0 0; font-size: 11.5px; line-height: 1.85; color: #dbeafe; }
+    .v5-lore-card { background: rgba(8,30,56,0.62); border: 1px solid rgba(103,232,249,0.18); border-radius: 12px; padding: 8px 10px; }
+    .v5-lore-tag { font-size: 9px; font-weight: 800; padding: 1px 7px; border-radius: 999px; color: #fde68a; background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.5); white-space: nowrap; }
+    .v5-lore-hero { display: flex; gap: 9px; align-items: flex-start; border-radius: 14px; padding: 8px 9px; }
+    .v5-prologue p { font-size: 12px; line-height: 1.9; color: #dbeafe; }
+    .v5-prologue p:first-of-type + p::first-letter { font-size: 26px; font-weight: 900; color: #fde68a; float: left; line-height: 1; padding-right: 4px; }
+  </style>
 </head>
 <body class="flex flex-col w-screen overflow-hidden">
+
+  <!-- v5.0 Cinematic FX Layers -->
+  <div id="v5Flash" class="v5-flash pointer-events-none fixed inset-0 z-[60]"></div>
 
   <!-- Top Resource HUD -->
   <header class="aaa-header safe-top z-20 px-2.5 sm:px-3 pb-2 flex items-center justify-between gap-2 shrink-0 border-b border-cyan-400/25">
@@ -221,6 +304,7 @@
       </div>
       <button id="btnBgm" class="w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-amber-400/40 flex items-center justify-center text-xs shrink-0 transition" title="动态音乐开关">🎵</button>
       <button id="btnVoice" class="w-8 h-8 rounded-full bg-cyan-600/40 hover:bg-cyan-500/50 border border-cyan-300/60 flex items-center justify-center text-xs shrink-0 transition" title="技能中文语音开关">🗣️</button>
+      <button id="btnLore" class="w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-amber-300/55 flex items-center justify-center text-xs shrink-0 transition" title="航海志 · 世界观图鉴">📖</button>
       <button id="btnSurfAudio" class="w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-cyan-400/40 flex items-center justify-center text-xs shrink-0 transition" title="海浪白噪音开关">🌊</button>
       <button id="btnMute" class="w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-sky-400/40 flex items-center justify-center text-xs shrink-0 transition" title="音效开关">🔊</button>
     </div>
@@ -232,6 +316,7 @@
     <!-- Interactive Game Canvas Viewport -->
     <section id="canvasSection" class="relative flex-1 min-h-[46%] lg:min-h-0 bg-sky-950 overflow-hidden">
       <canvas id="gameCanvas" class="block w-full h-full cursor-pointer touch-none"></canvas>
+      <div id="v5Vignette" class="v5-vignette pointer-events-none absolute inset-0"></div>
 
       <!-- Ultimate Cut-in Banner -->
       <div id="ultCutIn" class="pointer-events-none hidden absolute left-3 top-1/2 -translate-y-1/2 z-30"></div>
@@ -438,110 +523,840 @@
     ART_IMGS[k] = img;
   });
 
-  // ==================== Audio Engine (SFX + Ocean White Noise + Biome BGM + Voice) ====================
+  // ==================== Audio Engine v5 (Adaptive BGM · Layered Cinematic SFX · Vocal Cut-in · Ocean Ambience) ====================
+  const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const V5_FEMALE_VOICES = ['xiyue', 'murphy', 'luna', 'shelly', 'lina', 'raine'];
+
   const SFX = {
-    ctx: null,
-    muted: false,
-    voiceOn: true,
-    surfOn: false,
-    bgmOn: false,
-    bgmTimer: null,
-    bgmStep: 0,
-    surfNode: null,
+    ctx: null, master: null, comp: null, revIn: null, musicBus: null, sfxBus: null,
+    muted: false, voiceOn: true, surfOn: false, bgmOn: false, scene: 'base',
+    onStateChange: null,
+    _tracks: null, _music: { timer: null, step16: 0, bar: 0, next: 0, trackId: '', track: null },
+    _amb: null, _white: null, _brown: null, _last: {}, _voices: [], _autoBound: false,
+    _userDisabledBgm: false, _userDisabledSurf: false, _lastSpokenAt: 0,
+
+    // ---------- Core graph ----------
     init() {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) this.ctx = new AC();
+        if (!AC) return;
+        try {
+          const c = this.ctx = new AC();
+          this.comp = c.createDynamicsCompressor();
+          this.comp.threshold.value = -15; this.comp.knee.value = 20; this.comp.ratio.value = 8; this.comp.attack.value = 0.004; this.comp.release.value = 0.24;
+          this.master = c.createGain(); this.master.gain.value = this.muted ? 0 : 0.9;
+          this.master.connect(this.comp); this.comp.connect(c.destination);
+          this.revIn = c.createConvolver(); this.revIn.buffer = this._makeIR(2.8, 2.7);
+          const revOut = c.createGain(); revOut.gain.value = 0.6; this.revIn.connect(revOut); revOut.connect(this.master);
+          this.musicBus = c.createGain(); this.musicBus.gain.value = 0; this.musicBus.connect(this.master);
+          const mSend = c.createGain(); mSend.gain.value = 0.34; this.musicBus.connect(mSend); mSend.connect(this.revIn);
+          this.sfxBus = c.createGain(); this.sfxBus.gain.value = 1; this.sfxBus.connect(this.master);
+          const sSend = c.createGain(); sSend.gain.value = 0.2; this.sfxBus.connect(sSend); sSend.connect(this.revIn);
+          this._white = this._noiseBuffer(2.2, false);
+          this._brown = this._noiseBuffer(4.2, true);
+        } catch (e) { this.ctx = null; }
       }
       if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      if ('speechSynthesis' in window && !this._voiceHooked) {
+        this._voiceHooked = true;
+        try { this._voices = window.speechSynthesis.getVoices() || []; window.speechSynthesis.onvoiceschanged = () => { this._voices = window.speechSynthesis.getVoices() || []; }; } catch (e) {}
+      }
     },
-    speak(text) {
-      if (!this.voiceOn || this.muted) return;
-      try {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = 'zh-CN';
-          utter.rate = 1.15;
-          utter.pitch = 1.05;
-          utter.volume = 0.85;
-          window.speechSynthesis.speak(utter);
+    _ready() { if (!this.ctx) this.init(); return !!this.ctx && !this.muted; },
+    _now() { return this.ctx ? this.ctx.currentTime : 0; },
+    _makeIR(sec, decay) {
+      const c = this.ctx, rate = c.sampleRate, len = Math.floor(rate * sec), buf = c.createBuffer(2, len, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch); let lp = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / len, w = Math.random() * 2 - 1;
+          lp += 0.38 * (w - lp);
+          d[i] = lp * Math.pow(1 - t, decay) * (1 - t * 0.2);
         }
-      } catch (e) { /* graceful fallback */ }
+      }
+      return buf;
     },
-    toggleSurf() {
-      this.init();
-      if (!this.ctx) return false;
-      if (this.surfOn) {
-        if (this.surfNode) { try { this.surfNode.stop(); } catch (e) {} this.surfNode = null; }
-        this.surfOn = false; return false;
+    _noiseBuffer(sec, brown) {
+      const c = this.ctx, len = Math.floor(c.sampleRate * sec), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; } else d[i] = w;
       }
-      const bufferSize = this.ctx.sampleRate * 3;
-      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      let lastOut = 0;
-      for (let i = 0; i < bufferSize; i++) {
-        const white = Math.random() * 2 - 1;
-        data[i] = (lastOut + 0.02 * white) / 1.02;
-        lastOut = data[i];
-        data[i] *= 1.8 * (0.65 + 0.35 * Math.sin((i / bufferSize) * Math.PI * 2));
+      return buf;
+    },
+    _route(node, bus, rev) {
+      const c = this.ctx;
+      const b = bus === 'music' ? this.musicBus : this.sfxBus;
+      node.connect(b);
+      if (rev > 0) { const sg = c.createGain(); sg.gain.value = rev; node.connect(sg); sg.connect(this.revIn); }
+    },
+    _panNode(pan) {
+      const c = this.ctx; if (!c.createStereoPanner || !pan) return null;
+      const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); return p;
+    },
+    _throttle(key, ms) { const n = performance.now(); if (n - (this._last[key] || 0) < ms) return false; this._last[key] = n; return true; },
+
+    // ---------- Low level voices ----------
+    // Generic shaped oscillator. o: {t,freq,type,dur,gain,attack,hold,slideTo,slideTime,detune,filter:{type,freq,q,to},vib:{rate,depth},pan,bus,rev}
+    _osc(o) {
+      if (!this.ctx) return;
+      const c = this.ctx, T = o.t || c.currentTime, dur = o.dur || 0.2, gain = o.gain === undefined ? 0.15 : o.gain;
+      const osc = c.createOscillator(); osc.type = o.type || 'sine';
+      osc.frequency.setValueAtTime(Math.max(20, o.freq), T);
+      if (o.slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.slideTo), T + (o.slideTime || dur));
+      if (o.detune) osc.detune.setValueAtTime(o.detune, T);
+      const g = c.createGain();
+      const atk = o.attack === undefined ? 0.005 : o.attack, hold = o.hold === undefined ? 0 : o.hold;
+      g.gain.setValueAtTime(0.0001, T);
+      g.gain.linearRampToValueAtTime(gain, T + atk);
+      if (hold > 0) g.gain.setValueAtTime(gain, T + atk + hold);
+      g.gain.exponentialRampToValueAtTime(0.0001, T + Math.max(atk + hold + 0.02, dur));
+      let tail = osc;
+      if (o.filter) {
+        const f = c.createBiquadFilter(); f.type = o.filter.type || 'lowpass'; f.Q.value = o.filter.q === undefined ? 0.8 : o.filter.q;
+        f.frequency.setValueAtTime(o.filter.freq, T);
+        if (o.filter.to) f.frequency.exponentialRampToValueAtTime(Math.max(30, o.filter.to), T + dur);
+        osc.connect(f); tail = f;
       }
-      const src = this.ctx.createBufferSource();
-      src.buffer = buffer; src.loop = true;
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = 'lowpass'; filter.frequency.value = 420;
-      const gain = this.ctx.createGain(); gain.gain.value = 0.055;
-      src.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
-      src.start();
-      this.surfNode = src; this.surfOn = true;
-      return true;
+      tail.connect(g);
+      let out = g;
+      if (o.pan) { const p = this._panNode(o.pan); if (p) { g.connect(p); out = p; } }
+      this._route(out, o.bus || 'sfx', o.rev === undefined ? 0.25 : o.rev);
+      if (o.vib && o.vib.depth) {
+        const lfo = c.createOscillator(), lg = c.createGain();
+        lfo.frequency.value = o.vib.rate || 5.4; lg.gain.value = o.vib.depth; lfo.connect(lg); lg.connect(osc.detune);
+        lfo.start(T); lfo.stop(T + dur + 0.05);
+      }
+      osc.start(T); osc.stop(T + dur + 0.06);
+    },
+    // Filtered noise burst. o:{t,dur,type,freq,to,q,gain,attack,pan,bus,rev}
+    _nz(o) {
+      if (!this.ctx || !this._white) return;
+      const c = this.ctx, T = o.t || c.currentTime, dur = o.dur || 0.2, gain = o.gain === undefined ? 0.15 : o.gain;
+      const src = c.createBufferSource(); src.buffer = o.brown ? this._brown : this._white; src.loop = true;
+      src.playbackRate.value = o.rate || 1;
+      const f = c.createBiquadFilter(); f.type = o.type || 'bandpass'; f.Q.value = o.q === undefined ? 1 : o.q;
+      f.frequency.setValueAtTime(o.freq || 1200, T);
+      if (o.to) f.frequency.exponentialRampToValueAtTime(Math.max(40, o.to), T + dur);
+      const g = c.createGain(); const atk = o.attack === undefined ? 0.004 : o.attack;
+      g.gain.setValueAtTime(0.0001, T); g.gain.linearRampToValueAtTime(gain, T + atk); g.gain.exponentialRampToValueAtTime(0.0001, T + dur);
+      src.connect(f); f.connect(g);
+      let out = g;
+      if (o.pan) { const p = this._panNode(o.pan); if (p) { g.connect(p); out = p; } }
+      this._route(out, o.bus || 'sfx', o.rev === undefined ? 0.2 : o.rev);
+      src.start(T, Math.random() * 1.5); src.stop(T + dur + 0.05);
+    },
+    _bell(freq, o) {
+      if (!this.ctx) return;
+      o = o || {}; const T = o.t || this.ctx.currentTime, dur = o.dur || 1.3, gain = o.gain === undefined ? 0.1 : o.gain;
+      const parts = [[1, 1, 1], [2.01, 0.42, 0.7], [2.98, 0.22, 0.5], [4.16, 0.12, 0.34], [5.43, 0.06, 0.24]];
+      parts.forEach(([mul, amp, dk], i) => {
+        if (freq * mul > 16000) return;
+        this._osc({ t: T, freq: freq * mul, type: 'sine', dur: dur * dk, gain: gain * amp, attack: 0.003, pan: o.pan ? o.pan * (i % 2 ? -0.6 : 0.6) : 0, bus: o.bus || 'sfx', rev: o.rev === undefined ? 0.55 : o.rev });
+      });
+    },
+    _pluck(freq, o) {
+      if (!this.ctx) return;
+      o = o || {}; const c = this.ctx, T = o.t || c.currentTime, dur = o.dur || 0.85, gain = o.gain === undefined ? 0.08 : o.gain;
+      const out = c.createGain();
+      out.gain.setValueAtTime(0.0001, T); out.gain.linearRampToValueAtTime(gain, T + 0.006); out.gain.exponentialRampToValueAtTime(0.0001, T + dur);
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.8;
+      lp.frequency.setValueAtTime(Math.min(12000, freq * 8), T); lp.frequency.exponentialRampToValueAtTime(Math.max(280, freq * 1.7), T + dur * 0.55);
+      const o1 = c.createOscillator(); o1.type = 'triangle'; o1.frequency.value = freq;
+      const o2 = c.createOscillator(); o2.type = 'sawtooth'; o2.frequency.value = freq * 2.004; const g2 = c.createGain(); g2.gain.value = 0.17;
+      const o3 = c.createOscillator(); o3.type = 'sine'; o3.frequency.value = freq * 0.5; const g3 = c.createGain(); g3.gain.value = 0.22;
+      o1.connect(lp); o2.connect(g2); g2.connect(lp); o3.connect(g3); g3.connect(out); lp.connect(out);
+      this._route(out, o.bus || 'music', o.rev === undefined ? 0.5 : o.rev);
+      o1.start(T); o2.start(T); o3.start(T); o1.stop(T + dur + 0.05); o2.stop(T + dur + 0.05); o3.stop(T + dur + 0.05);
+    },
+    _pad(freqs, t, dur, gain, cutoff, attack) {
+      if (!this.ctx) return;
+      const c = this.ctx, T = t || c.currentTime, rel = Math.min(1.4, dur * 0.45);
+      const out = c.createGain();
+      out.gain.setValueAtTime(0.0001, T); out.gain.linearRampToValueAtTime(gain, T + (attack || 0.5));
+      out.gain.setValueAtTime(gain, T + dur - rel * 0.3); out.gain.linearRampToValueAtTime(0.0001, T + dur + rel);
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.6;
+      lp.frequency.setValueAtTime(cutoff || 1300, T); lp.frequency.linearRampToValueAtTime((cutoff || 1300) * 0.72, T + dur);
+      freqs.forEach((m, i) => {
+        [-7, 7].forEach((d) => {
+          const o = c.createOscillator(); o.type = i === 0 ? 'sawtooth' : 'triangle'; o.frequency.value = midiHz(m); o.detune.value = d + (i % 2 ? 4 : -3);
+          const g = c.createGain(); g.gain.value = i === 0 ? 0.34 : 0.26; o.connect(g); g.connect(lp);
+          o.start(T); o.stop(T + dur + rel + 0.1);
+        });
+      });
+      lp.connect(out); this._route(out, 'music', 0.7);
+    },
+    _choir(freqs, t, dur, gain) {
+      if (!this.ctx) return;
+      const c = this.ctx, T = t || c.currentTime;
+      const out = c.createGain(); out.gain.setValueAtTime(0.0001, T); out.gain.linearRampToValueAtTime(gain, T + 0.18);
+      out.gain.setValueAtTime(gain, T + dur * 0.55); out.gain.exponentialRampToValueAtTime(0.0001, T + dur);
+      const mk = (fType, fFreq, q, lvl) => {
+        const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fFreq; bp.Q.value = q;
+        const g = c.createGain(); g.gain.value = lvl; bp.connect(g); g.connect(out);
+        freqs.forEach((m, i) => {
+          const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = midiHz(m); o.detune.value = (i % 2 ? 5 : -5);
+          const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 4.6 + i * 0.35; lg.gain.value = 9; lfo.connect(lg); lg.connect(o.detune);
+          o.connect(bp); o.start(T); o.stop(T + dur + 0.05); lfo.start(T); lfo.stop(T + dur + 0.05);
+        });
+      };
+      mk('bp', 720, 3.2, 1.0); mk('bp', 1180, 4.5, 0.55); mk('bp', 2650, 6, 0.22);
+      this._route(out, 'music', 0.85);
+    },
+    _bass(freq, t, dur, gain) {
+      if (!this.ctx) return;
+      const c = this.ctx, T = t || c.currentTime;
+      const out = c.createGain(); out.gain.setValueAtTime(0.0001, T); out.gain.linearRampToValueAtTime(gain || 0.17, T + 0.012);
+      out.gain.exponentialRampToValueAtTime((gain || 0.17) * 0.55, T + dur * 0.55); out.gain.exponentialRampToValueAtTime(0.0001, T + dur);
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(520, T); lp.frequency.exponentialRampToValueAtTime(180, T + dur);
+      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = freq;
+      const s = c.createOscillator(); s.type = 'sine'; s.frequency.value = freq * 0.5; const sg = c.createGain(); sg.gain.value = 0.75;
+      o.connect(lp); lp.connect(out); s.connect(sg); sg.connect(out);
+      this._route(out, 'music', 0.08);
+      o.start(T); s.start(T); o.stop(T + dur + 0.05); s.stop(T + dur + 0.05);
+    },
+    _drumKick(t, gain, f0, f1, dur) {
+      if (!this.ctx) return;
+      this._osc({ t, freq: f0 || 155, type: 'sine', slideTo: f1 || 44, slideTime: (dur || 0.24) * 0.8, dur: dur || 0.24, gain: gain === undefined ? 0.5 : gain, attack: 0.002, bus: 'music', rev: 0.06 });
+      this._nz({ t, dur: 0.022, type: 'highpass', freq: 2200, gain: 0.06, bus: 'music', rev: 0 });
+    },
+    _drumTaiko(t, gain) {
+      if (!this.ctx) return;
+      this._osc({ t, freq: 118, type: 'sine', slideTo: 42, slideTime: 0.3, dur: 0.42, gain: gain === undefined ? 0.55 : gain, attack: 0.003, bus: 'music', rev: 0.2 });
+      this._nz({ t, dur: 0.1, type: 'lowpass', freq: 260, to: 90, gain: 0.22, bus: 'music', rev: 0.15 });
+      this._osc({ t: t + 0.012, freq: 190, type: 'triangle', slideTo: 70, slideTime: 0.12, dur: 0.14, gain: 0.12, attack: 0.002, bus: 'music', rev: 0.1 });
+    },
+    _drumSnare(t, gain) {
+      this._nz({ t, dur: 0.15, type: 'bandpass', freq: 1900, q: 0.7, gain: gain === undefined ? 0.24 : gain, bus: 'music', rev: 0.22 });
+      this._osc({ t, freq: 195, type: 'triangle', slideTo: 150, dur: 0.08, gain: 0.12, attack: 0.002, bus: 'music', rev: 0.1 });
+    },
+    _drumHat(t, gain, open) {
+      this._nz({ t, dur: open ? 0.2 : 0.045, type: 'highpass', freq: 7600, gain: gain === undefined ? 0.085 : gain, bus: 'music', rev: 0.08 });
+    },
+    _drumShaker(t, gain) {
+      this._nz({ t, dur: 0.08, type: 'bandpass', freq: 5400, q: 1.1, gain: gain === undefined ? 0.06 : gain, attack: 0.02, bus: 'music', rev: 0.08 });
+    },
+    _riser(t, dur, gain, bus) {
+      this._nz({ t, dur, type: 'bandpass', freq: 260, to: 5200, q: 0.9, gain: gain === undefined ? 0.14 : gain, attack: dur * 0.6, bus: bus || 'sfx', rev: 0.35 });
+      this._osc({ t, freq: 110, type: 'sawtooth', slideTo: 880, slideTime: dur, dur, gain: (gain || 0.14) * 0.35, attack: dur * 0.5, filter: { type: 'lowpass', freq: 700, to: 4200 }, bus: bus || 'sfx', rev: 0.3 });
+    },
+    _impact(t, gain) {
+      this._osc({ t, freq: 92, type: 'sine', slideTo: 30, slideTime: 0.5, dur: 0.6, gain: gain === undefined ? 0.6 : gain, attack: 0.002, bus: 'sfx', rev: 0.2 });
+      this._nz({ t, dur: 0.5, type: 'lowpass', freq: 900, to: 120, gain: (gain === undefined ? 0.6 : gain) * 0.5, bus: 'sfx', rev: 0.35 });
+    },
+
+    // ---------- UI / feedback ----------
+    uiClick() {
+      if (!this._ready() || !this._throttle('ui', 42)) return;
+      const t = this._now();
+      this._osc({ t, freq: 960, type: 'sine', slideTo: 1420, slideTime: 0.05, dur: 0.07, gain: 0.085, attack: 0.001, bus: 'sfx', rev: 0.12 });
+      this._nz({ t, dur: 0.03, type: 'highpass', freq: 5200, gain: 0.03, bus: 'sfx', rev: 0 });
+    },
+    tabSwitch() {
+      if (!this._ready()) return;
+      const t = this._now();
+      this._nz({ t, dur: 0.2, type: 'bandpass', freq: 620, to: 2300, q: 0.9, gain: 0.11, attack: 0.03, bus: 'sfx', rev: 0.3 });
+      this._bell(1318, { t: t + 0.04, dur: 0.5, gain: 0.045, pan: 0.15, rev: 0.5 });
+    },
+    modalOpen() { if (!this._ready()) return; const t = this._now(); this._pluck(660, { t, dur: 0.35, gain: 0.06, bus: 'sfx', rev: 0.45 }); this._pluck(990, { t: t + 0.06, dur: 0.4, gain: 0.045, bus: 'sfx', rev: 0.45 }); },
+    modalClose() { if (!this._ready()) return; const t = this._now(); this._pluck(880, { t, dur: 0.22, gain: 0.045, bus: 'sfx', rev: 0.3 }); },
+    error() { if (!this._ready()) return; const t = this._now(); this._osc({ t, freq: 210, type: 'square', dur: 0.12, gain: 0.07, attack: 0.005, filter: { type: 'lowpass', freq: 900 }, bus: 'sfx', rev: 0.1 }); this._osc({ t: t + 0.11, freq: 165, type: 'square', dur: 0.16, gain: 0.07, attack: 0.005, filter: { type: 'lowpass', freq: 760 }, bus: 'sfx', rev: 0.1 }); },
+
+    // ---------- Base / island SFX ----------
+    splash() {
+      if (!this._ready() || !this._throttle('splash', 55)) return;
+      const t = this._now();
+      this._nz({ t, dur: 0.26, type: 'bandpass', freq: 1900, to: 420, q: 0.8, gain: 0.2, attack: 0.006, bus: 'sfx', rev: 0.3 });
+      for (let i = 0; i < 3; i++) this._osc({ t: t + 0.03 + i * 0.045 + Math.random() * 0.02, freq: 420 + Math.random() * 380, type: 'sine', slideTo: 900 + Math.random() * 700, slideTime: 0.07, dur: 0.08, gain: 0.05, attack: 0.004, pan: (Math.random() - 0.5), bus: 'sfx', rev: 0.3 });
+    },
+    bubble() {
+      if (!this._ready() || !this._throttle('bubble', 90)) return;
+      const t = this._now();
+      for (let i = 0; i < 2; i++) this._osc({ t: t + i * 0.07, freq: 520 + Math.random() * 300, type: 'sine', slideTo: 1150 + Math.random() * 500, slideTime: 0.09, dur: 0.11, gain: 0.05, attack: 0.005, pan: (Math.random() - 0.5) * 0.6, bus: 'sfx', rev: 0.4 });
+    },
+    coin() {
+      if (!this._ready() || !this._throttle('coin', 50)) return;
+      const t = this._now();
+      this._osc({ t, freq: 1568, type: 'triangle', dur: 0.16, gain: 0.1, attack: 0.002, bus: 'sfx', rev: 0.3 });
+      this._osc({ t: t + 0.055, freq: 2093, type: 'triangle', dur: 0.32, gain: 0.1, attack: 0.002, bus: 'sfx', rev: 0.4 });
+      this._bell(2093, { t: t + 0.055, dur: 0.6, gain: 0.04, rev: 0.5 });
+      this._nz({ t, dur: 0.05, type: 'highpass', freq: 6200, gain: 0.035, bus: 'sfx', rev: 0.2 });
+    },
+    pickup(kind) {
+      if (!this._ready() || !this._throttle('pickup', 70)) return;
+      const t = this._now();
+      const seqMap = { wood: [523, 659], plastic: [587, 784], metal: [659, 880, 1318], fish: [494, 659], gold: [784, 1046, 1318], diamond: [988, 1318, 1568], relics: [659, 988, 1318, 1568] };
+      const seq = seqMap[kind] || [659, 880];
+      seq.forEach((f, i) => this._bell(f, { t: t + i * 0.05, dur: 0.5, gain: 0.05, pan: 0.25, rev: 0.55 }));
+    },
+    fishCatch(crit) {
+      if (!this._ready()) return;
+      const t = this._now();
+      this._nz({ t, dur: 0.28, type: 'bandpass', freq: 1500, to: 380, q: 0.9, gain: 0.2, attack: 0.008, bus: 'sfx', rev: 0.3 });
+      this._pluck(587, { t: t + 0.04, dur: 0.45, gain: 0.12, bus: 'sfx', rev: 0.4 });
+      this._pluck(880, { t: t + 0.12, dur: 0.5, gain: 0.1, bus: 'sfx', rev: 0.4 });
+      if (crit) { this._bell(1568, { t: t + 0.12, dur: 0.9, gain: 0.09, rev: 0.6 }); this._bell(2093, { t: t + 0.2, dur: 0.9, gain: 0.06, rev: 0.6 }); }
+    },
+    build() {
+      if (!this._ready()) return;
+      const t = this._now();
+      this._osc({ t, freq: 190, type: 'square', slideTo: 95, slideTime: 0.1, dur: 0.14, gain: 0.12, attack: 0.003, filter: { type: 'lowpass', freq: 800, to: 260 }, bus: 'sfx', rev: 0.1 });
+      this._nz({ t, dur: 0.09, type: 'bandpass', freq: 950, q: 1.3, gain: 0.18, bus: 'sfx', rev: 0.15 });
+      this._nz({ t: t + 0.13, dur: 0.08, type: 'bandpass', freq: 1150, q: 1.3, gain: 0.14, bus: 'sfx', rev: 0.15 });
+      [523, 659, 784, 1046].forEach((f, i) => this._bell(f, { t: t + 0.2 + i * 0.075, dur: 0.7, gain: 0.07, pan: (i - 1.5) * 0.15, rev: 0.55 }));
+    },
+    hurt() {
+      if (!this._ready() || !this._throttle('hurt', 140)) return;
+      const t = this._now();
+      this._osc({ t, freq: 170, type: 'sawtooth', slideTo: 62, slideTime: 0.2, dur: 0.24, gain: 0.14, attack: 0.004, filter: { type: 'lowpass', freq: 700, to: 240 }, bus: 'sfx', rev: 0.2 });
+      this._nz({ t, dur: 0.16, type: 'lowpass', freq: 600, to: 160, gain: 0.16, bus: 'sfx', rev: 0.2 });
+    },
+    win() {
+      if (!this._ready()) return;
+      const t = this._now();
+      const notes = [[0, 523.25], [0.13, 659.25], [0.26, 783.99], [0.42, 1046.5], [0.42, 783.99], [0.7, 1318.5]];
+      notes.forEach(([d, f]) => {
+        this._osc({ t: t + d, freq: f, type: 'sawtooth', dur: 0.5, gain: 0.085, attack: 0.02, filter: { type: 'lowpass', freq: 900, to: 3600 }, bus: 'sfx', rev: 0.5 });
+        this._osc({ t: t + d, freq: f, type: 'triangle', dur: 0.55, gain: 0.09, attack: 0.015, bus: 'sfx', rev: 0.45 });
+      });
+      this._nz({ t: t + 0.42, dur: 0.9, type: 'highpass', freq: 5200, gain: 0.06, attack: 0.02, bus: 'sfx', rev: 0.5 });
+      this._bell(1046.5, { t: t + 0.42, dur: 1.7, gain: 0.075, rev: 0.6 });
+      this._bell(1568, { t: t + 0.56, dur: 1.6, gain: 0.05, rev: 0.6 });
+    },
+
+    // ---------- Deep sea SFX ----------
+    sonarPing() {
+      if (!this._ready()) return;
+      const t = this._now();
+      this._osc({ t, freq: 1320, type: 'sine', dur: 1.1, gain: 0.13, attack: 0.004, bus: 'sfx', rev: 0.8 });
+      this._osc({ t: t + 0.34, freq: 1320, type: 'sine', dur: 0.9, gain: 0.04, attack: 0.004, bus: 'sfx', rev: 0.8 });
+      this._osc({ t: t + 0.68, freq: 1320, type: 'sine', dur: 0.7, gain: 0.016, attack: 0.004, bus: 'sfx', rev: 0.8 });
+    },
+    dive() {
+      if (!this._ready()) return;
+      const t = this._now();
+      this._riser(t, 0.7, 0.1, 'sfx');
+      this._nz({ t, dur: 1.1, type: 'lowpass', freq: 1800, to: 180, q: 0.7, gain: 0.2, attack: 0.12, bus: 'sfx', rev: 0.4 });
+      this.sonarPing();
+      this._osc({ t: t + 0.25, freq: 140, type: 'sine', slideTo: 52, slideTime: 1.0, dur: 1.1, gain: 0.18, attack: 0.1, bus: 'sfx', rev: 0.3 });
+    },
+    boost() {
+      if (!this._ready()) return;
+      const t = this._now();
+      this._nz({ t, dur: 0.55, type: 'bandpass', freq: 320, to: 2800, q: 0.8, gain: 0.2, attack: 0.04, bus: 'sfx', rev: 0.3 });
+      this._osc({ t, freq: 180, type: 'sawtooth', slideTo: 520, slideTime: 0.4, dur: 0.45, gain: 0.08, attack: 0.03, filter: { type: 'lowpass', freq: 900, to: 2600 }, bus: 'sfx', rev: 0.3 });
+      this._osc({ t, freq: 70, type: 'sine', slideTo: 110, slideTime: 0.4, dur: 0.45, gain: 0.16, attack: 0.03, bus: 'sfx', rev: 0.1 });
+    },
+    surface() {
+      if (!this._ready()) return;
+      const t = this._now();
+      for (let i = 0; i < 5; i++) this._osc({ t: t + i * 0.06, freq: 380 + i * 90, type: 'sine', slideTo: 1300 + i * 120, slideTime: 0.12, dur: 0.15, gain: 0.06, attack: 0.01, bus: 'sfx', rev: 0.45 });
+      this._nz({ t: t + 0.1, dur: 0.4, type: 'bandpass', freq: 1600, to: 500, q: 0.7, gain: 0.14, attack: 0.03, bus: 'sfx', rev: 0.35 });
+      [784, 988, 1175].forEach((f, i) => this._bell(f, { t: t + 0.16 + i * 0.07, dur: 0.9, gain: 0.06, rev: 0.55 }));
+    },
+    treasure() {
+      if (!this._ready()) return;
+      const t = this._now();
+      [1046, 1318, 1568, 2093].forEach((f, i) => this._bell(f, { t: t + i * 0.055, dur: 1.0, gain: 0.07, pan: (i - 1.5) * 0.2, rev: 0.6 }));
+      this._pluck(659, { t, dur: 0.4, gain: 0.08, bus: 'sfx', rev: 0.4 });
+    },
+
+    // ---------- Battle SFX ----------
+    melee(isCrit) {
+      if (!this._ready() || !this._throttle('melee', 60)) return;
+      const t = this._now(), pan = (Math.random() - 0.5) * 0.5;
+      this._nz({ t, dur: 0.12, type: 'bandpass', freq: 3000, to: 900, q: 1.1, gain: 0.18, attack: 0.002, pan, bus: 'sfx', rev: 0.25 });
+      this._osc({ t, freq: 150, type: 'sine', slideTo: 58, slideTime: 0.1, dur: 0.14, gain: 0.22, attack: 0.002, pan, bus: 'sfx', rev: 0.1 });
+      if (isCrit) {
+        this._osc({ t: t + 0.01, freq: 1760, type: 'triangle', dur: 0.28, gain: 0.075, attack: 0.002, pan, bus: 'sfx', rev: 0.45 });
+        this._osc({ t: t + 0.01, freq: 2637, type: 'sine', dur: 0.32, gain: 0.055, attack: 0.002, pan, bus: 'sfx', rev: 0.45 });
+        this._nz({ t, dur: 0.16, type: 'highpass', freq: 4800, gain: 0.07, pan, bus: 'sfx', rev: 0.3 });
+      }
+    },
+    hit() { this.melee(false); },
+    crit() { this.melee(true); },
+    impact(isCrit) {
+      if (!this._ready() || !this._throttle('impact', 55)) return;
+      const t = this._now(), pan = (Math.random() - 0.5) * 0.6;
+      this._osc({ t, freq: 130, type: 'sine', slideTo: 52, slideTime: 0.12, dur: 0.16, gain: 0.2, attack: 0.002, pan, bus: 'sfx', rev: 0.15 });
+      this._nz({ t, dur: 0.1, type: 'bandpass', freq: 1500, to: 500, q: 0.9, gain: 0.13, pan, bus: 'sfx', rev: 0.2 });
+      if (isCrit) { this._bell(2093, { t: t + 0.005, dur: 0.5, gain: 0.065, pan, rev: 0.5 }); this._nz({ t, dur: 0.18, type: 'highpass', freq: 5200, gain: 0.06, pan, bus: 'sfx', rev: 0.3 }); }
+    },
+    sound4Skill() { /* placeholder kept for clarity */ },
+    shieldUp() {
+      if (!this._ready()) return;
+      const t = this._now();
+      this._osc({ t, freq: 220, type: 'sawtooth', slideTo: 440, slideTime: 0.35, dur: 0.5, gain: 0.1, attack: 0.04, filter: { type: 'lowpass', freq: 700, to: 2400 }, vib: { rate: 6, depth: 8 }, bus: 'sfx', rev: 0.45 });
+      this._bell(880, { t: t + 0.08, dur: 1.1, gain: 0.08, rev: 0.6 });
+      this._bell(1320, { t: t + 0.2, dur: 1.1, gain: 0.055, rev: 0.6 });
+      this._nz({ t: t + 0.05, dur: 0.55, type: 'bandpass', freq: 2600, q: 0.7, gain: 0.06, attack: 0.1, bus: 'sfx', rev: 0.45 });
+    },
+    heal() {
+      if (!this._ready()) return;
+      const t = this._now();
+      [523, 659, 784, 1046, 1318].forEach((f, i) => this._bell(f, { t: t + i * 0.07, dur: 1.1, gain: 0.06, pan: (i - 2) * 0.15, rev: 0.65 }));
+      this._osc({ t, freq: 196, type: 'sine', slideTo: 392, slideTime: 0.7, dur: 1.0, gain: 0.08, attack: 0.2, bus: 'sfx', rev: 0.5 });
+    },
+    buff() {
+      if (!this._ready()) return;
+      const t = this._now();
+      this._osc({ t, freq: 300, type: 'sawtooth', slideTo: 900, slideTime: 0.4, dur: 0.5, gain: 0.075, attack: 0.04, filter: { type: 'lowpass', freq: 1200, to: 4200 }, vib: { rate: 7, depth: 12 }, bus: 'sfx', rev: 0.4 });
+      [784, 988, 1175].forEach((f, i) => this._bell(f, { t: t + 0.18 + i * 0.07, dur: 0.8, gain: 0.055, rev: 0.55 }));
+    },
+    freeze() {
+      if (!this._ready()) return;
+      const t = this._now();
+      this._nz({ t, dur: 0.5, type: 'highpass', freq: 3800, to: 6800, gain: 0.11, attack: 0.02, bus: 'sfx', rev: 0.5 });
+      [2093, 2637, 3136, 3951].forEach((f, i) => this._bell(f, { t: t + 0.03 + i * 0.045, dur: 1.0, gain: 0.06, pan: (i % 2 ? 0.35 : -0.35), rev: 0.65 }));
+      this._osc({ t, freq: 880, type: 'sine', slideTo: 1760, slideTime: 0.35, dur: 0.45, gain: 0.06, attack: 0.02, bus: 'sfx', rev: 0.5 });
+    },
+    thunder() {
+      if (!this._ready()) return;
+      const t = this._now();
+      this._nz({ t, dur: 0.06, type: 'highpass', freq: 2400, gain: 0.3, bus: 'sfx', rev: 0.3 });
+      this._nz({ t: t + 0.02, dur: 0.9, type: 'lowpass', freq: 1400, to: 120, gain: 0.3, attack: 0.01, bus: 'sfx', rev: 0.5 });
+      this._osc({ t, freq: 420, type: 'sawtooth', slideTo: 48, slideTime: 0.45, dur: 0.55, gain: 0.14, attack: 0.003, filter: { type: 'lowpass', freq: 1500, to: 180 }, bus: 'sfx', rev: 0.35 });
+      this._osc({ t: t + 0.02, freq: 2400, type: 'square', slideTo: 380, slideTime: 0.14, dur: 0.16, gain: 0.05, attack: 0.002, bus: 'sfx', rev: 0.3 });
+    },
+    explosion() {
+      if (!this._ready() || !this._throttle('explosion', 110)) return;
+      const t = this._now();
+      this._impact(t, 0.5);
+      this._nz({ t, dur: 0.6, type: 'bandpass', freq: 700, to: 140, q: 0.6, gain: 0.3, attack: 0.004, bus: 'sfx', rev: 0.4 });
+      for (let i = 0; i < 4; i++) this._nz({ t: t + 0.12 + Math.random() * 0.3, dur: 0.05, type: 'bandpass', freq: 2200 + Math.random() * 1600, q: 2, gain: 0.07, pan: (Math.random() - 0.5), bus: 'sfx', rev: 0.3 });
+    },
+    gunShot() {
+      if (!this._ready() || !this._throttle('gun', 70)) return;
+      const t = this._now(), pan = (Math.random() - 0.5) * 0.5;
+      this._nz({ t, dur: 0.09, type: 'bandpass', freq: 2100, to: 700, q: 0.8, gain: 0.2, attack: 0.001, pan, bus: 'sfx', rev: 0.25 });
+      this._osc({ t, freq: 190, type: 'square', slideTo: 70, slideTime: 0.06, dur: 0.08, gain: 0.14, attack: 0.001, filter: { type: 'lowpass', freq: 1200 }, pan, bus: 'sfx', rev: 0.15 });
+    },
+    arrowShot() {
+      if (!this._ready() || !this._throttle('arrow', 75)) return;
+      const t = this._now(), pan = (Math.random() - 0.5) * 0.5;
+      this._nz({ t, dur: 0.12, type: 'bandpass', freq: 3600, to: 1400, q: 1.6, gain: 0.13, attack: 0.004, pan, bus: 'sfx', rev: 0.2 });
+      this._osc({ t, freq: 420, type: 'triangle', slideTo: 980, slideTime: 0.1, dur: 0.13, gain: 0.07, attack: 0.004, pan, bus: 'sfx', rev: 0.25 });
+    },
+    anchorThrow() {
+      if (!this._ready()) return;
+      const t = this._now();
+      this._nz({ t, dur: 0.3, type: 'bandpass', freq: 500, to: 1600, q: 1.2, gain: 0.14, attack: 0.03, bus: 'sfx', rev: 0.25 });
+      for (let i = 0; i < 4; i++) this._osc({ t: t + 0.02 + i * 0.07, freq: 620 + (i % 2) * 260, type: 'square', dur: 0.09, gain: 0.055, attack: 0.001, filter: { type: 'bandpass', freq: 1200, q: 3 }, bus: 'sfx', rev: 0.4 });
+      this._osc({ t: t + 0.34, freq: 150, type: 'sine', slideTo: 55, slideTime: 0.15, dur: 0.22, gain: 0.24, attack: 0.002, bus: 'sfx', rev: 0.15 });
+    },
+    laser() {
+      if (!this._ready() || !this._throttle('laser', 80)) return;
+      const t = this._now(), pan = (Math.random() - 0.5) * 0.6;
+      this._osc({ t, freq: 2200, type: 'sawtooth', slideTo: 420, slideTime: 0.18, dur: 0.2, gain: 0.085, attack: 0.002, filter: { type: 'lowpass', freq: 5200, to: 1500, q: 2 }, pan, bus: 'sfx', rev: 0.3 });
+      this._osc({ t, freq: 1100, type: 'square', slideTo: 300, slideTime: 0.16, dur: 0.18, gain: 0.045, attack: 0.002, pan, bus: 'sfx', rev: 0.25 });
+    },
+    dualSlash() {
+      if (!this._ready()) return;
+      const t = this._now();
+      for (let i = 0; i < 2; i++) {
+        this._nz({ t: t + i * 0.09, dur: 0.16, type: 'bandpass', freq: 5200, to: 1400, q: 1.4, gain: 0.2, attack: 0.002, pan: i ? 0.3 : -0.3, bus: 'sfx', rev: 0.35 });
+        this._osc({ t: t + i * 0.09, freq: 140, type: 'sine', slideTo: 55, slideTime: 0.1, dur: 0.15, gain: 0.2, attack: 0.002, pan: i ? 0.3 : -0.3, bus: 'sfx', rev: 0.15 });
+      }
+    },
+    bossRoar() {
+      if (!this._ready()) return;
+      const t = this._now();
+      this._osc({ t, freq: 95, type: 'sawtooth', slideTo: 46, slideTime: 1.1, dur: 1.25, gain: 0.3, attack: 0.08, filter: { type: 'lowpass', freq: 600, to: 160, q: 3 }, vib: { rate: 17, depth: 35 }, bus: 'sfx', rev: 0.5 });
+      this._osc({ t, freq: 63, type: 'square', slideTo: 34, slideTime: 1.1, dur: 1.2, gain: 0.16, attack: 0.1, filter: { type: 'lowpass', freq: 380, to: 120 }, bus: 'sfx', rev: 0.4 });
+      this._nz({ t, dur: 1.2, type: 'lowpass', freq: 900, to: 130, q: 1.4, gain: 0.24, attack: 0.12, bus: 'sfx', rev: 0.5 });
+    },
+    battleStart(mode) {
+      if (!this._ready()) return;
+      const t = this._now();
+      this._drumTaiko(t, 0.6); this._drumTaiko(t + 0.16, 0.5); this._drumTaiko(t + 0.3, 0.62);
+      this._nz({ t: t + 0.28, dur: 0.6, type: 'bandpass', freq: 500, to: 3600, q: 0.8, gain: 0.16, attack: 0.12, bus: 'sfx', rev: 0.4 });
+      if (mode === 'boss') { this.bossRoar(); this._bell(196, { t: t + 0.1, dur: 2.2, gain: 0.1, rev: 0.6 }); this._bell(147, { t: t + 0.5, dur: 2.2, gain: 0.09, rev: 0.6 }); }
+      else { [220, 330, 440].forEach((f, i) => this._osc({ t: t + 0.34, freq: f, type: 'sawtooth', dur: 0.8, gain: 0.09, attack: 0.05, hold: 0.3, filter: { type: 'lowpass', freq: 600, to: 2200, q: 1.2 }, vib: { rate: 5.5, depth: 6 }, bus: 'sfx', rev: 0.5 })); }
+    },
+    skill() { // generic cast whoosh
+      if (!this._ready()) return;
+      const t = this._now();
+      this._riser(t, 0.34, 0.12, 'sfx');
+      this._bell(1568, { t: t + 0.26, dur: 0.8, gain: 0.06, rev: 0.6 });
+    },
+
+    // Hero ultimate cinematic layer: element-flavoured SFX + vocal cut-in
+    ultCast(hero) {
+      if (!this.ctx) this.init();
+      if (!this.ctx || this.muted) { if (hero && hero.voice && this.voiceOn) setTimeout(() => this.heroVoice(hero), 160); return; }
+      const t = this._now(), id = hero ? hero.id : '';
+      this._riser(t, 0.42, 0.13, 'sfx');
+      if (id === 'xiyue') {
+        this._choir([62, 69, 74], t + 0.05, 1.4, 0.13);
+        this._nz({ t: t + 0.05, dur: 0.85, type: 'bandpass', freq: 380, to: 2400, q: 0.7, gain: 0.2, attack: 0.2, bus: 'sfx', rev: 0.5 });
+        [880, 1046, 1318, 1568].forEach((f, i) => this._bell(f, { t: t + 0.3 + i * 0.07, dur: 1.3, gain: 0.065, rev: 0.65 }));
+      } else if (id === 'blade') {
+        this.dualSlash(); this.dualSlash();
+        this._osc({ t, freq: 90, type: 'sine', slideTo: 36, slideTime: 0.4, dur: 0.5, gain: 0.3, attack: 0.005, bus: 'sfx', rev: 0.2 });
+        this._bell(2637, { t: t + 0.18, dur: 0.8, gain: 0.06, rev: 0.6 });
+      } else if (id === 'buck') {
+        this.shieldUp(); this._impact(t + 0.12, 0.45);
+        this._osc({ t: t + 0.12, freq: 330, type: 'square', slideTo: 165, slideTime: 0.25, dur: 0.35, gain: 0.1, attack: 0.004, filter: { type: 'lowpass', freq: 1100, to: 400 }, bus: 'sfx', rev: 0.3 });
+      } else if (id === 'odin') {
+        this.shieldUp(); this._choir([64, 69, 72, 76], t + 0.05, 1.5, 0.12);
+        [784, 988, 1175, 1568].forEach((f, i) => this._bell(f, { t: t + 0.2 + i * 0.08, dur: 1.4, gain: 0.065, rev: 0.65 }));
+      } else if (id === 'kevin') {
+        this._nz({ t, dur: 0.7, type: 'bandpass', freq: 700, to: 3000, q: 0.7, gain: 0.24, attack: 0.05, bus: 'sfx', rev: 0.35 });
+        this._explosionAt(t + 0.25);
+        this._osc({ t, freq: 190, type: 'sawtooth', slideTo: 760, slideTime: 0.3, dur: 0.45, gain: 0.1, attack: 0.02, filter: { type: 'lowpass', freq: 900, to: 3200 }, bus: 'sfx', rev: 0.35 });
+      } else if (id === 'raine' || id === 'luna') {
+        for (let i = 0; i < 6; i++) { if (id === 'luna') this.laser(); else this.gunShot(); }
+        this._riser(t, 0.3, 0.1, 'sfx');
+      } else if (id === 'alan') {
+        this.thunder(); this.thunder();
+        this._osc({ t, freq: 880, type: 'sawtooth', slideTo: 2200, slideTime: 0.12, dur: 0.3, gain: 0.07, attack: 0.002, bus: 'sfx', rev: 0.4 });
+      } else if (id === 'murphy') {
+        this._choir([62, 67, 71, 74], t + 0.04, 1.5, 0.13);
+        this._nz({ t, dur: 0.9, type: 'bandpass', freq: 500, to: 2600, q: 0.7, gain: 0.16, attack: 0.25, bus: 'sfx', rev: 0.5 });
+        [659, 784, 988, 1318].forEach((f, i) => this._bell(f, { t: t + 0.26 + i * 0.07, dur: 1.3, gain: 0.06, rev: 0.6 }));
+      } else if (id === 'shelly') {
+        this.freeze(); this._bell(1976, { t: t + 0.3, dur: 1.5, gain: 0.075, rev: 0.65 });
+      } else if (id === 'lina') {
+        this._pluck(740, { t, dur: 0.4, gain: 0.12, bus: 'sfx', rev: 0.45 }); this._pluck(988, { t: t + 0.08, dur: 0.4, gain: 0.1, bus: 'sfx', rev: 0.45 }); this.arrowShot(); this.arrowShot();
+        this._bell(1568, { t: t + 0.18, dur: 0.9, gain: 0.055, rev: 0.6 });
+      } else if (id === 'hawk') {
+        this.anchorThrow();
+      } else {
+        this._bell(1318, { t: t + 0.2, dur: 0.9, gain: 0.07, rev: 0.6 });
+      }
+      if (hero && hero.voice) { setTimeout(() => this.heroVoice(hero), 175); }
+    },
+    _explosionAt(t) { this._impact(t, 0.42); this._nz({ t, dur: 0.5, type: 'bandpass', freq: 800, to: 160, q: 0.6, gain: 0.24, attack: 0.004, bus: 'sfx', rev: 0.4 }); },
+
+    // ---------- Gacha ----------
+    gachaStart() {
+      if (!this._ready()) return;
+      const t = this._now();
+      this._riser(t, 1.7, 0.15, 'sfx');
+      [1046, 1318, 1568, 2093, 2637].forEach((f, i) => this._bell(f, { t: t + 0.25 + i * 0.24, dur: 1.0, gain: 0.045, pan: (i % 2 ? 0.3 : -0.3), rev: 0.65 }));
+      this._osc({ t, freq: 55, type: 'sine', slideTo: 82, slideTime: 1.6, dur: 1.7, gain: 0.14, attack: 0.9, bus: 'sfx', rev: 0.2 });
+    },
+    gachaReveal(rarity) {
+      if (!this._ready()) return;
+      const t = this._now(), big = rarity === 'UR' || rarity === 'SSR';
+      if (big) {
+        this._impact(t, 0.5); this._impact(t + 0.08, 0.35);
+        this._choir([62, 67, 71, 74], t + 0.03, 2.2, 0.12);
+        [1046, 1318, 1568, 2093, 2637].forEach((f, i) => this._bell(f, { t: t + i * 0.06, dur: 1.7, gain: 0.07, pan: (i - 2) * 0.18, rev: 0.7 }));
+        this._nz({ t, dur: 1.2, type: 'highpass', freq: 4800, gain: 0.055, attack: 0.05, bus: 'sfx', rev: 0.6 });
+      } else {
+        [784, 988, 1175].forEach((f, i) => this._bell(f, { t: t + i * 0.07, dur: 1.0, gain: 0.06, rev: 0.6 }));
+      }
+    },
+    wishGold() { this.gachaReveal('UR'); },
+    wishSkip() { if (!this._ready()) return; const t = this._now(); this._nz({ t, dur: 0.2, type: 'bandpass', freq: 2600, to: 600, q: 1, gain: 0.12, bus: 'sfx', rev: 0.25 }); },
+
+    // ==================== Adaptive BGM ====================
+    _buildTracks() {
+      const NOTE = midiHz;
+      return {
+        base: {
+          bpm: 90, name: '晨曦浮岛',
+          bars: [{ bass: 48, chord: [60, 64, 67, 71] }, { bass: 45, chord: [57, 60, 64, 67] }, { bass: 41, chord: [57, 60, 65, 69] }, { bass: 43, chord: [55, 59, 62, 67] }],
+          pad: { gain: 0.042, cutoff: 1350, attack: 0.55 },
+          arp: { pattern: [0, 1, 2, 3, 1, 2, 3, 2], every: 2, oct: 12, gain: 0.06, inst: 'pluck' },
+          bassPat: { 0: 0, 8: 0, 14: 7 }, bassGain: 0.15,
+          drums: { shaker: [2, 6, 10, 14], kick: [0, 10] },
+          leadInst: 'flute', leadGain: 0.072, leadDur: 1.5,
+          lead: [
+            [[0, 76], [2, 79], [4, 81], [6, 79], [8, 76], [12, 74]],
+            [[0, 72], [2, 74], [4, 76], [8, 79], [10, 76], [14, 72]],
+            [[0, 69], [2, 72], [4, 76], [6, 79], [8, 81], [12, 79]],
+            [[0, 79], [2, 76], [4, 74], [6, 76], [8, 74], [10, 71], [12, 72]]
+          ]
+        },
+        deepsea: {
+          bpm: 64, name: '渊海回响',
+          bars: [{ bass: 50, chord: [62, 65, 69, 76] }, { bass: 46, chord: [58, 62, 65, 70] }, { bass: 43, chord: [55, 58, 62, 67] }, { bass: 45, chord: [57, 61, 64, 69] }],
+          pad: { gain: 0.052, cutoff: 850, attack: 1.0 },
+          arp: { pattern: [0, 2, 1, 3, 2, 1], every: 3, oct: 12, gain: 0.05, inst: 'bell' },
+          bassPat: { 0: 0, 10: 0 }, bassGain: 0.14,
+          drums: { bubble: [4, 9, 13] },
+          leadInst: 'glass', leadGain: 0.062, leadDur: 2.4,
+          lead: [
+            [[0, 74], [6, 77], [10, 81], [14, 77]],
+            [[0, 74], [8, 72], [12, 69]],
+            [[0, 70], [6, 74], [10, 77], [14, 74]],
+            [[0, 73], [6, 76], [12, 81]]
+          ]
+        },
+        battle_harbor: {
+          bpm: 116, name: '白帆战歌',
+          bars: [{ bass: 50, chord: [62, 65, 69, 74] }, { bass: 46, chord: [58, 62, 65, 70] }, { bass: 41, chord: [57, 60, 65, 69] }, { bass: 48, chord: [60, 64, 67, 72] }],
+          pad: { gain: 0.036, cutoff: 1500, attack: 0.25 },
+          arp: { pattern: [0, 1, 2, 3, 2, 1, 2, 3, 0, 1, 2, 3, 2, 3, 1, 2], every: 1, oct: 12, gain: 0.042, inst: 'pluck' },
+          bassPat: { 0: 0, 2: 0, 4: 0, 6: 7, 8: 0, 10: 0, 12: 0, 14: 7 }, bassGain: 0.16,
+          drums: { kick: [0, 6, 8, 14], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], openHat: [10] },
+          leadInst: 'brass', leadGain: 0.078, leadDur: 0.9,
+          lead: [
+            [[0, 74], [2, 74], [3, 77], [4, 79], [6, 77], [8, 74], [10, 81], [12, 79], [14, 77]],
+            [[0, 77], [2, 79], [4, 81], [6, 84], [8, 81], [10, 79], [12, 77], [14, 74]],
+            [[0, 72], [2, 74], [4, 77], [6, 79], [8, 81], [10, 84], [12, 81], [14, 79]],
+            [[0, 79], [2, 77], [4, 74], [6, 76], [8, 77], [10, 79], [12, 81], [14, 84]]
+          ]
+        },
+        battle_volcano: {
+          bpm: 126, name: '烬火怒涛',
+          bars: [{ bass: 52, chord: [64, 67, 71, 76] }, { bass: 41, chord: [53, 57, 60, 65] }, { bass: 52, chord: [64, 67, 71, 76] }, { bass: 50, chord: [62, 66, 69, 74] }],
+          pad: { gain: 0.034, cutoff: 1200, attack: 0.2 },
+          arp: { pattern: [0, 2, 1, 2, 3, 2, 1, 2, 0, 2, 1, 2, 3, 2, 1, 3], every: 2, oct: 12, gain: 0.05, inst: 'pluck' },
+          bassPat: { 0: 0, 2: 0, 3: 0, 6: 0, 8: 0, 10: 0, 11: 7, 14: 7 }, bassGain: 0.17,
+          drums: { taiko: [0, 3, 6, 8, 11, 14], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], kick: [0, 7] },
+          leadInst: 'horn', leadGain: 0.08, leadDur: 1.0,
+          lead: [
+            [[0, 76], [2, 76], [4, 74], [6, 76], [8, 79], [10, 76], [12, 74], [14, 72]],
+            [[0, 74], [2, 72], [4, 71], [6, 72], [8, 74], [10, 76], [12, 79], [14, 81]],
+            [[0, 76], [2, 79], [4, 81], [6, 79], [8, 76], [10, 74], [12, 72], [14, 74]],
+            [[0, 71], [2, 74], [4, 76], [6, 79], [8, 76], [10, 74], [12, 72], [14, 71]]
+          ]
+        },
+        battle_aurora: {
+          bpm: 112, name: '极光圣域',
+          bars: [{ bass: 45, chord: [57, 60, 64, 69] }, { bass: 41, chord: [53, 57, 60, 65] }, { bass: 48, chord: [60, 64, 67, 72] }, { bass: 43, chord: [55, 59, 62, 67] }],
+          pad: { gain: 0.04, cutoff: 1900, attack: 0.3 },
+          arp: { pattern: [0, 2, 1, 3, 2, 3, 1, 2], every: 1, oct: 24, gain: 0.04, inst: 'bell' },
+          bassPat: { 0: 0, 3: 0, 6: 0, 8: 0, 11: 0, 14: 7 }, bassGain: 0.165,
+          drums: { kick: [0, 8, 10, 14], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], openHat: [14] },
+          leadInst: 'glass', leadGain: 0.075, leadDur: 0.85,
+          lead: [
+            [[0, 81], [2, 84], [4, 81], [6, 79], [8, 76], [10, 79], [12, 81], [14, 79]],
+            [[0, 77], [2, 81], [4, 84], [6, 81], [8, 79], [10, 76], [12, 79]],
+            [[0, 79], [2, 76], [4, 79], [6, 84], [8, 88], [10, 84], [12, 81], [14, 79]],
+            [[0, 76], [2, 79], [4, 83], [6, 79], [8, 74], [10, 76], [12, 79]]
+          ]
+        }
+      };
+    },
+    _desiredTrack() {
+      if (this.scene === 'deepsea') return 'deepsea';
+      if (this.scene === 'battle') return ['battle_harbor', 'battle_volcano', 'battle_aurora'][getBiomeIndex()] || 'battle_harbor';
+      return 'base';
+    },
+    _playMusicStep(tr, bar, s, t) {
+      const chord = tr.bars[bar], beat = 60 / tr.bpm;
+      if (s === 0 && tr.pad) this._pad(chord.chord, t, beat * 4, tr.pad.gain, tr.pad.cutoff, tr.pad.attack);
+      if (tr.bassPat && tr.bassPat[s] !== undefined) this._bass(midiHz(chord.bass + tr.bassPat[s]), t, beat * 0.95, tr.bassGain || 0.16);
+      if (tr.arp && s % tr.arp.every === 0) {
+        const idx = tr.arp.pattern[Math.floor(s / tr.arp.every) % tr.arp.pattern.length];
+        const m = chord.chord[idx % chord.chord.length] + tr.arp.oct;
+        if (tr.arp.inst === 'bell') this._bell(midiHz(m), { t, dur: 1.3, gain: tr.arp.gain, pan: ((s % 4) - 1.5) * 0.2, bus: 'music', rev: 0.65 });
+        else this._pluck(midiHz(m), { t, dur: 0.75, gain: tr.arp.gain, bus: 'music', rev: 0.45 });
+      }
+      if (tr.lead) {
+        const evs = tr.lead[bar] || [];
+        for (let i = 0; i < evs.length; i++) {
+          if (evs[i][0] === s) this._leadNote(tr.leadInst, midiHz(evs[i][1]), t, tr.leadGain, beat * (tr.leadDur || 1), tr);
+        }
+      }
+      const d = tr.drums || {};
+      if (d.kick && d.kick.indexOf(s) >= 0) this._drumKick(t, 0.42);
+      if (d.taiko && d.taiko.indexOf(s) >= 0) this._drumTaiko(t, 0.46);
+      if (d.snare && d.snare.indexOf(s) >= 0) this._drumSnare(t, 0.2);
+      if (d.hat && d.hat.indexOf(s) >= 0) this._drumHat(t, 0.062, false);
+      if (d.openHat && d.openHat.indexOf(s) >= 0) this._drumHat(t, 0.07, true);
+      if (d.shaker && d.shaker.indexOf(s) >= 0) this._drumShaker(t, 0.055);
+      if (d.bubble && d.bubble.indexOf(s) >= 0) this._bubbleAt(t);
+    },
+    _leadNote(inst, freq, t, gain, dur, tr) {
+      if (!this.ctx) return;
+      if (inst === 'flute') {
+        this._osc({ t, freq, type: 'sine', dur, gain, attack: 0.055, hold: dur * 0.55, vib: { rate: 5.2, depth: 7 }, bus: 'music', rev: 0.6, holdLen: dur });
+        this._osc({ t, freq: freq * 2, type: 'triangle', dur: dur * 0.8, gain: gain * 0.18, attack: 0.04, bus: 'music', rev: 0.5 });
+        this._nz({ t, dur: dur * 0.7, type: 'bandpass', freq: 3200, q: 1.4, gain: gain * 0.16, attack: 0.04, bus: 'music', rev: 0.4 });
+      } else if (inst === 'brass') {
+        this._osc({ t, freq, type: 'sawtooth', dur, gain, attack: 0.025, hold: dur * 0.45, vib: { rate: 5.6, depth: 5 }, filter: { type: 'lowpass', freq: 650, to: 2600, q: 1.6 }, bus: 'music', rev: 0.5 });
+        this._osc({ t, freq, type: 'square', dur: dur * 0.8, gain: gain * 0.28, attack: 0.02, filter: { type: 'lowpass', freq: 1100 }, bus: 'music', rev: 0.4 });
+      } else if (inst === 'horn') {
+        this._osc({ t, freq, type: 'sawtooth', dur, gain, attack: 0.04, hold: dur * 0.5, vib: { rate: 4.8, depth: 4 }, filter: { type: 'lowpass', freq: 520, to: 1700, q: 1.4 }, bus: 'music', rev: 0.55 });
+        this._osc({ t, freq: freq * 0.5, type: 'square', dur: dur * 0.9, gain: gain * 0.34, attack: 0.035, filter: { type: 'lowpass', freq: 600 }, bus: 'music', rev: 0.3 });
+      } else { // glass
+        this._osc({ t, freq, type: 'sine', dur: dur * 1.6, gain, attack: 0.02, vib: { rate: 5.0, depth: 6 }, bus: 'music', rev: 0.65 });
+        this._osc({ t, freq: freq * 2.0, type: 'sine', dur: dur * 1.1, gain: gain * 0.3, attack: 0.015, bus: 'music', rev: 0.6 });
+        this._osc({ t, freq: freq * 3.01, type: 'sine', dur: dur * 0.7, gain: gain * 0.12, attack: 0.01, bus: 'music', rev: 0.5 });
+      }
+    },
+    _bubbleAt(t) {
+      if (!this.ctx) return;
+      this._osc({ t, freq: 560 + Math.random() * 300, type: 'sine', slideTo: 1250, slideTime: 0.1, dur: 0.14, gain: 0.035, attack: 0.01, pan: (Math.random() - 0.5), bus: 'music', rev: 0.6 });
+    },
+    _pump() {
+      const c = this.ctx, m = this._music;
+      if (!c || !this.bgmOn || this.muted) return;
+      if (c.state === 'suspended') { c.resume().catch(() => {}); return; }
+      if (!this._tracks) this._tracks = this._buildTracks();
+      const ahead = c.currentTime + 0.16; let guard = 0;
+      while (m.next < ahead && guard++ < 16) {
+        if (m.step16 === 0) {
+          const id = this._desiredTrack();
+          if (id !== m.trackId) { m.trackId = id; m.track = this._tracks[id] || this._tracks.base; m.bar = 0; }
+        }
+        if (!m.track) { m.track = this._tracks.base; }
+        try { this._playMusicStep(m.track, m.bar % 4, m.step16, m.next); } catch (e) {}
+        m.next += 60 / m.track.bpm / 4;
+        m.step16 = (m.step16 + 1) % 16;
+        if (m.step16 === 0) m.bar = (m.bar + 1) % 4;
+      }
+    },
+    _startMusic() {
+      if (!this.ctx) return;
+      const m = this._music;
+      if (m.timer) return;
+      m.next = this.ctx.currentTime + 0.1; m.step16 = 0; m.bar = 0; m.trackId = ''; m.track = null;
+      if (!this._tracks) this._tracks = this._buildTracks();
+      m.timer = setInterval(() => this._pump(), 30);
+      this._pump();
+    },
+    _stopMusic() {
+      const m = this._music;
+      if (m.timer) { clearInterval(m.timer); m.timer = null; }
+    },
+    _fadeMusic(target, sec) {
+      if (!this.ctx || !this.musicBus) return;
+      const g = this.musicBus.gain, T = this.ctx.currentTime;
+      try { g.cancelScheduledValues(T); g.setValueAtTime(g.value, T); g.linearRampToValueAtTime(target, T + (sec || 0.4)); } catch (e) { g.value = target; }
+    },
+    setScene(scene) {
+      if (scene !== 'base' && scene !== 'deepsea' && scene !== 'battle') scene = 'base';
+      if (this.scene === scene) return;
+      this.scene = scene;
     },
     toggleBgm() {
       this.init();
       this.bgmOn = !this.bgmOn;
-      if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
       if (this.bgmOn) {
-        this.bgmTimer = setInterval(() => {
-          if (this.muted || !this.bgmOn) return;
-          const biomeIdx = getBiomeIndex();
-          // Distinct pentatonic melodies for Harbor / Volcano / Aurora
-          const scales = [
-            [392, 440, 523, 587, 659, 587, 523, 440], // Sunny Harbor
-            [293, 349, 392, 440, 523, 440, 392, 329], // Sunset Volcano
-            [440, 523, 659, 784, 880, 784, 659, 523]  // Aurora Citadel
-          ];
-          const seq = scales[biomeIdx] || scales[0];
-          const note = seq[this.bgmStep % seq.length];
-          this.bgmStep++;
-          this.tone(note, biomeIdx === 1 ? 'sawtooth' : 'triangle', 0.28, 0.032);
-        }, 380);
+        this._userDisabledBgm = false;
+        if (this.ctx) {
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          this._fadeMusic(0.62, 0.5);
+          this._startMusic();
+        }
+      } else {
+        this._userDisabledBgm = true;
+        this._fadeMusic(0, 0.35);
+        setTimeout(() => { if (!this.bgmOn) this._stopMusic(); }, 420);
       }
+      if (this.onStateChange) this.onStateChange();
       return this.bgmOn;
     },
-    tone(freq, type, dur, vol = 0.08, slideTo = null) {
-      if (this.muted) return;
-      this.init();
-      if (!this.ctx) return;
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      osc.connect(gain); gain.connect(this.ctx.destination);
-      osc.start(now); osc.stop(now + dur);
+
+    // ---------- Ocean ambience ----------
+    _startAmbient() {
+      if (!this.ctx || this._amb) return;
+      const c = this.ctx, out = c.createGain(); out.gain.value = 0.0001; out.connect(this.master);
+      const mkNoise = (buf) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; return s; };
+      // rolling waves (brown noise, slowly swelling low-pass)
+      const w1 = mkNoise(this._brown), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 0.4;
+      const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 95;
+      const g1 = c.createGain(); g1.gain.value = 0.32;
+      w1.connect(hp); hp.connect(lp); lp.connect(g1); g1.connect(out);
+      const lfo1 = c.createOscillator(); lfo1.frequency.value = 0.11; const lg1 = c.createGain(); lg1.gain.value = 0.16; lfo1.connect(lg1); lg1.connect(g1.gain); lfo1.start();
+      // foamy surf
+      const w2 = mkNoise(this._white); w2.playbackRate.value = 0.9; const bp2 = c.createBiquadFilter(); bp2.type = 'bandpass'; bp2.frequency.value = 2100; bp2.Q.value = 0.45;
+      const g2 = c.createGain(); g2.gain.value = 0.035; w2.connect(bp2); bp2.connect(g2); g2.connect(out);
+      const lfo2 = c.createOscillator(); lfo2.frequency.value = 0.11; const lg2 = c.createGain(); lg2.gain.value = 0.024; lfo2.connect(lg2); lg2.connect(g2.gain); lfo2.start();
+      // high sea breeze
+      const w3 = mkNoise(this._brown); w3.playbackRate.value = 2.2; const bp3 = c.createBiquadFilter(); bp3.type = 'bandpass'; bp3.frequency.value = 780; bp3.Q.value = 1.6;
+      const g3 = c.createGain(); g3.gain.value = 0.12; w3.connect(bp3); bp3.connect(g3); g3.connect(out);
+      const lfo3 = c.createOscillator(); lfo3.frequency.value = 0.06; const lg3 = c.createGain(); lg3.gain.value = 0.07; lfo3.connect(lg3); lg3.connect(g3.gain); lfo3.start();
+      [w1, w2, w3].forEach(n => n.start());
+      out.gain.setValueAtTime(0.0001, c.currentTime); out.gain.linearRampToValueAtTime(0.42, c.currentTime + 2.2);
+      this._amb = { out, nodes: [w1, w2, w3, lfo1, lfo2, lfo3] };
+      // occasional distant gull / sonar-feel accents are left to gameplay sounds
     },
-    splash() { this.tone(360, 'sine', 0.14, 0.08, 680); },
-    coin() { this.tone(880, 'triangle', 0.1, 0.08, 1320); },
-    build() { this.tone(220, 'square', 0.12, 0.06, 330); setTimeout(() => this.tone(440, 'triangle', 0.14, 0.07), 70); },
-    hit() { this.tone(160, 'sawtooth', 0.11, 0.055, 80); },
-    skill() { this.tone(520, 'sawtooth', 0.22, 0.08, 980); },
-    hurt() { this.tone(180, 'sawtooth', 0.28, 0.1, 65); },
-    win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 'triangle', 0.18, 0.08), i * 85)); },
-    wishGold() {
-      [523, 659, 784, 1046, 1318, 1567].forEach((f, i) => setTimeout(() => this.tone(f, 'sine', 0.35, 0.09), i * 95));
+    _stopAmbient() {
+      const c = this.ctx, a = this._amb; if (!c || !a) return;
+      this._amb = null;
+      try { a.out.gain.cancelScheduledValues(c.currentTime); a.out.gain.setValueAtTime(a.out.gain.value, c.currentTime); a.out.gain.linearRampToValueAtTime(0.0001, c.currentTime + 0.7); } catch (e) {}
+      setTimeout(() => { a.nodes.forEach(n => { try { n.stop(); } catch (e) {} }); try { a.out.disconnect(); } catch (e) {} }, 850);
+    },
+    toggleSurf() {
+      this.init();
+      this.surfOn = !this.surfOn;
+      if (this.surfOn) { this._userDisabledSurf = false; if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); this._startAmbient(); }
+      else { this._userDisabledSurf = true; this._stopAmbient(); }
+      if (this.onStateChange) this.onStateChange();
+      return this.surfOn;
+    },
+
+    // ---------- Auto start on first user gesture ----------
+    enableAuto() {
+      if (this._autoBound) return; this._autoBound = true;
+      const kick = () => {
+        this.init();
+        if (!this._userDisabledBgm && !this.bgmOn) {
+          this.bgmOn = true;
+          if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); this._fadeMusic(0.62, 0.9); this._startMusic(); }
+        }
+        if (!this._userDisabledSurf && !this.surfOn) { this.surfOn = true; this._startAmbient(); }
+        if (this.onStateChange) this.onStateChange();
+        window.removeEventListener('pointerdown', kick, true); window.removeEventListener('keydown', kick, true); window.removeEventListener('touchstart', kick, true);
+      };
+      window.addEventListener('pointerdown', kick, true); window.addEventListener('keydown', kick, true); window.addEventListener('touchstart', kick, true);
+    },
+
+    // ---------- Speech (cinematic hero voice lines) ----------
+    _pickVoice(gender) {
+      if (!('speechSynthesis' in window)) return null;
+      try { if (!this._voices || !this._voices.length) this._voices = window.speechSynthesis.getVoices() || []; } catch (e) { return null; }
+      const zh = (this._voices || []).filter(v => /^(zh|cmn|yue)/i.test(v.lang || ''));
+      if (!zh.length) return null;
+      const F = /xiaoxiao|xiaoyi|xiaomeng|xiaorui|xiaoshuang|xiaohan|xiaomo|xiaoxuan|xiaozhen|xiaoyan|ting-?ting|meijia|sinji|huihui|yaoyao|female|女|xiaobei|xiaoni/i;
+      const M = /yunxi|yunyang|yunye|yunhao|yunjian|yunxia|yunfeng|yunze|yunqiao|kangkang|danny|male|男/i;
+      const sc = (v) => {
+        const n = v.name || ''; let s = 0;
+        if (/^zh[-_]CN/i.test(v.lang)) s += 6; else if (/^zh[-_](TW|HK)/i.test(v.lang)) s += 1; else s += 2;
+        if (/natural|neural|online|xiaoxiao|yunxi|yunyang|xiaoyi|xiaohan/i.test(n)) s += 9;
+        if (/google|microsoft|apple/i.test(n)) s += 2;
+        if (gender === 'f' && F.test(n)) s += 7;
+        if (gender === 'm' && M.test(n)) s += 7;
+        if (gender === 'm' && /xiaoxiao|xiaoyi|xiaohan|ting-?ting|huihui|yaoyao|meijia|female/i.test(n)) s -= 7;
+        if (gender === 'f' && /yunxi|yunyang|yunye|yunhao|yunjian|yunxia|kangkang|danny/i.test(n)) s -= 7;
+        if (v.localService) s -= 1;
+        return s;
+      };
+      return [...zh].sort((a, b) => sc(b) - sc(a))[0];
+    },
+    heroVoice(hero) {
+      if (!hero || !hero.voice) return;
+      this.speakLine(hero.voice, hero);
+    },
+    speak(text) { this.speakLine(text, null); },
+    speakLine(text, hero) {
+      if (!text || !this.voiceOn || this.muted) return;
+      try {
+        if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+        const synth = window.speechSynthesis;
+        const id = hero ? hero.id : '';
+        const female = hero ? V5_FEMALE_VOICES.indexOf(id) >= 0 : true;
+        const voice = this._pickVoice(female ? 'f' : 'm');
+        const RATE = { blade: 1.16, raine: 1.15, luna: 1.1, kevin: 1.08, alan: 1.08, hawk: 1.0, buck: 0.95, odin: 0.93, xiyue: 0.97, murphy: 0.97, shelly: 1.02, lina: 1.05 };
+        const PITCH_F = { xiyue: 1.22, luna: 1.18, lina: 1.16, shelly: 1.12, murphy: 1.08, raine: 1.1 };
+        const PITCH_M = { blade: 0.84, buck: 0.78, odin: 0.88, kevin: 0.86, alan: 0.9, hawk: 0.94 };
+        const u = new SpeechSynthesisUtterance(text);
+        if (voice) u.voice = voice;
+        u.lang = (voice && /^zh[-_](TW|HK)/i.test(voice.lang || '')) ? voice.lang : 'zh-CN';
+        u.rate = hero ? (RATE[id] || 1.02) : 1.05;
+        u.pitch = hero ? (female ? (PITCH_F[id] || 1.14) : (PITCH_M[id] || 0.86)) : 1.08;
+        u.volume = 1.0;
+        try { if (synth.speaking || synth.pending) synth.cancel(); } catch (e) {}
+        const now = Date.now();
+        if (now - this._lastSpokenAt < 180) { try { synth.cancel(); } catch (e) {} }
+        this._lastSpokenAt = now;
+        synth.resume && synth.resume();
+        synth.speak(u);
+      } catch (e) { /* graceful fallback: keep music & sfx playing */ }
+    },
+    stopVoice() { try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {} },
+    setMuted(m) {
+      this.muted = !!m;
+      if (this.master && this.ctx) { const T = this.ctx.currentTime; try { this.master.gain.cancelScheduledValues(T); this.master.gain.setValueAtTime(this.master.gain.value, T); this.master.gain.linearRampToValueAtTime(m ? 0 : 0.9, T + 0.12); } catch (e) { this.master.gain.value = m ? 0 : 0.9; } }
+      if (m) this.stopVoice();
     }
   };
 
@@ -610,6 +1425,147 @@
       <p>4. <strong>权利保护</strong>：严禁将本项目用于任何商业运营或侵权传播。如涉及任何权益疑问，请联系仓库维护者第一时间修改或下架。</p>
     </div>`;
 
+  // ==================== v5 Worldview · Lore Codex · Cinematic UI FX ====================
+  const V5_ELEMENT = {
+    xiyue: { name: '潮汐', icon: '🌊', en: 'TIDE' }, blade: { name: '暗影', icon: '🗡️', en: 'SHADOW' }, buck: { name: '铁壁', icon: '🛡️', en: 'IRON' },
+    odin: { name: '圣光', icon: '✨', en: 'HALO' }, kevin: { name: '烈焰', icon: '🔥', en: 'BLAZE' }, raine: { name: '弹幕', icon: '💥', en: 'BARRAGE' },
+    luna: { name: '幻械', icon: '🛰️', en: 'ARCANE' }, alan: { name: '雷霆', icon: '⚡', en: 'THUNDER' }, murphy: { name: '潮歌', icon: '🎼', en: 'CHANT' },
+    shelly: { name: '冰霜', icon: '❄️', en: 'FROST' }, lina: { name: '珊瑚', icon: '🏹', en: 'CORAL' }, hawk: { name: '锚链', icon: '⚓', en: 'ANCHOR' }
+  };
+
+  const HERO_LORE = {
+    xiyue: { faction: '沧海圣殿', lore: '沉没纪元之前，沧海圣殿以歌咏安抚潮汐。汐月是末代圣女的继承者，她相信海水记得每一个逝去的名字，也听得见深海的心跳。当浮岛危难，她以星潮咏叹把大海的温柔化作治愈之光。' },
+    blade: { faction: '无月之影', lore: '他原是白帆商会的护卫，旧历那场海难夺走了整支船队，从此以影为名，在月下追猎劫掠浮岛的宵小。他寡言，刀却从不犹豫；据说他的刃尖，永远凝着一缕不化的咸涩海雾。' },
+    buck: { faction: '铁盾兄弟会', lore: '旧时代远洋打捞队的队长，用半截船舵与钢板铸成巨盾。他的信条朴素得像一句口号：浮岛之上，每一条性命都该被挡在身后。' },
+    odin: { faction: '珊瑚圣殿骑士团', lore: '圣殿最后的守护骑士，盔甲由千年珊瑚与潮晶锻成。他相信光不在天上，而在有人愿意为他人举起盾牌的那一瞬间。' },
+    kevin: { faction: '原烬帆海盗团·叛出', lore: '曾是烬火湾海盗的枪术教官，厌倦了为掠夺而战。某夜他带着一杆能引燃海面的炎龙长枪，独自游向晨曦号，说想试试为守护而出枪的滋味。' },
+    raine: { faction: '白帆商会 · 炮术顾问', lore: '商会的传奇炮手，能把一门旧时代重炮打出乐曲般的连射节奏。她把战斗当作演奏，弹幕就是她的乐谱。' },
+    luna: { faction: '晶能工坊 · 首席机械师', lore: '十六岁便修复了浮岛上第一具旧时代机甲。她的浮游炮台每一具都有名字，喊一声「全弹发射」，它们会齐齐亮起。' },
+    alan: { faction: '雷云渔村 · 守望者', lore: '生长在终年雷暴的孤岛渔村，以雷击后的海面为修行场。他的拳与弓同源，出招时像一道劈开浪峰的闪电。' },
+    murphy: { faction: '潮汐观星台 · 先知', lore: '能读懂潮汐与星辰的低语，性情温和，歌声却足以让筋疲力尽的船员重新握紧武器。' },
+    shelly: { faction: '凛冬守望者 · 冰原技师', lore: '来自极光冰海堡垒的技师，把极光晶矿压进枪膛，用零度的冷静守住每一道防线。' },
+    lina: { faction: '珊瑚湾 · 采珠少女', lore: '从小在珊瑚礁间采珠，以晶箭狩猎暗礁里的海兽。笑容明媚，箭却比礁石更准。' },
+    hawk: { faction: '铁锚码头 · 老工匠', lore: '在铁锚码头敲打了一辈子铁的老家伙，能把一根锚链甩出惊人的准头。嘴硬心软，是浮岛最可靠的副手。' }
+  };
+
+  const WORLD_LORE = {
+    chapters: [
+      { icon: '🌊', title: '第一章 · 大潮汐与沉没纪元', text: '旧历七十年，海平面在一夜之间上涨了百米，旧大陆的灯火依次沉入水下，人们把那一夜称作「大潮汐」。幸存者拆下城市的残骸，把桥梁、甲板与楼宇绑成一座座浮岛，向海而生。自那年起，历法改为「潮落纪元」——愿海，终有落下去的一天。' },
+      { icon: '💠', title: '第二章 · 潮晶：蔚蓝的火种', text: '大潮之后，海底浮起一种会在夜里泛蓝的晶体——潮晶。它能驱动净水、点亮灯塔、撑起护盾，被称作「蔚蓝的火种」。潮晶滋养了浮岛，也引来觊觎者：海兽循光而来，海盗循味而至，旧时代的兵器在深海里一一苏醒。' },
+      { icon: '⚓', title: '第三章 · 领航者的年代', text: '每一座浮岛都有一位领航者。潮落纪元七十年，你在晨曦中继承了「晨曦号」——一艘由旧时代科考船与木栈桥拼成的小小浮岛。它只有几盏风灯、一座打捞臂与一张旧海图，却载着十三个人的明天。从第一只漂流的木箱开始，让灯火一盏盏亮起来。' },
+      { icon: '🧭', title: '第四章 · 三大海域与更深处', text: '白帆海峡是旧时代的海上都市遗迹，如今商船往来、浮桥相连；烬火湾的火山终年喷着赤色的絮，海盗的烬帆在那里升起；凛霜洋的夜里垂着极光，凛冬守望者的堡垒筑在冰山上。而在它们更深处，古海遗迹沉睡着旧世界沉没的真相，与那头被称作「利维坦」的巨鲲。' }
+    ],
+    regions: [
+      { icon: '🌅', name: '阳光海港浮桥 · 白帆海峡', text: '旧时代的海上都市遗迹，白帆商会沿着残存的浮桥重建了码头与集市。这里风光明媚、潮汐温和，是新领航者起航的第一片海；但暗流之下，失联的海盗水手与狙击手正窥视着每一艘落单的货船。' },
+      { icon: '🌋', name: '落日火山海湾 · 烬火湾', text: '赤色的落日沉进火山口，海水被烧成一片流动的琥珀。烬帆海盗团在此设下哨站与炮台，滚烫的烟尘里既有诱人的旧世界遗物，也有被烫醒的深海猎食者。' },
+      { icon: '❄️', name: '极光冰海堡垒 · 凛霜洋', text: '极光像倒悬的星河垂在海面上，凛冬守望者在冰山之上筑起堡垒，守望旧世界遗落的极光晶矿。这里的敌人最冷酷，也最值得敬畏。' }
+    ],
+    factions: [
+      { icon: '⛵', name: '晨曦浮岛', desc: '你的归宿。一座由科考船与木栈桥拼成的小浮岛，由十二位船员与一位领航者共同守护。', tag: '玩家势力' },
+      { icon: '🕊️', name: '白帆商会', desc: '掌管海峡商路与浮桥码头的商盟，信奉「契约与灯塔同样重要」。影刃、雷恩与墨菲皆出自这里。', tag: '中立商盟' },
+      { icon: '🏴‍☠️', name: '烬帆海盗团', desc: '以灼烧的船帆为旗，在烬火湾设哨劫掠。赤须海盗王率领的水手、刀手、炮手与狙击手，是远征途中常见的对手。', tag: '敌对势力' },
+      { icon: '🛡️', name: '凛冬守望者', desc: '守卫极光冰海堡垒的古老骑士团，以极光晶矿锻造武装，冷峻而守序。雪莉与奥丁皆与守望者颇有渊源。', tag: '守望势力' }
+    ],
+    beasts: [
+      { icon: '🐬', name: '苍蓝灵豚', text: '潮汐温顺的信使，传说它们会在暴风雨前引航迷途的浮岛。伙伴之约：提升全队生命，并在战斗中周期治疗。' },
+      { icon: '🐙', name: '星纹巨章', text: '栖息在古海遗迹上方的巨兽，腕足间游动着星屑般的纹路。伙伴之约：提升全队攻击，并强化技能爆发。' },
+      { icon: '🦀', name: '晶甲巨蟹', text: '背负着潮晶矿脉的巨蟹，甲壳比礁岩更坚固。伙伴之约：开战时为全队撑起护盾。' }
+    ],
+    legend: { icon: '🐋', name: '深海巨鲲 · 利维坦', text: '沉没纪元之前便被记载于海图最深处的名字。它游过的地方，潮汐都会为之改道。世界BOSS战时，利维坦会携旧时代的机械鲨群一同出现——从它身上取得的每一份战利品，都刻着一个旧世界的编号。' }
+  };
+
+  const PROLOGUE_HTML = `
+    <div class="v5-prologue space-y-2.5 text-xs leading-relaxed">
+      <p class="text-amber-200 font-bold tracking-wider text-center">— 潮落纪元七十年 · 清晨 —</p>
+      <p>大潮汐带走了旧大陆，也带走了你的来路。你只记得一艘漂来的旧科考船、几盏还没熄的风灯，以及三天前在残骸里捡到的一张海图。</p>
+      <p>你把它系在木栈桥上，给它取名 <strong class="text-amber-200">「晨曦号」</strong>。潮水推来第一只木箱，打捞臂在风里吱呀作响；再远处，深海的蓝光一闪一闪，像谁在水底点了一盏灯。</p>
+      <p>十二位船员会在航路上陆续登岛——<strong class="text-cyan-200">沧海圣殿的圣女</strong>、<strong class="text-cyan-200">月下的影刃</strong>、<strong class="text-cyan-200">铁盾兄弟会的老兵</strong>……而海面之下，旧时代的机械鲨已经听见了潮晶的鸣响。</p>
+      <p class="text-sky-100/90">领航者，请升起风灯。从打捞第一只木箱开始，让浮岛的灯火一盏盏亮起来，直到这片蔚蓝的海，重新被人叫作——<strong class="text-amber-200">家</strong>。</p>
+    </div>`;
+
+  function buildLoreHTML() {
+    const chapters = WORLD_LORE.chapters.map(c => `<div class="v5-lore-sec"><div class="v5-lore-h"><span>${c.icon}</span><h4>${c.title}</h4></div><p>${c.text}</p></div>`).join('');
+    const regions = WORLD_LORE.regions.map(r => `<div class="v5-lore-card"><div class="font-black text-amber-200 text-[11px] mb-0.5">${r.icon} ${r.name}</div><p class="text-[11px] text-sky-100/90 leading-relaxed">${r.text}</p></div>`).join('');
+    const factions = WORLD_LORE.factions.map(f => `<div class="v5-lore-card"><div class="flex items-center justify-between gap-2 mb-1"><div class="font-black text-amber-200 text-[11px]">${f.icon} ${f.name}</div><span class="v5-lore-tag">${f.tag}</span></div><p class="text-[11px] text-sky-100/90 leading-relaxed">${f.desc}</p></div>`).join('');
+    const heroes = HERO_CATALOG.map(h => { const l = HERO_LORE[h.id] || {}; const el = V5_ELEMENT[h.id] || {}; return `<div class="v5-lore-hero rarity-${h.rarity}"><img src="${ART_URLS[h.id]}" alt="${h.name}" class="w-11 h-11 rounded-xl object-cover portrait-ring-${h.rarity} shrink-0" /><div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-[11px] font-black text-white">${h.name}</span><span class="text-[9px] font-black text-amber-300">${h.rarity}</span><span class="text-[9px] text-cyan-200/90">${el.icon || ''} ${l.faction || ''}</span></div><p class="text-[10px] text-sky-100/85 leading-snug mt-0.5">${l.lore || h.skillDesc}</p><div class="text-[10px] text-amber-200/90 mt-0.5">「${h.voice || ''}」</div></div></div>`; }).join('');
+    const beasts = WORLD_LORE.beasts.map(b => `<div class="v5-lore-card"><div class="font-black text-teal-200 text-[11px] mb-0.5">${b.icon} ${b.name}</div><p class="text-[11px] text-sky-100/90 leading-relaxed">${b.text}</p></div>`).join('');
+    const lg = WORLD_LORE.legend;
+    return `
+      <div class="space-y-3">
+        <div class="v5-lore-quote">「海不会记得每一艘船，<br/>但浮岛上的灯火会记得每一个回家的人。」</div>
+        <div>${chapters}</div>
+        <div class="v5-lore-h mt-1"><span>🗺️</span><h4>三大海域</h4></div>
+        <div class="space-y-1.5">${regions}</div>
+        <div class="v5-lore-h mt-2"><span>⚔️</span><h4>四方势力</h4></div>
+        <div class="space-y-1.5">${factions}</div>
+        <div class="v5-lore-h mt-2"><span>🐋</span><h4>深海传说</h4></div>
+        <div class="v5-lore-card"><div class="font-black text-rose-200 text-[11px] mb-0.5">${lg.icon} ${lg.name}</div><p class="text-[11px] text-sky-100/90 leading-relaxed">${lg.text}</p></div>
+        <div class="v5-lore-h mt-2"><span>🌟</span><h4>十二星位 · 船员档案</h4></div>
+        <div class="space-y-1.5">${heroes}</div>
+        <div class="v5-lore-h mt-2"><span>🐬</span><h4>海兽伙伴</h4></div>
+        <div class="space-y-1.5">${beasts}</div>
+        <p class="text-[10px] text-sky-300/70 text-center pt-1">《蔚蓝浮岛：大航海纪元》世界观为原创设定，仅用于非商业学习交流。</p>
+      </div>`;
+  }
+
+  function openLoreCodex() {
+    openModal('📖 航海志 · 蔚蓝浮岛世界观', buildLoreHTML(), [{ label: '扬帆起航', primary: true }]);
+  }
+
+  function maybeShowPrologue() {
+    if (state.prologueSeen) return;
+    openModal('📜 序章 · 潮起之时', PROLOGUE_HTML, [{
+      label: '⚓ 起航！', primary: true, onClick: () => { state.prologueSeen = true; saveState(); SFX.win(); showToast('🌅 欢迎登岛，领航者！点击顶部 📖 可随时翻阅航海志'); }
+    }]);
+  }
+
+  // ---------- Cinematic FX helpers ----------
+  function flashScreen(color = '#fde047', strength = 0.62) {
+    const el = document.getElementById('v5Flash'); if (!el) return;
+    el.style.background = `radial-gradient(circle at 50% 46%, ${color} 0%, rgba(255,255,255,0.22) 32%, rgba(2,6,23,0) 72%)`;
+    el.style.opacity = '';
+    el.classList.remove('v5-go'); void el.offsetWidth; el.classList.add('v5-go');
+  }
+
+  function fxAfterPanelRender() {
+    const body = document.getElementById('panelBody'); if (!body) return;
+    body.classList.remove('v5-panel-enter'); void body.offsetWidth; body.classList.add('v5-panel-enter');
+    const hdr = document.getElementById('panelTitle'); if (hdr) { hdr.classList.remove('v5-title-flash'); void hdr.offsetWidth; hdr.classList.add('v5-title-flash'); }
+  }
+
+  function spawnBtnRipple(el, ev) {
+    const r = el.getBoundingClientRect(); if (!r.width) return;
+    const d = Math.max(r.width, r.height) * 1.9;
+    const sp = document.createElement('span');
+    sp.className = 'v5-ripple';
+    sp.style.width = sp.style.height = d + 'px';
+    sp.style.left = ((ev.clientX || r.left + r.width / 2) - r.left - d / 2) + 'px';
+    sp.style.top = ((ev.clientY || r.top + r.height / 2) - r.top - d / 2) + 'px';
+    el.appendChild(sp);
+    setTimeout(() => sp.remove(), 640);
+  }
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target && e.target.closest && e.target.closest('.game-btn-gold,.game-btn-cyan,.game-btn-rose,.game-btn-emerald,.nav-btn,.genshin-wish-btn');
+    if (btn) spawnBtnRipple(btn, e);
+  }, { passive: true });
+
+  // Wrap HUD update to pulse resources on gain
+  let __v5HudPrev = null;
+  const __v5UpdateHUDOrig = updateHUD;
+  updateHUD = function () {
+    __v5UpdateHUDOrig();
+    const ids = ['resWood', 'resPlastic', 'resMetal', 'resFish', 'resGold', 'resDiamond'];
+    const prev = __v5HudPrev || (__v5HudPrev = {});
+    ids.forEach(id => {
+      const el = document.getElementById(id); if (!el) return;
+      const v = parseFloat(el.textContent) || 0;
+      if (prev[id] !== undefined && v > prev[id]) { el.classList.remove('v5-gain'); void el.offsetWidth; el.classList.add('v5-gain'); }
+      prev[id] = v;
+    });
+  };
+  const __v5RenderPanelOrig = renderPanel;
+  renderPanel = function () { __v5RenderPanelOrig(); fxAfterPanelRender(); };
+
   // ==================== Persistent Game State ====================
   const SAVE_KEY = 'blue_horizon_isles_save_v3';
 
@@ -621,6 +1577,7 @@
     return {
       playerName: '航海家' + Math.floor(100 + Math.random() * 900),
       disclaimerAccepted: false,
+      prologueSeen: false,
       autoSalvage: false,
       autoFish: false,
       level: 1,
@@ -713,7 +1670,9 @@
   function showToast(msg) {
     const root = document.getElementById('toastRoot');
     const el = document.createElement('div');
-    el.className = 'toast-anim px-4 py-2 rounded-full glass-dark border border-amber-300/60 text-xs font-extrabold text-amber-100 shadow-2xl whitespace-nowrap';
+    const warn = /不足|失败|无法|遇阻|暂|请先|错误|禁止/.test(msg);
+    const gold = /🎉|🏆|成功|获得|开启|通关|欢迎|完成/.test(msg);
+    el.className = 'toast-anim v5-toast px-4 py-2 rounded-full glass-dark border text-xs font-extrabold shadow-2xl whitespace-nowrap ' + (warn ? 'border-rose-400/70 text-rose-100' : gold ? 'border-amber-300/80 text-amber-100' : 'border-cyan-300/60 text-sky-100');
     el.textContent = msg;
     root.appendChild(el);
     setTimeout(() => el.remove(), 2550);
@@ -735,8 +1694,9 @@
       actBox.appendChild(btn);
     });
     document.getElementById('modalRoot').classList.remove('hidden');
+    if (!openModal._silent) SFX.modalOpen();
   }
-  function closeModal() { document.getElementById('modalRoot').classList.add('hidden'); }
+  function closeModal() { SFX.modalClose(); document.getElementById('modalRoot').classList.add('hidden'); }
   document.getElementById('modalClose').addEventListener('click', closeModal);
 
   // ==================== Real 3D WebGL (Three.js) Genshin-Style Starfall Wish Engine ====================
@@ -779,8 +1739,7 @@
     wishCanvas.width = w; wishCanvas.height = h;
     wCtx.clearRect(0, 0, w, h);
 
-    if (wishAnim.maxRarity === 'UR' || wishAnim.maxRarity === 'SSR') SFX.wishGold();
-    else SFX.win();
+    SFX.gachaStart();
 
     // Try Real Three.js 3D WebGL Renderer first!
     let use3D = false;
@@ -977,7 +1936,8 @@
       <div class="mt-1 flex items-center justify-center gap-1">${starsHtml}</div>
       <div class="mt-2 px-4 py-1 rounded-full bg-slate-950/75 border border-amber-300/45 text-xs text-amber-200 font-bold">「${h.voice || h.skillDesc}」</div>`;
 
-    if (h.voice) SFX.speak(h.voice);
+    SFX.gachaReveal(h.rarity);
+    if (h.voice) { setTimeout(() => SFX.heroVoice(h), 520); }
     document.getElementById('wishSplashStage').classList.remove('hidden');
   }
 
@@ -1006,7 +1966,7 @@
   }
 
   document.getElementById('wishSplashStage').addEventListener('click', showWishResultsUI);
-  document.getElementById('btnSkipWish').addEventListener('click', showWishResultsUI);
+  document.getElementById('btnSkipWish').addEventListener('click', () => { SFX.wishSkip(); showWishResultsUI(); });
   document.getElementById('btnCloseWish').addEventListener('click', () => {
     wishAnim.active = false;
     if (wishAnim.rafId) cancelAnimationFrame(wishAnim.rafId);
@@ -1301,7 +2261,7 @@
       });
     }
     document.getElementById('subStartBanner').classList.add('hidden');
-    updateSubHud(); SFX.splash();
+    updateSubHud(); SFX.dive();
   }
 
   function spawnSubTreasure() {
@@ -1344,16 +2304,24 @@
 
   function showUltCutIn(u) {
     const box = document.getElementById('ultCutIn');
+    const el = V5_ELEMENT[u.id] || { name: '奥义', icon: '✦', en: 'ULTIMATE' };
     box.innerHTML = `
-      <div class="cutin-anim flex items-center gap-2.5 px-4 py-2 rounded-r-full bg-gradient-to-r from-amber-500/95 via-orange-600/90 to-transparent border-l-4 border-yellow-200 shadow-2xl">
-        <img src="${ART_URLS[u.artKey]}" class="w-12 h-12 rounded-full object-cover border-2 border-yellow-200 shadow-lg" />
-        <div class="pr-6">
-          <div class="text-[10px] font-black text-yellow-100 tracking-wider">ULTIMATE SKILL</div>
-          <div class="text-sm font-black text-white drop-shadow">${u.name} · ${u.skillName}!</div>
+      <div class="cutin-anim v5-cutin flex items-center gap-2.5 pl-2.5 pr-9 py-2 rounded-r-2xl" style="--cutin:${u.color || '#fde047'}">
+        <div class="v5-cutin-beam"></div>
+        <div class="relative shrink-0">
+          <div class="v5-cutin-ring" style="--cutin:${u.color || '#fde047'}"></div>
+          <img src="${ART_URLS[u.artKey]}" class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-yellow-200 shadow-lg" />
+        </div>
+        <div class="relative pr-3">
+          <div class="flex items-center gap-1.5 text-[9px] font-black tracking-[0.22em] text-yellow-100/90">
+            <span>${el.en}</span><span class="opacity-60">·</span><span style="color:${u.color || '#fde047'}">${el.icon} ${el.name}</span>
+          </div>
+          <div class="v5-cutin-name text-sm sm:text-base font-black text-white drop-shadow leading-tight">${u.name} · ${u.skillName}<span class="text-yellow-200">!</span></div>
         </div>
       </div>`;
     box.classList.remove('hidden');
-    setTimeout(() => box.classList.add('hidden'), 1450);
+    clearTimeout(showUltCutIn._t);
+    showUltCutIn._t = setTimeout(() => box.classList.add('hidden'), 1550);
   }
 
   function startBattle(mode = 'stage', pvpFleet = null) {
@@ -1446,7 +2414,7 @@
       document.getElementById('battleStageTitle').textContent = `第 ${stg} 关 · ${biome.name}`;
       document.getElementById('battleWaveInfo').textContent = isBoss ? '☠️ BOSS关' : `敌军 ${count} 名`;
     }
-    renderBattleSkillBar(); SFX.skill();
+    renderBattleSkillBar(); SFX.battleStart(mode);
   }
 
   function renderBattleSkillBar() {
@@ -1479,9 +2447,9 @@
 
   function castHeroUltimate(u) {
     u.energy = 0;
-    screenShake = 0.25;
-    SFX.skill();
-    if (u.voice) SFX.speak(u.voice);
+    screenShake = 0.34;
+    SFX.ultCast(u);
+    flashScreen(u.color || '#fde047');
     showUltCutIn(u);
 
     const aliveEnemies = battle.enemies.filter(e => e.hp > 0);
@@ -1575,6 +2543,7 @@
     if (target.shield > 0) { const ab = Math.min(target.shield, dmg); target.shield -= ab; dmg -= ab; }
     target.hp = Math.max(0, target.hp - dmg);
     target.hitFlash = 0.2;
+    if (target.team === 'ally') SFX.hurt();
     target.kbX = (target.team === 'enemy' ? 1 : -1) * (isSkill ? 14 : 7);
     target.energy = Math.min(target.maxEnergy, target.energy + 12);
     if (target.team === 'enemy') {
@@ -1795,7 +2764,7 @@
     addPopup(it.x, it.y - 16, `${it.icon} +${it.amount}`, '#fef08a');
     spawnParticles(it.x, it.y, '#bae6fd', 12, 95);
     driftingItems.splice(idx, 1);
-    SFX.splash(); updateHUD();
+    SFX.splash(); SFX.pickup(it.key); updateHUD();
   }
 
   // Upgraded Detailed 3D Submarine + Underwater Volumetric Light & Sonar FX
@@ -2238,7 +3207,7 @@
                 if (u.team === 'ally') {
                   battle.waves.push({ x: u.x + 18, y: u.y - 8, vx: 360, color: u.color, life: 0.35, maxLife: 0.35, scale: isCrit ? 1.35 : 0.9 });
                 }
-                damageUnit(target, dmg, isCrit ? '#fde047' : (u.team === 'ally' ? '#f0f9ff' : '#fb7185'), isCrit); SFX.hit();
+                damageUnit(target, dmg, isCrit ? '#fde047' : (u.team === 'ally' ? '#f0f9ff' : '#fb7185'), isCrit); SFX.melee(isCrit);
               }
               u.energy = Math.min(u.maxEnergy, u.energy + 22);
             }
@@ -2253,6 +3222,7 @@
           if (p.target.hp > 0) {
             battle.effects.push({ x: p.tx, y: p.ty, r: 6, maxR: p.isCrit ? 48 : 30, color: p.color, life: 0.28 });
             damageUnit(p.target, p.dmg, p.isCrit ? '#fde047' : '#ffffff', p.isCrit);
+            if (p.isCrit) SFX.impact(true); else SFX.impact(false);
           }
           battle.projectiles.splice(i, 1);
         }
@@ -2447,17 +3417,25 @@
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i]; pt.life -= dt;
       if (pt.life <= 0) { particles.splice(i, 1); continue; }
-      pt.x += pt.vx * dt; pt.y += pt.vy * dt;
-      ctx.save(); ctx.globalAlpha = Math.min(1, pt.life * 2); ctx.fillStyle = pt.color;
-      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vx *= (1 - dt * 1.4); pt.vy = pt.vy * (1 - dt * 1.4) + 26 * dt;
+      ctx.save(); ctx.globalAlpha = Math.min(1, pt.life * 2.1);
+      if (pt.r > 3.2) { ctx.globalCompositeOperation = 'lighter'; ctx.shadowColor = pt.color; ctx.shadowBlur = 9; }
+      ctx.fillStyle = pt.color;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r * (0.6 + pt.life * 0.7), 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
     for (let i = popups.length - 1; i >= 0; i--) {
-      const p = popups[i]; p.life -= dt * 1.1; p.y -= dt * 36;
+      const p = popups[i]; p.life -= dt * 1.12; p.y -= dt * (p.big ? 46 : 38);
       if (p.life <= 0) { popups.splice(i, 1); continue; }
-      ctx.save(); ctx.globalAlpha = Math.min(1, p.life * 1.5);
-      ctx.font = '900 13.5px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)'; ctx.strokeText(p.text, p.x, p.y);
-      ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y); ctx.restore();
+      const age = 1 - p.life;
+      const popScale = p.big ? (age < 0.16 ? 0.55 + (age / 0.16) * 0.85 : 1.4 - Math.min(0.4, (age - 0.16) * 1.6)) : 1;
+      ctx.save(); ctx.globalAlpha = Math.min(1, p.life * 1.7);
+      ctx.translate(p.x, p.y); ctx.scale(popScale, popScale); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (p.big) { ctx.font = '900 18px Inter, "Microsoft YaHei", sans-serif'; ctx.shadowColor = p.color; ctx.shadowBlur = 16; }
+      else ctx.font = '900 13.5px Inter, "Microsoft YaHei", sans-serif';
+      ctx.lineWidth = p.big ? 4 : 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)'; ctx.strokeText(p.text, 0, 0);
+      ctx.fillStyle = p.color; ctx.fillText(p.text, 0, 0);
+      if (p.big) { ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillText(p.text, 0, -1); ctx.globalAlpha *= 0.35; ctx.fillText(p.text, 0, 0); }
+      ctx.restore();
     }
   }
 
@@ -2519,7 +3497,7 @@
   window.addEventListener('keyup', (e) => { subGame.keys[e.key] = false; });
   function triggerSubBoost() {
     if (!subGame.running || subGame.sub.boostCd > 0) return;
-    subGame.sub.boostTime = 1.1; subGame.sub.boostCd = 3.2; SFX.skill(); addPopup(subGame.sub.x, subGame.sub.y - 24, '⚡ 离子推进!', '#38bdf8');
+    subGame.sub.boostTime = 1.1; subGame.sub.boostCd = 3.2; SFX.boost(); addPopup(subGame.sub.x, subGame.sub.y - 24, '⚡ 离子推进!', '#38bdf8');
   }
 
   // ==================== HUD & Panel Rendering ====================
@@ -2905,26 +3883,41 @@
     document.getElementById('deepseaOverlay').classList.toggle('hidden', tab !== 'deepsea');
     document.getElementById('battleOverlay').classList.toggle('hidden', tab !== 'battle');
     if (tab !== 'deepsea' && subGame.running) { subGame.running = false; document.getElementById('subStartBanner').classList.remove('hidden'); }
+    SFX.setScene(tab === 'battle' ? 'battle' : tab === 'deepsea' ? 'deepsea' : 'base');
     renderPanel();
   }
 
-  document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => { SFX.init(); switchTab(btn.dataset.tab); }));
-  document.getElementById('btnMute').addEventListener('click', (e) => { SFX.muted = !SFX.muted; e.currentTarget.textContent = SFX.muted ? '🔇' : '🔊'; });
+  document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => { SFX.init(); SFX.tabSwitch(); switchTab(btn.dataset.tab); }));
+  document.getElementById('btnMute').addEventListener('click', (e) => {
+    SFX.setMuted(!SFX.muted);
+    e.currentTarget.textContent = SFX.muted ? '🔇' : '🔊';
+    e.currentTarget.classList.toggle('bg-sky-500/40', !SFX.muted);
+  });
   document.getElementById('btnVoice').addEventListener('click', (e) => {
+    SFX.init(); SFX.uiClick();
     SFX.voiceOn = !SFX.voiceOn;
+    if (!SFX.voiceOn) SFX.stopVoice();
     e.currentTarget.classList.toggle('bg-cyan-600/40', SFX.voiceOn);
-    showToast(SFX.voiceOn ? '🗣️ 已开启船员技能中文语音' : '已静音技能语音');
+    showToast(SFX.voiceOn ? '🗣️ 已开启船员奥义语音（自动匹配自然人声）' : '已静音船员语音');
   });
   document.getElementById('btnBgm').addEventListener('click', (e) => {
+    SFX.init(); SFX.uiClick();
     const on = SFX.toggleBgm();
     e.currentTarget.classList.toggle('bg-amber-500/40', on);
-    showToast(on ? '🎵 已开启动态场景背景音乐' : '已关闭背景音乐');
+    showToast(on ? '🎵 已开启自适应场景交响 BGM（随海域 / 场景切换）' : '已关闭背景音乐（本次会话不再自动播放）');
   });
   document.getElementById('btnSurfAudio').addEventListener('click', (e) => {
+    SFX.init(); SFX.uiClick();
     const on = SFX.toggleSurf();
     e.currentTarget.classList.toggle('bg-cyan-500/40', on);
-    showToast(on ? '🌊 已开启海浪白噪音' : '已关闭海浪白噪音');
+    showToast(on ? '🌊 已开启立体海浪环境声（浪涌 + 浪花 + 海风）' : '已关闭海浪环境声');
   });
+  document.getElementById('btnLore').addEventListener('click', () => { SFX.init(); SFX.uiClick(); openLoreCodex(); });
+  SFX.onStateChange = () => {
+    const b = document.getElementById('btnBgm'), s = document.getElementById('btnSurfAudio');
+    if (b) b.classList.toggle('bg-amber-500/40', SFX.bgmOn);
+    if (s) s.classList.toggle('bg-cyan-500/40', SFX.surfOn);
+  };
 
   document.getElementById('btnAutoSalvage').addEventListener('click', () => {
     state.autoSalvage = !state.autoSalvage; saveState(); updateAutoButtons();
@@ -2948,7 +3941,7 @@
     const gain = 2 + state.buildings.fishing, crit = Math.random() < 0.25, total = crit ? gain * 2 : gain;
     state.res.fish += total;
     addPopup(cw * 0.42, ch * 0.56, crit ? `🎣 暴击! 🐟+${total}` : `🐟 +${total}`, crit ? '#fde047' : '#5eead4');
-    spawnParticles(cw * 0.42, ch * 0.6, '#5eead4', 10, 80); SFX.splash(); updateHUD();
+    spawnParticles(cw * 0.42, ch * 0.6, '#5eead4', 10, 80); SFX.fishCatch(crit); updateHUD();
   });
 
   document.getElementById('btnClaimIdle').addEventListener('click', () => {
@@ -2981,10 +3974,13 @@
   window.onload = () => {
     loadState(); resizeCanvas(); updateHUD(); renderPanel();
     for (let i = 0; i < 4; i++) spawnDriftingItem();
+    SFX.enableAuto();
     if (!state.disclaimerAccepted) {
       openModal('📜 免责声明与原创说明', DISCLAIMER_HTML, [{
-        label: '我已知悉，进入蔚蓝浮岛', primary: true, onClick: () => { state.disclaimerAccepted = true; saveState(); }
+        label: '我已知悉，进入蔚蓝浮岛', primary: true, onClick: () => { state.disclaimerAccepted = true; saveState(); setTimeout(maybeShowPrologue, 420); }
       }], false);
+    } else {
+      setTimeout(maybeShowPrologue, 700);
     }
     lastFrameTime = performance.now();
     requestAnimationFrame(gameLoop);
