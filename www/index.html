@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蔚蓝浮岛：大航海纪元 · 旗舰3D立绘与星海交响版</title>
+  <title>蔚蓝浮岛：大航海纪元 · v6.0 无尽之海版</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon.png">
   <link rel="apple-touch-icon" href="./icon.png">
@@ -262,6 +262,132 @@
     .v5-prologue p { font-size: 12px; line-height: 1.9; color: #dbeafe; }
     .v5-prologue p:first-of-type + p::first-letter { font-size: 26px; font-weight: 900; color: #fde68a; float: left; line-height: 1; padding-right: 4px; }
   </style>
+  <!-- v6.0 Performance / Gear / Pets / Positioning / Story / Endless Styles -->
+  <style id="bh-v6-ui">
+    /* ---------- Story dialogue overlay ---------- */
+    #v6Story { position: fixed; inset: 0; z-index: 75; display: flex; align-items: flex-end; justify-content: center; padding: 14px; }
+    #v6Story.v6-hidden { display: none; }
+    .v6-story-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 28%, rgba(8,47,73,0.72) 0%, rgba(2,6,23,0.90) 62%, rgba(2,6,23,0.97) 100%); backdrop-filter: blur(3px); }
+    .v6-story-panel { position: relative; width: 100%; max-width: 520px; border-radius: 22px; padding: 14px 16px 12px; margin-bottom: max(10px, env(safe-area-inset-bottom));
+      background: linear-gradient(170deg, rgba(10,38,68,0.97), rgba(4,16,34,0.98)); border: 1.5px solid rgba(251,191,36,0.55);
+      box-shadow: 0 18px 50px rgba(0,0,0,0.65), inset 0 1px 0 rgba(254,240,138,0.25), 0 0 38px -12px rgba(56,189,248,0.55);
+      animation: v6StoryIn 0.34s cubic-bezier(0.2,0.9,0.3,1.05) both; }
+    @keyframes v6StoryIn { 0% { opacity: 0; transform: translateY(26px) scale(0.97); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .v6-story-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .v6-story-chapter { font-size: 10px; font-weight: 900; letter-spacing: 0.14em; color: #fcd34d; }
+    .v6-story-skip { font-size: 10px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(15,23,42,0.85); border: 1px solid rgba(148,163,184,0.45); color: #cbd5e1; }
+    .v6-story-body { display: flex; gap: 12px; align-items: flex-start; }
+    .v6-story-portrait { flex: none; width: 78px; height: 78px; border-radius: 18px; overflow: hidden; position: relative;
+      border: 2px solid rgba(251,191,36,0.75); box-shadow: 0 0 22px -4px rgba(56,189,248,0.75), inset 0 0 18px rgba(2,6,23,0.5);
+      background: radial-gradient(circle at 50% 30%, rgba(56,189,248,0.35), rgba(2,6,23,0.9)); display: flex; align-items: center; justify-content: center; font-size: 38px; }
+    .v6-story-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .v6-story-portrait.v6-narrator { border-color: rgba(148,163,184,0.5); box-shadow: 0 0 18px -6px rgba(148,163,184,0.6); font-size: 34px; }
+    .v6-story-main { flex: 1; min-width: 0; }
+    .v6-story-who { font-size: 12px; font-weight: 900; color: #7dd3fc; letter-spacing: 0.04em; margin-bottom: 3px; }
+    .v6-story-who small { font-size: 9px; font-weight: 700; color: #94a3b8; margin-left: 6px; letter-spacing: 0; }
+    .v6-story-text { font-size: 12.5px; line-height: 1.85; color: #e0f2fe; min-height: 68px; white-space: pre-wrap; }
+    .v6-story-foot { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .v6-story-dots { display: flex; gap: 4px; }
+    .v6-story-dots i { width: 5px; height: 5px; border-radius: 99px; background: rgba(148,163,184,0.45); display: block; }
+    .v6-story-dots i.on { background: #fcd34d; box-shadow: 0 0 6px #fbbf24; }
+    .v6-story-next { font-size: 10.5px; font-weight: 800; color: #fde68a; animation: v6Blink 1.2s ease-in-out infinite; }
+    @keyframes v6Blink { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+    /* ---------- Tutorial coach ---------- */
+    #v6Coach { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 28; display: flex; justify-content: center; pointer-events: none; transition: bottom 0.25s; }
+    #v6Coach.v6-hidden { display: none; }
+    #v6Coach.v6-up { bottom: 70px; }
+    #v6Coach.v6-top { bottom: auto; top: 56px; }
+    .v6-coach-card { pointer-events: auto; width: 100%; max-width: 420px; border-radius: 18px; padding: 10px 12px;
+      background: linear-gradient(165deg, rgba(12,46,80,0.96), rgba(4,18,38,0.97)); border: 1.5px solid rgba(103,232,249,0.65);
+      box-shadow: 0 14px 34px rgba(0,0,0,0.6), 0 0 26px -10px rgba(56,189,248,0.85); animation: v6CoachIn 0.3s ease-out both; }
+    @keyframes v6CoachIn { 0% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: translateY(0); } }
+    .v6-coach-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
+    .v6-coach-step { font-size: 10px; font-weight: 900; letter-spacing: 0.1em; color: #67e8f9; }
+    .v6-coach-title { font-size: 13px; font-weight: 900; color: #fde68a; }
+    .v6-coach-text { font-size: 11.5px; line-height: 1.65; color: #dbeafe; margin: 2px 0 7px; }
+    .v6-coach-reward { display: inline-block; font-size: 10px; font-weight: 800; color: #86efac; }
+    .v6-coach-btns { display: flex; gap: 6px; align-items: center; }
+    .v6-coach-skip { font-size: 10px; font-weight: 800; padding: 5px 9px; border-radius: 10px; background: rgba(30,41,59,0.9); border: 1px solid rgba(100,116,139,0.5); color: #cbd5e1; }
+    .v6-coach-go { margin-left: auto; font-size: 11px; font-weight: 900; padding: 6px 14px; border-radius: 11px; color: #06121f;
+      background: linear-gradient(135deg, #fde68a, #f59e0b); box-shadow: 0 4px 12px rgba(245,158,11,0.45); }
+    .v6-pulse { animation: v6Pulse 1.15s ease-in-out infinite; position: relative; z-index: 40; }
+    @keyframes v6Pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(253,224,71,0.95), 0 0 14px rgba(253,224,71,0.55); } 50% { box-shadow: 0 0 0 5px rgba(253,224,71,0.0), 0 0 22px rgba(253,224,71,0.9); } }
+
+    /* ---------- Quest tracker ---------- */
+    #v6Quest { position: absolute; left: 10px; bottom: 10px; z-index: 22; max-width: 250px; text-align: left; border-radius: 16px; padding: 7px 11px;
+      background: linear-gradient(160deg, rgba(8,30,56,0.94), rgba(3,14,30,0.95)); border: 1px solid rgba(251,191,36,0.5);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.55), inset 0 1px 0 rgba(254,240,138,0.2); transition: transform 0.15s; }
+    #v6Quest:active { transform: scale(0.97); }
+    #v6Quest.v6-hidden { display: none; }
+    .v6-quest-tag { font-size: 9px; font-weight: 900; letter-spacing: 0.12em; color: #fbbf24; }
+    .v6-quest-title { font-size: 11.5px; font-weight: 800; color: #f8fafc; line-height: 1.4; margin-top: 1px; }
+    .v6-quest-sub { font-size: 10px; color: #93c5fd; margin-top: 1px; line-height: 1.4; }
+
+    /* ---------- Boss select cards ---------- */
+    .v6-boss-card { position: relative; display: flex; gap: 10px; align-items: center; border-radius: 16px; padding: 9px 10px; overflow: hidden;
+      background: linear-gradient(120deg, rgba(15,40,72,0.9), rgba(5,18,36,0.95)); border: 1px solid rgba(100,116,139,0.4); }
+    .v6-boss-card.v6-locked { opacity: 0.55; filter: grayscale(0.5); }
+    .v6-boss-ico { flex: none; width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 28px;
+      background: radial-gradient(circle at 50% 35%, var(--bc, #0ea5e9) 0%, rgba(2,6,23,0.9) 78%); border: 1.5px solid var(--bc, #0ea5e9); box-shadow: 0 0 18px -4px var(--bc, #0ea5e9); }
+    .v6-boss-btn { flex: none; font-size: 11px; font-weight: 900; padding: 7px 12px; border-radius: 11px; color: #06121f; background: linear-gradient(135deg, #fde68a, #f59e0b); box-shadow: 0 4px 12px rgba(245,158,11,0.4); }
+    .v6-boss-btn.v6-off { color: #94a3b8; background: #1e293b; box-shadow: none; }
+    .v6-grade { font-size: 11px; font-weight: 900; padding: 1px 8px; border-radius: 999px; }
+    .v6-grade-S { background: linear-gradient(135deg, #fde68a, #f97316); color: #1c0a00; }
+    .v6-grade-A { background: rgba(168,85,247,0.35); color: #e9d5ff; border: 1px solid rgba(192,132,252,0.6); }
+    .v6-grade-B { background: rgba(56,189,248,0.25); color: #bae6fd; border: 1px solid rgba(56,189,248,0.5); }
+    .v6-grade-C { background: rgba(100,116,139,0.3); color: #cbd5e1; border: 1px solid rgba(100,116,139,0.5); }
+
+    /* ---------- Equipment / rarity / slots ---------- */
+    .v6-rar-R { border-color: rgba(96,165,250,0.65) !important; box-shadow: inset 0 0 16px -10px rgba(96,165,250,0.9); }
+    .v6-rar-SR { border-color: rgba(192,132,252,0.8) !important; box-shadow: inset 0 0 18px -8px rgba(192,132,252,0.95), 0 0 14px -8px rgba(192,132,252,0.8); }
+    .v6-rar-SSR { border-color: rgba(251,191,36,0.9) !important; box-shadow: inset 0 0 20px -8px rgba(251,191,36,0.95), 0 0 16px -8px rgba(251,191,36,0.85); }
+    .v6-rar-UR { border-color: rgba(251,113,133,0.95) !important; box-shadow: inset 0 0 22px -6px rgba(251,113,133,1), 0 0 18px -6px rgba(251,113,133,0.9); }
+    .v6-rar-tag { font-size: 9px; font-weight: 900; padding: 0 6px; border-radius: 999px; line-height: 15px; display: inline-block; }
+    .v6-rt-R { background: rgba(37,99,235,0.35); color: #bfdbfe; }
+    .v6-rt-SR { background: rgba(126,34,206,0.45); color: #e9d5ff; }
+    .v6-rt-SSR { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1c1004; }
+    .v6-rt-UR { background: linear-gradient(135deg, #fb7185, #f97316); color: #22060a; }
+    .v6-hero-chip { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 5px; border-radius: 12px; border: 1.5px solid rgba(100,116,139,0.4); background: rgba(15,23,42,0.75); }
+    .v6-hero-chip.on { border-color: #fbbf24; background: rgba(120,53,15,0.55); box-shadow: 0 0 14px -6px rgba(251,191,36,0.9); }
+    .v6-hero-chip img { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; }
+    .v6-slot-box { border-radius: 13px; padding: 6px 7px; border: 1.5px solid rgba(100,116,139,0.4); background: rgba(8,22,42,0.8); text-align: left; min-height: 62px; }
+    .v6-slot-box.on { background: rgba(12,74,110,0.55); }
+    .v6-slot-empty { border-style: dashed; border-color: rgba(100,116,139,0.45); }
+    .v6-btn-xs { font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 9px; }
+    .v6-af-chip { display: inline-block; font-size: 9.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; margin: 1px 3px 1px 0;
+      background: rgba(190,24,93,0.28); color: #fecdd3; border: 1px solid rgba(251,113,133,0.55); }
+    .v6-af-chip.good { background: rgba(245,158,11,0.22); color: #fde68a; border-color: rgba(251,191,36,0.6); }
+
+    /* ---------- Position grid ---------- */
+    .v6-pos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .v6-pos-colhead { text-align: center; font-size: 9.5px; font-weight: 900; letter-spacing: 0.05em; padding: 2px 0; border-radius: 8px; }
+    .v6-pos-cell { position: relative; height: 54px; border-radius: 12px; border: 1.5px dashed rgba(100,116,139,0.45); background: rgba(4,16,34,0.72);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; overflow: hidden; }
+    .v6-pos-cell.v6-occ { border-style: solid; border-color: rgba(56,189,248,0.6); background: linear-gradient(160deg, rgba(12,54,92,0.88), rgba(4,20,40,0.92)); }
+    .v6-pos-cell.v6-sel { border-color: #fbbf24; box-shadow: 0 0 14px -4px rgba(251,191,36,0.95); }
+    .v6-pos-cell img { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
+    .v6-pos-cell span { font-size: 9px; font-weight: 800; color: #e0f2fe; line-height: 1; max-width: 96%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .v6-pos-cell.v6-drop { border-color: #4ade80; background: rgba(20,83,45,0.45); }
+
+    /* ---------- Pets ---------- */
+    .v6-pet-card { display: flex; align-items: center; gap: 9px; border-radius: 16px; padding: 8px 9px; border: 1.5px solid rgba(45,212,191,0.35); background: linear-gradient(130deg, rgba(10,44,64,0.88), rgba(4,18,36,0.94)); }
+    .v6-pet-card.v6-on { border-color: rgba(251,191,36,0.75); box-shadow: 0 0 16px -8px rgba(251,191,36,0.9); }
+    .v6-pet-ico { flex: none; width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 24px;
+      background: radial-gradient(circle at 50% 35%, rgba(45,212,191,0.45), rgba(2,6,23,0.9) 78%); border: 1.5px solid rgba(94,234,212,0.55); }
+
+    /* ---------- Endless banner ---------- */
+    .v6-endless-banner { border-radius: 16px; padding: 10px 12px; text-align: center; border: 1.5px solid rgba(192,132,252,0.65);
+      background: linear-gradient(120deg, rgba(46,16,101,0.75), rgba(8,20,48,0.92), rgba(76,29,149,0.65)); box-shadow: 0 0 26px -10px rgba(168,85,247,0.9); }
+    .v6-endless-title { font-size: 14px; font-weight: 900; letter-spacing: 0.08em; background: linear-gradient(90deg, #e9d5ff, #ffffff 45%, #fde68a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    /* ---------- Misc ---------- */
+    .v6-stat-row { display: flex; justify-content: space-between; font-size: 11px; padding: 2px 0; border-bottom: 1px dashed rgba(56,189,248,0.14); }
+    .v6-seg { display: flex; gap: 4px; background: rgba(2,10,22,0.75); padding: 3px; border-radius: 12px; }
+    .v6-seg button { flex: 1; font-size: 10.5px; font-weight: 800; padding: 5px 0; border-radius: 9px; color: #93c5fd; }
+    .v6-seg button.on { background: linear-gradient(135deg, rgba(56,189,248,0.45), rgba(37,99,235,0.55)); color: #fff; box-shadow: 0 2px 8px rgba(2,132,199,0.45); }
+    .v6-perf-tag { font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(15,23,42,0.8); border: 1px solid rgba(100,116,139,0.45); color: #94a3b8; }
+  </style>
 </head>
 <body class="flex flex-col w-screen overflow-hidden">
 
@@ -396,6 +522,27 @@
         </div>
         <div id="battleSkillBar" class="pointer-events-auto self-center flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center"></div>
       </div>
+
+      <!-- v6.0 Tutorial Coach & Main Quest Tracker -->
+      <div id="v6Quest" class="v6-hidden" role="button" tabindex="0">
+        <div class="v6-quest-tag">📜 主线任务</div>
+        <div class="v6-quest-title"></div>
+        <div class="v6-quest-sub"></div>
+      </div>
+      <div id="v6Coach" class="v6-hidden">
+        <div class="v6-coach-card">
+          <div class="v6-coach-top">
+            <span class="v6-coach-step">📜 新手教程</span>
+            <span class="v6-coach-reward"></span>
+          </div>
+          <div class="v6-coach-title"></div>
+          <div class="v6-coach-text"></div>
+          <div class="v6-coach-btns">
+            <button id="v6CoachSkip" class="v6-coach-skip">跳过教程</button>
+            <button id="v6CoachGo" class="v6-coach-go">前往 →</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Right/Bottom Management Panel -->
@@ -421,6 +568,9 @@
     </button>
     <button data-tab="heroes" class="nav-btn flex-1 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-sky-200 hover:bg-sky-900/50 flex items-center justify-center gap-1 transition">
       <span>🌟</span><span>祈愿</span>
+    </button>
+    <button data-tab="gear" class="nav-btn flex-1 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-sky-200 hover:bg-sky-900/50 flex items-center justify-center gap-1 transition">
+      <span>🛡️</span><span>装备</span>
     </button>
     <button data-tab="coop" class="nav-btn flex-1 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-sky-200 hover:bg-sky-900/50 flex items-center justify-center gap-1 transition">
       <span>🌐</span><span>联机</span>
@@ -452,6 +602,28 @@
       <div class="mt-4 flex gap-3">
         <button id="btnWishAgain10" class="genshin-wish-btn px-6 py-2.5 rounded-full font-black text-xs sm:text-sm">✦ 再祈愿 10 次</button>
         <button id="btnCloseWish" class="px-6 py-2.5 rounded-full bg-slate-900/85 border border-amber-300/50 text-amber-100 font-black text-xs sm:text-sm hover:bg-slate-800">收入船舱</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v6.0 Story Dialogue Overlay -->
+  <div id="v6Story" class="v6-hidden">
+    <div class="v6-story-bg"></div>
+    <div class="v6-story-panel">
+      <div class="v6-story-head">
+        <span id="v6StoryChapter" class="v6-story-chapter"></span>
+        <button id="v6StorySkip" class="v6-story-skip">跳过剧情 ⏭</button>
+      </div>
+      <div class="v6-story-body">
+        <div id="v6StoryPortrait" class="v6-story-portrait"></div>
+        <div class="v6-story-main">
+          <div id="v6StoryWho" class="v6-story-who"></div>
+          <div id="v6StoryText" class="v6-story-text"></div>
+        </div>
+      </div>
+      <div class="v6-story-foot">
+        <div id="v6StoryDots" class="v6-story-dots"></div>
+        <span class="v6-story-next">点击继续 ▸</span>
       </div>
     </div>
   </div>
@@ -3985,6 +4157,2982 @@
     lastFrameTime = performance.now();
     requestAnimationFrame(gameLoop);
   };
+
+  // ==================================================================================
+  // v6.0 · 性能优化 / 装备系统 / 宠物系统 / 自由站位 / 多世界BOSS / 主线剧情 / 无尽之路
+  // ==================================================================================
+
+  // ---------- 装备数据 ----------
+  const V6_RARITY = {
+    R:   { name: '精良', color: '#60a5fa', mult: 1.00, idx: 0 },
+    SR:  { name: '史诗', color: '#c084fc', mult: 1.28, idx: 1 },
+    SSR: { name: '传说', color: '#fbbf24', mult: 1.68, idx: 2 },
+    UR:  { name: '神话', color: '#fb7185', mult: 2.20, idx: 3 }
+  };
+  const V6_SLOTS = {
+    weapon:  { name: '武器', icon: '⚔️' },
+    armor:   { name: '护甲', icon: '🛡️' },
+    trinket: { name: '饰品', icon: '💍' },
+    core:    { name: '核心', icon: '💠' }
+  };
+  const V6_SLOT_KEYS = ['weapon', 'armor', 'trinket', 'core'];
+  const V6_SETS = {
+    tide: {
+      name: '沧海套', icon: '🌊', color: '#38bdf8',
+      two: '生命 +12%', four: '每秒回复 1.2% 最大生命',
+      piece: { weapon: '潮汐权杖', armor: '沧海鳞甲', trinket: '鲛珠坠', core: '沧澜之心' }
+    },
+    blaze: {
+      name: '烬火套', icon: '🔥', color: '#f97316',
+      two: '攻击 +12%', four: '暴击伤害 +40%',
+      piece: { weapon: '烬火重炮', armor: '熔岩胸甲', trinket: '余烬徽记', core: '炎龙之核' }
+    },
+    frost: {
+      name: '极光套', icon: '❄️', color: '#a5f3fc',
+      two: '暴击率 +8%', four: '攻击有 12% 概率冻结目标 1 秒',
+      piece: { weapon: '极光冰弓', armor: '霜纹礼装', trinket: '冰晶吊坠', core: '极光晶核' }
+    },
+    crown: {
+      name: '王冠套', icon: '👑', color: '#fbbf24',
+      two: '攻击与生命 +8%', four: '开局获得 20% 护盾与 20 点怒气',
+      piece: { weapon: '王者之锚', armor: '黄金战铠', trinket: '领航者徽章', core: '王冠潮晶' }
+    }
+  };
+  const V6_SET_KEYS = ['tide', 'blaze', 'frost', 'crown'];
+
+  function v6GetEquipStats(item) {
+    const rm = V6_RARITY[item.rarity].mult * (1 + (item.enh || 0) * 0.12);
+    const ri = V6_RARITY[item.rarity].idx, lv = item.lv || 1, enh = item.enh || 0;
+    const s = { atk: 0, hp: 0, atkPct: 0, hpPct: 0, crit: 0, dmgReduce: 0, spd: 0, critDmg: 0 };
+    if (item.slot === 'weapon') {
+      s.atk = Math.round((26 + lv * 4.2) * rm); s.crit = +(1.5 + ri * 1.8 + enh * 0.15).toFixed(1);
+    } else if (item.slot === 'armor') {
+      s.hp = Math.round((220 + lv * 38) * rm); s.dmgReduce = +(2 + ri * 1.6 + enh * 0.15).toFixed(1);
+    } else if (item.slot === 'trinket') {
+      s.atkPct = +(4 + ri * 3).toFixed(1); s.crit = +(2 + ri * 1.6 + enh * 0.1).toFixed(1); s.spd = +(3 + ri * 2).toFixed(1);
+    } else if (item.slot === 'core') {
+      s.hpPct = +(6 + ri * 4).toFixed(1); s.atkPct = +(4 + ri * 3).toFixed(1); s.critDmg = +(6 + ri * 5).toFixed(1);
+    }
+    return s;
+  }
+
+  function v6EquipScore(item) {
+    const s = v6GetEquipStats(item);
+    return Math.round(s.atk * 3.8 + s.hp * 0.45 + s.crit * 55 + s.dmgReduce * 40 + s.atkPct * 28 + s.hpPct * 14 + s.spd * 26 + s.critDmg * 22);
+  }
+
+  function v6EquipStatLine(item) {
+    const s = v6GetEquipStats(item), out = [];
+    if (s.atk) out.push(`攻击+${s.atk}`);
+    if (s.hp) out.push(`生命+${s.hp}`);
+    if (s.atkPct) out.push(`攻击+${s.atkPct}%`);
+    if (s.hpPct) out.push(`生命+${s.hpPct}%`);
+    if (s.crit) out.push(`暴击+${s.crit}%`);
+    if (s.dmgReduce) out.push(`减伤+${s.dmgReduce}%`);
+    if (s.spd) out.push(`攻速+${s.spd}%`);
+    if (s.critDmg) out.push(`暴伤+${s.critDmg}%`);
+    return out.join(' · ');
+  }
+
+  function v6EquipName(item) {
+    const set = V6_SETS[item.setId];
+    return `${set.icon} ${set.piece[item.slot]}`;
+  }
+
+  function v6EquipEnhCost(item) {
+    const ri = V6_RARITY[item.rarity].idx, enh = item.enh || 0;
+    return { gold: Math.round(160 * (enh + 1) * (1 + ri * 0.55)), metal: Math.round(6 * (enh + 1) * (1 + ri * 0.4)) };
+  }
+  function v6EquipSalvageValue(item) {
+    const ri = V6_RARITY[item.rarity].idx, enh = item.enh || 0;
+    return { gold: Math.round((70 + (item.lv || 1) * 14) * (1 + ri * 0.8) + enh * 40), metal: Math.round(3 + ri * 5 + enh * 2) };
+  }
+
+  function v6RollRarity(floor, bonus = 0) {
+    const order = ['R', 'SR', 'SSR', 'UR'];
+    const f = Math.max(0, order.indexOf(floor || 'R'));
+    const base = { R: 56, SR: 29, SSR: 12, UR: 3 };
+    const w = order.map((r, i) => i < f ? 0 : base[r]); // 低于保底档位的权重为 0
+    w[3] *= (1 + bonus * 0.35); w[2] *= (1 + bonus * 0.12);
+    const total = w[0] + w[1] + w[2] + w[3] || 1;
+    let r = Math.random() * total;
+    for (let i = 0; i < 4; i++) { if (r < w[i]) return order[i]; r -= w[i]; }
+    return order[Math.min(3, f)];
+  }
+
+  function v6MakeEquip(lv, rarityFloor = 'R', rarityBonus = 0, fixedSet = null, fixedSlot = null) {
+    const slot = fixedSlot || V6_SLOT_KEYS[Math.floor(Math.random() * 4)];
+    const setId = fixedSet || V6_SET_KEYS[Math.floor(Math.random() * 4)];
+    const rarity = v6RollRarity(rarityFloor, rarityBonus);
+    const item = { uid: 'eq_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1e6).toString(36), slot, setId, rarity, enh: 0, lv: Math.max(1, Math.round(lv)) };
+    return item;
+  }
+
+  // ---------- 宠物数据 ----------
+  const PET_CATALOG = [
+    { id: 'dolphin', name: '苍蓝灵豚', icon: '🐬', rarity: 'SR', color: '#5eead4', skill: '潮汐治愈', type: 'heal', cd: 6,
+      desc: '每 6 秒为全体回复生命', passive: '全队生命 +10%/级', fragNeed: 20,
+      cost: { gold: 600, metal: 18, diamond: 0 }, maxLv: 20 },
+    { id: 'crab', name: '晶甲巨蟹', icon: '🦀', rarity: 'SR', color: '#fb923c', skill: '晶甲护盾', type: 'shield', cd: 9,
+      desc: '每 9 秒为全队附加护盾', passive: '开局护盾 +8%/级', fragNeed: 20,
+      cost: { gold: 900, metal: 26, diamond: 0 }, maxLv: 20 },
+    { id: 'octopus', name: '星纹巨章', icon: '🐙', rarity: 'SSR', color: '#c084fc', skill: '星屑缠绕', type: 'aoe', cd: 8,
+      desc: '每 8 秒对全体敌人造成范围伤害', passive: '全队攻击 +10%/级', fragNeed: 30,
+      cost: { gold: 2200, metal: 60, diamond: 180 }, maxLv: 20 },
+    { id: 'eel', name: '雷霆海鳗', icon: '⚡', rarity: 'SSR', color: '#fde047', skill: '连锁闪电', type: 'chain', cd: 6,
+      desc: '每 6 秒对 3 名敌人释放连锁闪电', passive: '全队暴击率 +1.5%/级', fragNeed: 30,
+      cost: { gold: 2600, metal: 70, diamond: 220 }, maxLv: 20 },
+    { id: 'jelly', name: '冰晶水母', icon: '❄️', rarity: 'SR', color: '#7dd3fc', skill: '霜冻之触', type: 'freeze', cd: 10,
+      desc: '每 10 秒冻结攻击最高的敌人并造成伤害', passive: '全队减伤 +1.5%/级', fragNeed: 20,
+      cost: { gold: 1200, metal: 34, diamond: 0 }, maxLv: 20 },
+    { id: 'lantern', name: '幽光灯笼鱼', icon: '🏮', rarity: 'SSR', color: '#f97316', skill: '幽光充能', type: 'energy', cd: 9,
+      desc: '每 9 秒为全队回复怒气', passive: '全队初始怒气 +3/级', fragNeed: 30,
+      cost: { gold: 2400, metal: 66, diamond: 200 }, maxLv: 20 },
+    { id: 'koi', name: '黄金锦鲤', icon: '🎏', rarity: 'R', color: '#fbbf24', skill: '福运金雨', type: 'coin', cd: 12,
+      desc: '每 12 秒撒下金币，战斗结算金币 +8%/级', passive: '战斗金币收益 +8%/级', fragNeed: 15,
+      cost: { gold: 500, metal: 14, diamond: 0 }, maxLv: 20 },
+    { id: 'orca', name: '深渊幼鲸', icon: '🐋', rarity: 'UR', color: '#38bdf8', skill: '深渊咆哮', type: 'nova', cd: 11,
+      desc: '每 11 秒对全体敌人造成巨额伤害并眩晕', passive: '全队攻击 +8%/级', fragNeed: 40,
+      cost: { gold: 9000, metal: 220, diamond: 880 }, maxLv: 20 }
+  ];
+  const PET_MAP = {};
+  PET_CATALOG.forEach(p => { PET_MAP[p.id] = p; });
+  const V6_PET_RAR = { R: '#fbbf24', SR: '#c084fc', SSR: '#fde047', UR: '#fb7185' };
+
+  // ---------- 世界 BOSS 数据（6 位，难度与奖励递增） ----------
+  const WORLD_BOSSES = [
+    { id: 'leviathan', name: '深海巨鲲·利维坦', short: '利维坦', icon: '🐋', element: '潮汐', color: '#0ea5e9', tier: 1, unlock: 1, mech: 'tide',
+      hpBase: 26000, atkBase: 460, time: 30,
+      desc: '沉没纪元便被记载于海图最深处的巨鲲。它会周期性地汲取海水自愈，必须速战速决。',
+      mechText: '🌊 每 6 秒回复 2% 最大生命',
+      reward: { dia: 600, gold: 5000, tkt: 2, metal: 90, relic: 1, frags: 3 } },
+    { id: 'emberclaw', name: '赤焰章鱼王·烬爪', short: '烬爪', icon: '🐙', element: '烈焰', color: '#f97316', tier: 2, unlock: 6, mech: 'burn',
+      hpBase: 72000, atkBase: 520, time: 32,
+      desc: '盘踞在烬火湾火山口的巨型章鱼，八条触腕被岩浆烧得赤红，会周期性砸击全体船员。',
+      mechText: '🔥 每 7 秒触腕横扫全体并点燃船员',
+      reward: { dia: 900, gold: 8500, tkt: 3, metal: 160, relic: 1, frags: 4 } },
+    { id: 'frostweaver', name: '极光冰蛛女王·凛纱', short: '凛纱', icon: '🕷️', element: '冰霜', color: '#38bdf8', tier: 3, unlock: 11, mech: 'freeze',
+      hpBase: 240000, atkBase: 1250, time: 34,
+      desc: '冰海堡垒深处的蛛形巨兽，吐出的极光冰丝能把海浪冻成阶梯，会不断冻结我方核心。',
+      mechText: '❄️ 每 6 秒冻结一名船员 1.4 秒并附加冰霜射击',
+      reward: { dia: 1400, gold: 16000, tkt: 4, metal: 280, relic: 2, frags: 5 } },
+    { id: 'dreadnought', name: '铁甲舰灵·旧世要塞', short: '要塞', icon: '🚢', element: '钢铁', color: '#94a3b8', tier: 4, unlock: 16, mech: 'shield',
+      hpBase: 900000, atkBase: 2400, time: 36,
+      desc: '旧时代沉没舰队的旗舰残骸，被潮晶重新唤醒。装甲厚重，在生命跌至 65% 与 35% 时会展开能量护盾。',
+      mechText: '🛡️ 65% / 35% 生命时展开 15% 护盾并发射主炮',
+      reward: { dia: 2200, gold: 32000, tkt: 5, metal: 520, relic: 3, frags: 6 } },
+    { id: 'thunderwhale', name: '雷暴鲸·岚吼', short: '岚吼', icon: '🌩️', element: '雷霆', color: '#eab308', tier: 5, unlock: 21, mech: 'enrage',
+      hpBase: 3200000, atkBase: 4200, time: 36,
+      desc: '终年游弋在雷云之下的巨鲸，每一次摆尾都带起霹雳。战斗拖得越久，它就越狂暴。',
+      mechText: '⚡ 每 5 秒进入一层狂暴（攻击 +14%），并落下连锁闪电',
+      reward: { dia: 3600, gold: 64000, tkt: 7, metal: 900, relic: 5, frags: 8 } },
+    { id: 'abysslord', name: '虚空海皇·渊狱', short: '渊狱', icon: '👑', element: '深渊', color: '#a855f7', tier: 6, unlock: 26, mech: 'summon',
+      hpBase: 12000000, atkBase: 8600, time: 40,
+      desc: '无尽之海彼端的存在，统御着旧世界沉没后所有的深渊残响。它会召唤深海眷属协战，并在半血时降下虚空审判。',
+      mechText: '👑 每 9 秒召唤眷属；50% 生命时降下虚空审判并强化自身',
+      reward: { dia: 6000, gold: 120000, tkt: 10, metal: 1600, relic: 8, frags: 12 } }
+  ];
+  const WORLD_BOSS_MAP = {};
+  WORLD_BOSSES.forEach(b => { WORLD_BOSS_MAP[b.id] = b; });
+  const V6_BOSS_GRADE = {
+    S: { mult: 1.00, label: 'S · 击杀' },
+    A: { mult: 0.72, label: 'A · 重创' },
+    B: { mult: 0.48, label: 'B · 压制' },
+    C: { mult: 0.28, label: 'C · 苦战' }
+  };
+
+  // ---------- 无尽之路词缀 ----------
+  const ENDLESS_AFFIXES = [
+    { id: 'frenzy', name: '狂潮', desc: '敌人攻速 +20%', enemySpd: 1.20 },
+    { id: 'armor', name: '铁甲', desc: '敌人减伤 20%', enemyReduce: 0.20, reward: 1.12 },
+    { id: 'blood', name: '嗜血', desc: '敌人攻击附带吸血', enemyLifesteal: 0.18, reward: 1.10 },
+    { id: 'swift', name: '疾风', desc: '敌人移速 +35%', enemyMove: 1.35 },
+    { id: 'giant', name: '巨力', desc: '敌人攻击 +25%', enemyAtk: 1.25, reward: 1.15 },
+    { id: 'holy', name: '潮愈', desc: '敌人每 4 秒回复 3% 生命', enemyRegen: 0.03, reward: 1.12 },
+    { id: 'gold', name: '藏宝', desc: '奖励 +35%（敌人无强化）', reward: 1.35 }
+  ];
+  function v6EndlessAffixes(layer) {
+    // 每层确定性抽取 2 条词缀（第 5 层为 BOSS 层只抽 1 条）
+    const isBossLayer = layer % 5 === 0;
+    const pool = ENDLESS_AFFIXES.slice();
+    const out = [];
+    let seed = (layer * 2654435761) >>> 0;
+    const n = isBossLayer ? 1 : 2;
+    for (let k = 0; k < n && pool.length; k++) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      out.push(pool.splice(seed % pool.length, 1)[0]);
+    }
+    return out;
+  }
+  const V6_ENDLESS_START = 31; // 主线 30 关通关后，第 31 关起进入无尽之路
+
+  // ---------- 主线剧情（6 章 × 5 关 = 30 关） ----------
+  const STORY_CHAPTERS = [
+    {
+      id: 'ch1', range: [1, 5], title: '第一章 · 晨曦号启航', region: '白帆海峡',
+      intro: [
+        { who: '旁白', icon: '🌅', text: '潮落纪元七十年，清晨。大潮汐退去后的第七天，你驾驶着由旧科考船与木栈桥拼成的浮岛「晨曦号」，漂进了白帆海峡。' },
+        { who: '汐月', art: 'xiyue', text: '领航者，海面下的潮晶在回应你。我听见了……这片海，正在等一盏重新亮起的灯。' },
+        { who: '巴克', art: 'buck', text: '前面浮桥上漂着不少旧木箱。先让打捞臂转起来吧，浮岛要活命，靠的是木板和铁钉，不是空想。' },
+        { who: '霍克', art: 'hawk', text: '嘿，别小看那些破箱子。老子当年在铁锚码头，一根锚链就能从浪里拖回半条船！' },
+        { who: '旁白', icon: '⚔️', text: '白帆海峡的浮桥间，失联的海盗水手正窥视着落单的船只。击退他们，让晨曦号的名字重新在这片海被提起。' }
+      ],
+      outro: [
+        { who: '赤须海盗王', art: 'corsair', text: '咳……区区一座破浮岛，也敢在我的海面上撒野……你等着，烬火湾的赤帆会替我把这笔账讨回来！' },
+        { who: '莉娜', art: 'lina', text: '他逃向西南方了！那边是……烬火湾？可海图上说，那里整片海都在烧。' },
+        { who: '汐月', art: 'xiyue', text: '他怀中掉出半块潮晶碎片，上面刻着帆形的徽记。这不是普通海盗能碰的东西。' },
+        { who: '旁白', icon: '🧭', text: '第一片海的风灯已经点亮。挂帆吧，领航者——下一站，落日火山海湾·烬火湾。' }
+      ]
+    },
+    {
+      id: 'ch2', range: [6, 10], title: '第二章 · 烬火湾的赤帆', region: '烬火湾',
+      intro: [
+        { who: '旁白', icon: '🌋', text: '赤色的落日沉进火山口，海水被烧成流动的琥珀。烬火湾的每一阵风里，都带着铁锈与硝烟的味道。' },
+        { who: '露娜', art: 'luna', text: '哇——这座浮桥的机械结构好旧，但还能修！让我看看……嗯，齿轮箱缺了三颗铆钉，不过问题不大！' },
+        { who: '凯文', art: 'kevin', text: '烬帆海盗团的哨站就在前面。我曾是他们的枪术教官，他们的布防我一清二楚。这一次，我为守护出枪。' },
+        { who: '巴克', art: 'buck', text: '又来一个话少的。行，只要枪口对着海盗，盾牌就挡在你前面。' },
+        { who: '旁白', icon: '🏴‍☠️', text: '赤帆在火光里猎猎作响。击溃烬火湾的哨站，追查潮晶碎片的来历。' }
+      ],
+      outro: [
+        { who: '凯文', art: 'kevin', text: '哨站的账本上写着：所有潮晶，都运往了北方的凛霜洋。买家没有留名，只画了一枚冰晶徽记。' },
+        { who: '露娜', art: 'luna', text: '冰晶徽记……那是凛冬守望者的纹章！可是守望者向来守序，他们要这么多潮晶做什么？' },
+        { who: '旁白', icon: '❄️', text: '火山口的余烬尚未熄灭，北方的极光已经亮起。真相藏在凛霜洋的冰层之下——也许是某个更古老的秘密。' },
+        { who: '汐月', art: 'xiyue', text: '我能感觉到，海底的潮晶在往同一个方向流动。像是有谁……在更深的地方呼唤它们。' }
+      ]
+    },
+    {
+      id: 'ch3', range: [11, 15], title: '第三章 · 凛霜洋的冰誓', region: '凛霜洋',
+      intro: [
+        { who: '旁白', icon: '❄️', text: '极光像倒悬的星河垂在海面上。凛霜洋的冰层厚得能托起一座堡垒，寒风里飘着细碎的冰晶。' },
+        { who: '雪莉', art: 'shelly', text: '站住，浮岛。……你的船上没有潮晶的腐气。你是领航者？那就听我说：守望者的堡垒，已经被「冰丝」缠住了。' },
+        { who: '奥丁', art: 'odin', text: '我是珊瑚圣殿骑士奥丁。守望者的长老们被一头盘踞在冰海深处的巨兽催眠，是他们把潮晶一船船运进冰渊。' },
+        { who: '雪莉', art: 'shelly', text: '那头怪物叫「凛纱」。它的冰丝能钻进人的梦里。只有击碎冰渊深处的冰核，才能让长老们醒来。' },
+        { who: '旁白', icon: '🛡️', text: '冰海堡垒的守卫仍在机械地巡逻。突破冰原防线，直面极光冰蛛女王·凛纱。' }
+      ],
+      outro: [
+        { who: '凛纱', icon: '🕷️', text: '嘶……小小潮晶……不过是从「古海」溢出来的碎屑……等那位陛下苏醒，整片海都要归还深渊……' },
+        { who: '奥丁', art: 'odin', text: '古海……利维坦？传说沉没纪元之前，它就是被古海深处的存在唤醒的。' },
+        { who: '雪莉', art: 'shelly', text: '凛纱的巢穴底下，有一条通往古海遗迹的裂谷。潮晶的流向——全都通向那里。' },
+        { who: '旁白', icon: '🌊', text: '冰誓已经立下。雪莉与奥丁加入晨曦号。下一站，不见天日的古海遗迹。' }
+      ]
+    },
+    {
+      id: 'ch4', range: [16, 20], title: '第四章 · 古海遗迹的低语', region: '古海遗迹',
+      intro: [
+        { who: '旁白', icon: '🏛️', text: '下潜到三百米，阳光彻底消失。旧世界的街道与塔楼在声纳的绿光里一一浮现，像是时间在这里打了个盹。' },
+        { who: '墨菲', art: 'murphy', text: '这里的潮汐在唱歌，领航者。它们唱的是同一句话：「王座空了太久，有人正在回去。」' },
+        { who: '雷恩', art: 'raine', text: '管它什么王座。我的炮口只认一个道理——谁挡在晨曦号前面，谁就吃弹幕。' },
+        { who: '阿岚', art: 'alan', text: '遗迹深处有雷光在跳。那是旧时代的防御机关，被潮晶喂饱了。让我来开路。' },
+        { who: '旁白', icon: '🚢', text: '沉睡的旧世舰队残骸正在苏醒，旗舰「铁甲舰灵·旧世要塞」挡住了通往王座的唯一航道。' }
+      ],
+      outro: [
+        { who: '露娜', art: 'luna', text: '要塞的核心日志恢复了！上面写着：大潮汐不是天灾——是有人在古海深处启动了「归零协议」。' },
+        { who: '墨菲', art: 'murphy', text: '归零……把海面之上的世界全部洗去，让海水重新回到最初的高度。难怪潮晶会不断涌向这里。' },
+        { who: '汐月', art: 'xiyue', text: '而利维坦，就是协议的看门人。它守在王座之前，已经守了七十年。' },
+        { who: '旁白', icon: '🐋', text: '航道尽头，巨大的阴影缓缓游过。深海巨鲲·利维坦，正在王座前等着你们。' }
+      ]
+    },
+    {
+      id: 'ch5', range: [21, 25], title: '第五章 · 利维坦的王座', region: '深海王座',
+      intro: [
+        { who: '旁白', icon: '🐋', text: '这里是古海最深处的盆地，海水冷得像一块铁。无数沉船被潮汐托举在半空，围成一座巨大的环。' },
+        { who: '影刃', art: 'blade', text: '……我家族的船，也在这里。七十年了，它一直停在这座环里，像一枚没落下的棋子。' },
+        { who: '雪莉', art: 'shelly', text: '利维坦的身上缠着旧时代的锁链，锁链的另一头连着王座。它不是看守——它是被锁住的。' },
+        { who: '汐月', art: 'xiyue', text: '那就把锁斩开。领航者，这一次我们不为征服而战，只为让被留下的人，都能回家。' },
+        { who: '旁白', icon: '⚔️', text: '王座之前，巨鲲睁开了眼。击穿利维坦的潮汐护体，看看王座之后究竟藏着什么。' }
+      ],
+      outro: [
+        { who: '利维坦', icon: '🐋', text: '（低沉的鲸鸣在海盆里回荡，锁链一根根断裂）……潮落……谢谢你们……但是王座上的人，已经醒了……' },
+        { who: '旁白', icon: '👑', text: '王座之后，一道漆黑的裂隙缓缓张开。旧日的海皇「渊狱」从中走出，身后是无尽之海的倒影。' },
+        { who: '渊狱', icon: '👑', text: '七十年了。终于有人替我解开了看门犬的锁。作为谢礼——我让你们成为新纪元的第一批祭品。' },
+        { who: '汐月', art: 'xiyue', text: '晨曦号的大家，把灯都点起来！潮落纪元，不会在今天就结束！' }
+      ]
+    },
+    {
+      id: 'ch6', range: [26, 30], title: '第六章 · 潮落之时', region: '虚空海眼',
+      intro: [
+        { who: '旁白', icon: '🌌', text: '裂隙的另一侧，海与天颠倒了。虚空海眼悬在头顶，渊狱的眷属从每一道浪缝里涌出。' },
+        { who: '巴克', art: 'buck', text: '盾还在，人还在，浮岛还在。领航者，下命令吧——今天谁也别想从我们身后绕过去。' },
+        { who: '凯文', art: 'kevin', text: '曾经我为一群掠夺者开枪。今天我才知道，枪口该对着谁。' },
+        { who: '墨菲', art: 'murphy', text: '潮汐在退，星辰在归位。领航者，这是最后一程——让渊狱听听，浮岛的风灯能亮多远。' },
+        { who: '旁白', icon: '👑', text: '击穿虚空海眼的防线，与虚空海皇·渊狱决战。潮落纪元的新章，将由你亲手写下。' }
+      ],
+      outro: [
+        { who: '渊狱', icon: '👑', text: '不……不可能……区区浮岛……（身形化作无数潮晶碎屑，散入虚空海眼）……但海……是没有尽头的……' },
+        { who: '汐月', art: 'xiyue', text: '裂隙闭合了。潮水在退……领航者，你看，海平面真的在下降。' },
+        { who: '露娜', art: 'luna', text: '可是——更深的地方又亮起了新的潮晶光！比古海更远，比虚空更深的「无尽之海」……好像还有好多秘密在等着我们！' },
+        { who: '旁白', icon: '♾️', text: '主线剧情完结。晨曦号的风灯连成了一条航路，指向没有尽头的海。「无尽之路」现已开启：每一层都会更强、更险，也会带来更丰厚的奖励。领航者，继续走吧。' }
+      ]
+    }
+  ];
+  function v6ChapterOfStage(stg) {
+    for (const c of STORY_CHAPTERS) if (stg >= c.range[0] && stg <= c.range[1]) return c;
+    return null;
+  }
+
+  // ---------- 新手教程步骤 ----------
+  const V6_TUTORIAL_STEPS = [
+    { id: 'collect', title: '打捞第一桶物资', tab: 'base', target: '#canvasSection',
+      text: '点击海面上的 3D 漂浮物资（或直接点海面）收集资源，先收集 3 次。',
+      reward: { gold: 300, wood: 20, diamond: 60 } },
+    { id: 'autoSalvage', title: '开启自动打捞', tab: 'base', target: '#btnAutoSalvage',
+      text: '点右上角「🤖 自动打捞」，浮岛会自动收集漂流物资，离线也省心。',
+      reward: { gold: 200, plastic: 20 } },
+    { id: 'build', title: '升级浮岛设施', tab: 'base', target: '[data-build]',
+      text: '在右侧【浮岛】面板里升级任意一座建筑（推荐浮标打捞臂），产速与外观都会进化。',
+      reward: { gold: 400, tickets: 1 } },
+    { id: 'deepsea', title: '深海下潜并安全上浮', tab: 'deepsea', target: '.nav-btn[data-tab="deepsea"]',
+      text: '切换到【🤿 深海】，点击「启动声纳下潜」，打捞几件宝藏后按「⬆️ 安全上浮」锁定收益。',
+      reward: { diamond: 150, metal: 30 } },
+    { id: 'recruit', title: '沧海祈愿招募船员', tab: 'heroes', target: '.nav-btn[data-tab="heroes"]',
+      text: '切换到【🌟 祈愿】，完成 1 次祈愿（1 券或 80💎）。祈愿券可通过闯关获得。',
+      reward: { diamond: 120, tickets: 1 } },
+    { id: 'battle', title: '远征通关第 1 关', tab: 'battle', target: '.nav-btn[data-tab="battle"]',
+      text: '切换到【⚔️ 远征】，点击「⚔️ 主线闯关」并赢下战斗！怒气满时点击头像可手动放奥义。',
+      reward: { gold: 800, diamond: 200, tickets: 2 } },
+    { id: 'equip', title: '给船员穿上装备', tab: 'gear', target: '.nav-btn[data-tab="gear"]',
+      text: '切换到【🛡️ 装备】，选择一名船员，在「背包装备」里点「装备」（或直接点「一键最优装备」）。',
+      reward: { gold: 600, metal: 40 } },
+    { id: 'pet', title: '激活一只宠物', tab: 'gear', target: '.nav-btn[data-tab="gear"]',
+      text: '在【🛡️ 装备】页下方「🐾 宠物」中把已拥有的宠物点「上阵」，或孵化一只新宠物。',
+      reward: { diamond: 200, gold: 600 } },
+    { id: 'boss', title: '挑战世界 BOSS', tab: 'battle', target: '#btnWorldBoss',
+      text: '切换到【⚔️ 远征】，点右上角「🐋 世界BOSS」，任选一位BOSS出战（限时输出，伤害越高奖励越丰厚）。',
+      reward: { diamond: 300, tickets: 2, metal: 60 } }
+  ];
+
+  // 序章剧情对白（替代旧版纯文字序章）
+  const V6_PROLOGUE_DIALOGUE = [
+    { who: '旁白', icon: '🌊', text: '潮落纪元七十年。大潮汐带走了旧大陆，也带走了你的来路。你只记得一艘漂来的旧科考船、几盏还没熄的风灯，以及三天前在残骸里捡到的一张海图。' },
+    { who: '旁白', icon: '⚓', text: '你把它系在木栈桥上，给它取名「晨曦号」。潮水推来第一只木箱，打捞臂在风里吱呀作响；再远处，深海的蓝光一闪一闪，像谁在水底点了一盏灯。' },
+    { who: '汐月', art: 'xiyue', text: '……领航者，你终于醒了。我是汐月，沧海圣殿最后的守灯人。这座浮岛上有潮晶的气息，我得留下来看看。' },
+    { who: '巴克', art: 'buck', text: '还有我，铁盾兄弟会的巴克。浮岛要活下去，得有人打捞、有人筑屋、有人挡在前面——我先来当那个挡在前面的。' },
+    { who: '汐月', art: 'xiyue', text: '海面之下，旧时代的机械鲨已经听见了潮晶的鸣响。领航者，从打捞第一只木箱开始吧——让这片蔚蓝的海，重新被人叫作「家」。' }
+  ];
+
+  // ==================== v6 · 状态扩展 / 属性计算 / 剧情播放器 / 教程引导 ====================
+  const __v6OrigCreateDefaultState = createDefaultState;
+  createDefaultState = function () {
+    const s = __v6OrigCreateDefaultState();
+    s.inventory = [];
+    s.equipped = {};
+    s.positions = {};
+    s.pets = { active: ['dolphin'], owned: { dolphin: { lv: 1, star: 1, frags: 0 } } };
+    s.tutorial = { step: 0, done: false, counts: {} };
+    s.storySeen = {};
+    s.mainStoryDone = false;
+    s.endless = { best: 0 };
+    s.boss = { best: {}, firstClear: {} };
+    s.autoSalvageR = false;
+    s.autoNextStage = false;
+    s.v6 = 6;
+    return s;
+  };
+
+  function v6NormalizeState() {
+    if (!Array.isArray(state.inventory)) state.inventory = [];
+    if (!state.equipped || typeof state.equipped !== 'object') state.equipped = {};
+    if (!state.positions || typeof state.positions !== 'object') state.positions = {};
+    if (!state.storySeen || typeof state.storySeen !== 'object') state.storySeen = {};
+    if (typeof state.mainStoryDone !== 'boolean') state.mainStoryDone = state.stage > 30;
+    if (!state.endless || typeof state.endless !== 'object') state.endless = { best: Math.max(0, state.stage - 31) };
+    if (typeof state.endless.best !== 'number') state.endless.best = 0;
+    if (!state.boss || typeof state.boss !== 'object') state.boss = { best: {}, firstClear: {} };
+    if (!state.boss.best) state.boss.best = {};
+    if (!state.boss.firstClear) state.boss.firstClear = {};
+    if (typeof state.autoSalvageR !== 'boolean') state.autoSalvageR = false;
+    if (!state.petFrags || typeof state.petFrags !== 'object') state.petFrags = {};
+    // 迁移旧「海兽」到宠物系统
+    if (!state.pets || typeof state.pets !== 'object' || !state.pets.owned) {
+      const b = state.beasts || {};
+      const owned = { dolphin: { lv: Math.max(1, b.dolphin || 1), star: 1, frags: 0 } };
+      if ((b.octopus || 0) > 0) owned.octopus = { lv: b.octopus, star: 1, frags: 0 };
+      if ((b.crab || 0) > 0) owned.crab = { lv: b.crab, star: 1, frags: 0 };
+      state.pets = { active: ['dolphin'], owned };
+    }
+    if (!Array.isArray(state.pets.active)) state.pets.active = ['dolphin'];
+    state.pets.active = state.pets.active.filter(id => PET_MAP[id] && state.pets.owned[id]).slice(0, 2);
+    if (state.pets.active.length === 0 && state.pets.owned.dolphin) state.pets.active = ['dolphin'];
+    // 清理失效装备引用
+    const uids = new Set(state.inventory.map(i => i.uid));
+    Object.keys(state.equipped).forEach(hid => {
+      const eq = state.equipped[hid] || {};
+      V6_SLOT_KEYS.forEach(slot => { if (eq[slot] && !uids.has(eq[slot])) delete eq[slot]; });
+      state.equipped[hid] = eq;
+    });
+    // 教程迁移：老玩家默认已完成教程
+    if (!state.tutorial || typeof state.tutorial !== 'object') {
+      state.tutorial = (state.prologueSeen || state.stage > 1)
+        ? { step: 99, done: true, counts: {} }
+        : { step: 0, done: false, counts: {} };
+    }
+    if (!state.tutorial.counts) state.tutorial.counts = {};
+    if (state.tutorial.done && !state.tutorial.step) state.tutorial.step = 99;
+    v6SyncBeasts();
+  }
+  function v6SyncBeasts() {
+    if (!state.beasts) state.beasts = { dolphin: 1, octopus: 0, crab: 0 };
+    ['dolphin', 'octopus', 'crab'].forEach(id => {
+      const own = state.pets && state.pets.owned && state.pets.owned[id];
+      state.beasts[id] = own ? (own.lv || 1) : 0;
+    });
+  }
+
+  const __v6OrigLoadState = loadState;
+  loadState = function () {
+    let legacy = null;
+    try { const raw = localStorage.getItem(SAVE_KEY); if (raw) legacy = JSON.parse(raw); } catch (e) { legacy = null; }
+    __v6OrigLoadState();
+    if (legacy && typeof legacy === 'object') {
+      // v5 及更早存档：旧 createDefaultState 的默认值会填充缺失字段，需要在读取原始存档后显式迁移
+      if (!('tutorial' in legacy)) {
+        state.tutorial = (legacy.prologueSeen || (legacy.stage || 1) > 1) ? { step: 99, done: true, counts: {} } : { step: 0, done: false, counts: {} };
+      }
+      if (!('pets' in legacy) || !legacy.pets || !legacy.pets.owned) {
+        const b = legacy.beasts || {};
+        const owned = { dolphin: { lv: Math.max(1, b.dolphin || 1), star: 1, frags: 0 } };
+        if ((b.octopus || 0) > 0) owned.octopus = { lv: b.octopus, star: 1, frags: 0 };
+        if ((b.crab || 0) > 0) owned.crab = { lv: b.crab, star: 1, frags: 0 };
+        state.pets = { active: ['dolphin'], owned };
+      }
+      if (!('petFrags' in legacy)) state.petFrags = {};
+    }
+    v6NormalizeState();
+  };
+
+  // ---------- 装备加成汇总 ----------
+  function v6FindEquip(uid) { return state.inventory.find(i => i.uid === uid); }
+  function v6EquipOwner(uid) {
+    for (const hid in state.equipped) {
+      const eq = state.equipped[hid]; if (!eq) continue;
+      for (const slot of V6_SLOT_KEYS) if (eq[slot] === uid) return hid;
+    }
+    return null;
+  }
+  function v6GetEquipBonus(heroId) {
+    const out = { atkFlat: 0, hpFlat: 0, atkPct: 0, hpPct: 0, crit: 0, dmgReduce: 0, spd: 0, critDmg: 0, regen: 0, freezeChance: 0, startShield: 0, startEnergy: 0, setCounts: {}, score: 0, count: 0 };
+    const eq = state.equipped[heroId]; if (!eq) return out;
+    for (const slot of V6_SLOT_KEYS) {
+      const uid = eq[slot]; if (!uid) continue;
+      const item = v6FindEquip(uid); if (!item) continue;
+      const s = v6GetEquipStats(item);
+      out.atkFlat += s.atk; out.hpFlat += s.hp; out.atkPct += s.atkPct; out.hpPct += s.hpPct;
+      out.crit += s.crit; out.dmgReduce += s.dmgReduce; out.spd += s.spd; out.critDmg += s.critDmg;
+      out.setCounts[item.setId] = (out.setCounts[item.setId] || 0) + 1; out.count++; out.score += v6EquipScore(item);
+    }
+    for (const k in out.setCounts) {
+      const n = out.setCounts[k];
+      if (n >= 2) {
+        if (k === 'tide') out.hpPct += 12;
+        else if (k === 'blaze') out.atkPct += 12;
+        else if (k === 'frost') out.crit += 8;
+        else if (k === 'crown') { out.atkPct += 8; out.hpPct += 8; }
+      }
+      if (n >= 4) {
+        if (k === 'tide') out.regen += 1.2;
+        else if (k === 'blaze') out.critDmg += 40;
+        else if (k === 'frost') out.freezeChance += 12;
+        else if (k === 'crown') { out.startShield += 20; out.startEnergy += 20; }
+      }
+    }
+    return out;
+  }
+
+  // ---------- 宠物加成 ----------
+  function v6PetStatBonus() {
+    const out = { crit: 0, dmgReduce: 0, atkPct: 0, startEnergy: 0, goldBonus: 0, startShield: 0 };
+    const pets = state.pets; if (!pets) return out;
+    (pets.active || []).forEach(id => {
+      const own = pets.owned[id]; if (!own) return;
+      const lv = own.lv || 1;
+      if (id === 'eel') out.crit += lv * 1.5;
+      else if (id === 'jelly') out.dmgReduce += lv * 1.5;
+      else if (id === 'lantern') out.startEnergy += lv * 3;
+      else if (id === 'koi') out.goldBonus += lv * 8;
+      else if (id === 'orca') out.atkPct += lv * 8;
+      else if (id === 'crab') out.startShield += lv * 8;
+    });
+    return out;
+  }
+  function v6PetLvUpCost(lv) { return { gold: 120 * lv, metal: 6 + lv * 4 }; }
+
+  // ---------- 英雄属性（含装备 / 宠物 / 站位加成） ----------
+  const __v6OrigGetHeroStats = getHeroStats;
+  getHeroStats = function (heroId, customState = state) {
+    const base = __v6OrigGetHeroStats(heroId, customState);
+    const eq = v6GetEquipBonus(heroId);
+    const pets = (customState === state) ? v6PetStatBonus() : { crit: 0, dmgReduce: 0, atkPct: 0, startEnergy: 0, goldBonus: 0, startShield: 0 };
+    const hp = Math.round(base.hp * (1 + eq.hpPct / 100)) + eq.hpFlat;
+    const atk = Math.round(base.atk * (1 + (eq.atkPct + pets.atkPct) / 100)) + eq.atkFlat;
+    const critPct = eq.crit + pets.crit;
+    const power = Math.round(hp * 0.45 + atk * 3.8 + critPct * 55 + eq.dmgReduce * 40 + eq.spd * 26 + eq.critDmg * 22);
+    return {
+      hp, atk, power,
+      crit: 0.22 + critPct / 100,
+      speedMult: 1 + eq.spd / 100,
+      dmgReduce: eq.dmgReduce / 100,
+      critDmg: 1.55 + eq.critDmg / 100,
+      regen: eq.regen / 100,
+      freezeChance: eq.freezeChance / 100,
+      startShield: eq.startShield / 100,
+      startEnergy: eq.startEnergy + pets.startEnergy,
+      gearScore: eq.score, gearCount: eq.count
+    };
+  };
+
+  // ---------- 装备操作 ----------
+  function v6AddEquipToInventory(item) {
+    if (state.inventory.length >= 80) {
+      if (state.autoSalvageR) {
+        const v = v6EquipSalvageValue(item); state.res.gold += v.gold; state.res.metal += v.metal; return 'salvaged';
+      }
+      // 背包已满：自动分解最差的一件（不在穿戴中的）
+      const equippedSet = new Set();
+      Object.values(state.equipped).forEach(eq => V6_SLOT_KEYS.forEach(s => { if (eq && eq[s]) equippedSet.add(eq[s]); }));
+      let worst = null, worstScore = Infinity;
+      state.inventory.forEach(i => { if (equippedSet.has(i.uid)) return; const sc = v6EquipScore(i); if (sc < worstScore) { worstScore = sc; worst = i; } });
+      if (worst) { const v = v6EquipSalvageValue(worst); state.res.gold += v.gold; state.res.metal += v.metal; state.inventory = state.inventory.filter(i => i.uid !== worst.uid); showToast('🎒 背包已满，已自动分解低阶装备'); }
+      else return 'full';
+    }
+    state.inventory.push(item); return 'ok';
+  }
+  function v6EquipItem(heroId, uid) {
+    const item = v6FindEquip(uid); if (!item) return false;
+    if (!state.equipped[heroId]) state.equipped[heroId] = {};
+    // 若其他英雄穿过这件，先脱下
+    const owner = v6EquipOwner(uid);
+    if (owner && owner !== heroId) delete state.equipped[owner][item.slot];
+    state.equipped[heroId][item.slot] = uid;
+    SFX.build();
+    return true;
+  }
+  function v6UnequipSlot(heroId, slot) {
+    if (state.equipped[heroId] && state.equipped[heroId][slot]) { delete state.equipped[heroId][slot]; return true; }
+    return false;
+  }
+  function v6EnhanceItem(heroId, slot) {
+    const uid = state.equipped[heroId] && state.equipped[heroId][slot]; if (!uid) { showToast('该槽位没有装备'); return; }
+    const item = v6FindEquip(uid); if (!item) return;
+    if ((item.enh || 0) >= 15) { showToast('已达强化上限 +15'); return; }
+    const cost = v6EquipEnhCost(item);
+    if (state.res.gold < cost.gold || state.res.metal < cost.metal) { showToast(`强化需要 🪙${cost.gold} 与 🔩${cost.metal}`); return; }
+    state.res.gold -= cost.gold; state.res.metal -= cost.metal; item.enh = (item.enh || 0) + 1;
+    SFX.build(); showToast(`⚒️ ${v6EquipName(item)} 强化至 +${item.enh}！`);
+    saveState(); updateHUD();
+  }
+  function v6SalvageItem(uid) {
+    const owner = v6EquipOwner(uid);
+    if (owner) { /* 自动脱下 */ V6_SLOT_KEYS.forEach(s => { if (state.equipped[owner] && state.equipped[owner][s] === uid) delete state.equipped[owner][s]; }); }
+    const item = v6FindEquip(uid); if (!item) return;
+    const v = v6EquipSalvageValue(item);
+    state.res.gold += v.gold; state.res.metal += v.metal;
+    state.inventory = state.inventory.filter(i => i.uid !== uid);
+    SFX.coin();
+  }
+  function v6AutoEquipBest(heroId) {
+    let changed = 0;
+    if (!state.equipped[heroId]) state.equipped[heroId] = {};
+    for (const slot of V6_SLOT_KEYS) {
+      const curUid = state.equipped[heroId][slot];
+      const cur = curUid ? v6FindEquip(curUid) : null;
+      let curScore = cur ? v6EquipScoreFor(heroId, cur) : -1;
+      let best = null, bestScore = curScore;
+      for (const it of state.inventory) {
+        if (it.slot !== slot) continue;
+        const owner = v6EquipOwner(it.uid);
+        if (owner && owner !== heroId) continue; // 不抢别人正在穿的
+        const sc = v6EquipScoreFor(heroId, it);
+        if (sc > bestScore) { best = it; bestScore = sc; }
+      }
+      if (best) { state.equipped[heroId][slot] = best.uid; changed++; }
+    }
+    return changed;
+  }
+  // 简化：按装备评分（含套装件数微调）
+  function v6EquipScoreFor(heroId, item) { return v6EquipScore(item); }
+  function v6AutoSalvageLow() {
+    const equippedSet = new Set();
+    Object.values(state.equipped).forEach(eq => V6_SLOT_KEYS.forEach(s => { if (eq && eq[s]) equippedSet.add(eq[s]); }));
+    let count = 0, gold = 0, metal = 0;
+    state.inventory = state.inventory.filter(it => {
+      if (equippedSet.has(it.uid)) return true;
+      if (V6_RARITY[it.rarity].idx <= 1 || (it.rarity === 'SSR' && (it.enh || 0) === 0 && state.inventory.length > 55)) {
+        if (it.rarity === 'SSR' && (it.enh || 0) > 0) return true;
+        const v = v6EquipSalvageValue(it); gold += v.gold; metal += v.metal; count++; return false;
+      }
+      return true;
+    });
+    if (count === 0) { showToast('没有可分解的低阶装备（仅分解未穿戴的 R/SR）'); return 0; }
+    state.res.gold += gold; state.res.metal += metal; SFX.coin();
+    showToast(`♻️ 分解 ${count} 件装备，获得 🪙${gold} 🔩${metal}`);
+    return count;
+  }
+
+  // ---------- 站位系统（3 列 × 3 行） ----------
+  const V6_POS_COLS = { F: { name: '前排', tag: '减伤+8%', color: '#fb7185', xr: 0.36 }, M: { name: '中排', tag: '攻速+8%', color: '#fbbf24', xr: 0.27 }, B: { name: '后排', tag: '增伤+8%', color: '#38bdf8', xr: 0.17 } };
+  const V6_POS_ROWS = { '1': 0.26, '2': 0.50, '3': 0.74 };
+  const V6_POS_KEYS = ['F1', 'F2', 'F3', 'M1', 'M2', 'M3', 'B1', 'B2', 'B3'];
+  function v6PosCoords(slotKey) {
+    const k = V6_POS_KEYS.includes(slotKey) ? slotKey : 'M2';
+    return { xr: V6_POS_COLS[k[0]].xr, yr: V6_POS_ROWS[k[1]], col: k[0], key: k };
+  }
+  function v6DefaultPositions(lineup) {
+    const out = {}; const order = { F: 0, M: 1, B: 2 };
+    const fronts = lineup.filter(id => (HERO_CATALOG.find(h => h.id === id) || {}).role === 'front');
+    const backs = lineup.filter(id => (HERO_CATALOG.find(h => h.id === id) || {}).role !== 'front');
+    fronts.forEach((id, i) => { out[id] = ['F1', 'F2', 'F3'][i % 3]; });
+    backs.forEach((id, i) => { out[id] = ['B2', 'B1', 'B3'][i % 3]; });
+    return out;
+  }
+  function v6EnsurePositions() {
+    if (!state.positions) state.positions = {};
+    const used = {};
+    // 清理不在阵容中的站位
+    Object.keys(state.positions).forEach(id => { if (!state.lineup.includes(id)) delete state.positions[id]; });
+    // 去重：同格只保留先到者
+    state.lineup.forEach(id => {
+      let key = state.positions[id];
+      if (!V6_POS_KEYS.includes(key) || used[key]) {
+        const def = v6DefaultPositions(state.lineup)[id] || 'M2';
+        key = !used[def] ? def : V6_POS_KEYS.find(k => !used[k]) || 'M2';
+        state.positions[id] = key;
+      }
+      used[key] = id;
+    });
+  }
+  function v6SetHeroPosition(heroId, key) {
+    if (!state.lineup.includes(heroId) || !V6_POS_KEYS.includes(key)) return false;
+    v6EnsurePositions();
+    const prevHolder = state.lineup.find(id => state.positions[id] === key && id !== heroId);
+    const oldKey = state.positions[heroId];
+    state.positions[heroId] = key;
+    if (prevHolder) state.positions[prevHolder] = oldKey; // 交换位置
+    saveState();
+    return true;
+  }
+  function v6PosBoost(col) {
+    if (col === 'F') return { dmgReduce: 0.08, dmgBonus: 0, spd: 0 };
+    if (col === 'M') return { dmgReduce: 0, dmgBonus: 0, spd: 0.08 };
+    return { dmgReduce: 0, dmgBonus: 0.08, spd: 0 };
+  }
+
+  // ---------- 教程追踪 ----------
+  function v6Track(type, n = 1) {
+    if (!state.tutorial || state.tutorial.done) return;
+    state.tutorial.counts[type] = (state.tutorial.counts[type] || 0) + n;
+    v6CheckTutorial();
+  }
+  function v6TutorialSatisfied(step) {
+    const c = (state.tutorial && state.tutorial.counts) || {};
+    switch (step.id) {
+      case 'collect': return (c.collect || 0) >= 3;
+      case 'autoSalvage': return !!state.autoSalvage;
+      case 'build': return (c.build || 0) >= 1;
+      case 'deepsea': return (c.sub || 0) >= 1;
+      case 'recruit': return (c.recruit || 0) >= 1;
+      case 'battle': return (c.win || 0) >= 1;
+      case 'equip': return (c.equip || 0) >= 1;
+      case 'pet': return (c.pet || 0) >= 1 || (state.pets && state.pets.active && state.pets.active.length > 0);
+      case 'boss': return (c.boss || 0) >= 1;
+    }
+    return false;
+  }
+  function v6RewardText(rw) {
+    const map = { gold: '🪙', diamond: '💎', tickets: '🎫', metal: '🔩', wood: '🪵', plastic: '🧴', relics: '🏺', fish: '🐟' };
+    return Object.keys(rw || {}).filter(k => rw[k]).map(k => `${map[k] || ''}${rw[k]}`).join(' ');
+  }
+  function v6GrantReward(rw) {
+    Object.keys(rw || {}).forEach(k => { if (k === 'exp') return; if (state.res[k] !== undefined) state.res[k] += rw[k]; });
+    if (rw && rw.exp) addExp(rw.exp);
+  }
+  function v6FinishTutorial() {
+    state.tutorial.done = true; state.tutorial.step = 99;
+    state.res.diamond += 500; state.res.tickets += 5; state.res.gold += 1500;
+    addExp(120); saveState(); updateHUD();
+    const coach = document.getElementById('v6Coach'); if (coach) coach.classList.add('v6-hidden');
+    v6ClearCoachPulse(); v6UpdateQuestTracker();
+    SFX.win();
+    // 若当前正显示其他弹窗（例如世界BOSS结算），等它关闭后再弹出结业弹窗
+    const showDone = () => {
+      const mr = document.getElementById('modalRoot');
+      if (mr && !mr.classList.contains('hidden')) { setTimeout(showDone, 450); return; }
+      openModal('🎓 新手教程完成！', `<div class="space-y-2 text-xs text-sky-100 leading-relaxed">
+      <p class="text-amber-200 font-black">领航者，你已经掌握了浮岛的全部基础操作！</p>
+      <p>结业奖励：<strong>💎500 · 🎫5 · 🪙1500</strong> 已发放到船舱。</p>
+      <p class="text-sky-200/90">接下来请跟随左下角「📜 主线任务」推进剧情：每通关 5 关会触发一段主线剧情，通关第 30 关后解锁<strong class="text-fuchsia-300">「♾️ 无尽之路」</strong>。</p>
+      <p class="text-sky-200/90">别忘了：世界BOSS 有 6 位，难度越高奖励越丰厚；装备与宠物都在【🛡️ 装备】页培养。</p>
+    </div>`, [{ label: '▶ 继续主线', primary: true, onClick: () => { switchTab('battle'); updateHUD(); } }]);
+    };
+    setTimeout(showDone, 320);
+  }
+  function v6CheckTutorial() {
+    if (!state.tutorial || state.tutorial.done) return;
+    let guard = 0;
+    while (!state.tutorial.done && guard++ < 15) {
+      const step = V6_TUTORIAL_STEPS[state.tutorial.step];
+      if (!step) { v6FinishTutorial(); return; }
+      if (!v6TutorialSatisfied(step)) break;
+      const rw = step.reward || {};
+      v6GrantReward(rw); addExp(30);
+      showToast(`✅ 教程「${step.title}」完成！奖励 ${v6RewardText(rw)}`);
+      SFX.coin();
+      state.tutorial.step += 1;
+      if (state.tutorial.step >= V6_TUTORIAL_STEPS.length) { v6FinishTutorial(); return; }
+      saveState();
+    }
+    saveState(); updateHUD(); v6RenderCoach(); v6UpdateQuestTracker();
+  }
+  let v6CoachPulseEl = null;
+  function v6ClearCoachPulse() { if (v6CoachPulseEl) { try { v6CoachPulseEl.classList.remove('v6-pulse'); } catch (e) {} v6CoachPulseEl = null; } }
+  function v6SetCoachPulse(el) { if (v6CoachPulseEl === el) return; v6ClearCoachPulse(); if (el) { el.classList.add('v6-pulse'); v6CoachPulseEl = el; } }
+  function v6CurrentCoachTarget(step) {
+    if (step.tab && activeTab !== step.tab) return document.querySelector(`.nav-btn[data-tab="${step.tab}"]`);
+    const el = document.querySelector(step.target);
+    if (el && el.offsetParent !== null) return el;
+    return document.querySelector(`.nav-btn[data-tab="${step.tab}"]`);
+  }
+  function v6RenderCoach() {
+    const box = document.getElementById('v6Coach'); if (!box) return;
+    const tutStep = (state.tutorial && !state.tutorial.done && state.tutorial.step < V6_TUTORIAL_STEPS.length) ? V6_TUTORIAL_STEPS[state.tutorial.step] : null;
+    // 深海页/战斗进行中隐藏教练卡（避免遮挡开始面板与技能栏），改为脉冲提示目标页签
+    if (!tutStep || !state.prologueSeen || activeTab === 'deepsea' || (activeTab === 'battle' && battle.running)) {
+      box.classList.add('v6-hidden'); box.classList.remove('v6-top');
+      if (tutStep && state.prologueSeen && tutStep.tab && activeTab !== tutStep.tab) v6SetCoachPulse(document.querySelector(`.nav-btn[data-tab="${tutStep.tab}"]`));
+      else v6ClearCoachPulse();
+      return;
+    }
+    const step = tutStep;
+    box.classList.remove('v6-hidden');
+    box.classList.toggle('v6-up', false);
+    box.classList.toggle('v6-top', false);
+    box.querySelector('.v6-coach-step').textContent = `📜 新手教程 ${state.tutorial.step + 1} / ${V6_TUTORIAL_STEPS.length}`;
+    box.querySelector('.v6-coach-title').textContent = step.title;
+    box.querySelector('.v6-coach-text').textContent = step.text;
+    box.querySelector('.v6-coach-reward').textContent = `完成奖励：${v6RewardText(step.reward)}`;
+    const goBtn = box.querySelector('.v6-coach-go');
+    goBtn.textContent = (step.tab && activeTab !== step.tab) ? `前往 ${({ base: '浮岛', deepsea: '深海', battle: '远征', heroes: '祈愿', gear: '装备' })[step.tab] || ''} →` : '定位目标 →';
+    const target = v6CurrentCoachTarget(step);
+    v6SetCoachPulse(target);
+    const quest = document.getElementById('v6Quest'); if (quest) quest.classList.add('v6-hidden');
+  }
+  function v6CoachGo() {
+    const step = V6_TUTORIAL_STEPS[state.tutorial.step]; if (!step) return;
+    SFX.uiClick();
+    if (step.tab && activeTab !== step.tab) { switchTab(step.tab); v6RenderCoach(); return; }
+    const el = v6CurrentCoachTarget(step);
+    if (el) { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} v6SetCoachPulse(el); }
+    else showToast('💡 ' + step.text);
+  }
+  function v6SkipTutorial() {
+    if (!state.tutorial || state.tutorial.done) return;
+    openModal('跳过新手教程？', '<p>仍可继续游玩，主线剧情与主线任务不受影响。</p>', [
+      { label: '继续教程', primary: false },
+      { label: '跳过', primary: true, onClick: () => { state.tutorial.done = true; state.tutorial.step = 99; saveState(); v6RenderCoach(); v6UpdateQuestTracker(); showToast('已跳过新手教程'); } }
+    ]);
+  }
+
+  // ---------- 主线剧情播放器 ----------
+  const v6Story = { active: false, title: '', lines: [], idx: 0, typing: false, timer: null, full: '', onDone: null };
+  function v6StoryEls() {
+    return {
+      root: document.getElementById('v6Story'),
+      chapter: document.getElementById('v6StoryChapter'),
+      who: document.getElementById('v6StoryWho'),
+      text: document.getElementById('v6StoryText'),
+      portrait: document.getElementById('v6StoryPortrait'),
+      dots: document.getElementById('v6StoryDots')
+    };
+  }
+  function playStory(title, lines, onDone, seenKey) {
+    if (seenKey) { state.storySeen[seenKey] = true; saveState(); }
+    const els = v6StoryEls(); if (!els.root) { if (onDone) onDone(); return; }
+    v6Story.active = true; v6Story.title = title; v6Story.lines = lines || []; v6Story.idx = 0; v6Story.onDone = onDone || null;
+    els.root.classList.remove('v6-hidden');
+    v6StoryRenderLine();
+  }
+  function v6StoryRenderLine() {
+    const els = v6StoryEls(); const line = v6Story.lines[v6Story.idx]; if (!line) { v6StoryClose(); return; }
+    if (v6Story.timer) { clearInterval(v6Story.timer); v6Story.timer = null; }
+    els.chapter.textContent = v6Story.title || '';
+    const narrator = !line.art;
+    els.portrait.className = 'v6-story-portrait' + (narrator ? ' v6-narrator' : '');
+    if (line.art && ART_URLS[line.art]) els.portrait.innerHTML = `<img src="${ART_URLS[line.art]}" alt="${line.who}" />`;
+    else els.portrait.innerHTML = `<span>${line.icon || '📜'}</span>`;
+    els.who.innerHTML = narrator ? `${line.who || '旁白'}` : `${line.who}${line.tag ? `<small>${line.tag}</small>` : ''}`;
+    els.dots.innerHTML = v6Story.lines.map((_, i) => `<i class="${i <= v6Story.idx ? 'on' : ''}"></i>`).join('');
+    v6Story.full = line.text || ''; els.text.textContent = ''; v6Story.typing = true;
+    let i = 0; const full = v6Story.full;
+    els.text.textContent = '';
+    v6Story.timer = setInterval(() => {
+      i += 1; els.text.textContent = full.slice(0, i);
+      if (i >= full.length) { clearInterval(v6Story.timer); v6Story.timer = null; v6Story.typing = false; }
+    }, 20);
+    if (v6Story.idx > 0) SFX.uiClick();
+  }
+  function v6StoryAdvance() {
+    if (!v6Story.active) return;
+    const els = v6StoryEls();
+    if (v6Story.typing) {
+      if (v6Story.timer) { clearInterval(v6Story.timer); v6Story.timer = null; }
+      v6Story.typing = false; els.text.textContent = v6Story.full; return;
+    }
+    v6Story.idx += 1;
+    if (v6Story.idx >= v6Story.lines.length) { v6StoryClose(); return; }
+    v6StoryRenderLine();
+  }
+  function v6StoryClose() {
+    if (v6Story.timer) { clearInterval(v6Story.timer); v6Story.timer = null; }
+    v6Story.active = false; v6Story.typing = false;
+    const els = v6StoryEls(); if (els.root) els.root.classList.add('v6-hidden');
+    const cb = v6Story.onDone; v6Story.onDone = null;
+    if (cb) { try { cb(); } catch (e) { console.error(e); } }
+  }
+  function v6PendingChapterIntro(stg) {
+    if (state.mainStoryDone) return null;
+    const s = stg || state.stage;
+    const ch = v6ChapterOfStage(s);
+    if (ch && s === ch.range[0] && !state.storySeen[ch.id + '_intro']) return ch;
+    return null;
+  }
+
+  // 覆盖旧序章：使用对白式剧情播放器
+  maybeShowPrologue = function () {
+    if (state.prologueSeen) { v6RenderCoach(); v6UpdateQuestTracker(); return; }
+    playStory('序章 · 潮起之时', V6_PROLOGUE_DIALOGUE, () => {
+      state.prologueSeen = true; saveState(); SFX.win();
+      showToast('🌅 欢迎登岛，领航者！跟着屏幕下方的新手教程完成起航');
+      v6RenderCoach(); v6UpdateQuestTracker(); updateHUD();
+    }, null);
+  };
+
+  // ---------- 主线任务追踪 HUD ----------
+  function v6CurrentBiomeName(stg) {
+    return BIOMES[Math.floor((Math.max(1, stg) - 1) / 3) % BIOMES.length].name;
+  }
+  function v6UpdateQuestTracker() {
+    const el = document.getElementById('v6Quest'); if (!el) return;
+    const tutActive = state.tutorial && !state.tutorial.done && state.tutorial.step < V6_TUTORIAL_STEPS.length;
+    const hide = tutActive || activeTab === 'battle' || activeTab === 'deepsea' || v6Story.active || !state.prologueSeen;
+    el.classList.toggle('v6-hidden', hide);
+    if (hide) return;
+    const tag = el.querySelector('.v6-quest-tag'), title = el.querySelector('.v6-quest-title'), sub = el.querySelector('.v6-quest-sub');
+    if (!state.mainStoryDone) {
+      const ch = v6ChapterOfStage(state.stage);
+      const isBoss = state.stage % 5 === 0;
+      tag.textContent = '📜 主线任务';
+      title.textContent = `${isBoss ? '☠️ BOSS 战：' : '⚔️ '}通关第 ${state.stage} 关 · ${v6CurrentBiomeName(state.stage)}`;
+      sub.textContent = ch ? `${ch.title} · 本章进度 ${state.stage - ch.range[0] + 1}/5` : '点击查看主线与剧情';
+    } else {
+      const layer = Math.max(1, state.stage - V6_ENDLESS_START + 1);
+      const isBoss = state.stage % 5 === 0;
+      const af = v6EndlessAffixes(layer).map(a => a.name).join('·');
+      tag.textContent = '♾️ 无尽之路';
+      title.textContent = `${isBoss ? '☠️ 领主层：' : '🌀 '}无尽第 ${layer} 层 ｜ 最高 ${Math.max(state.endless.best, layer - 1)} 层`;
+      sub.textContent = `词缀：${af || '无'} · 点击查看无尽规则`;
+    }
+  }
+  function v6OpenQuestModal() {
+    SFX.uiClick();
+    const tut = state.tutorial || { done: true };
+    const chaptersHtml = STORY_CHAPTERS.map(c => {
+      const cleared = state.stage > c.range[1] || state.mainStoryDone;
+      const cur = !state.mainStoryDone && state.stage >= c.range[0] && state.stage <= c.range[1];
+      return `<div class="rounded-xl p-2 border ${cur ? 'border-amber-300 bg-amber-500/10' : cleared ? 'border-emerald-400/45 bg-emerald-900/20' : 'border-slate-700 bg-slate-900/60 opacity-70'}">
+        <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-black ${cur ? 'text-amber-200' : cleared ? 'text-emerald-200' : 'text-slate-400'}">${cleared ? '✅' : cur ? '▶' : '🔒'} ${c.title}</span><span class="text-[10px] text-sky-300/80">第 ${c.range[0]}-${c.range[1]} 关</span></div>
+        <div class="text-[10px] text-sky-200/75 mt-0.5">${c.region}${cur ? ` · 当前进度 ${state.stage - c.range[0] + 1}/5` : ''}</div></div>`;
+    }).join('');
+    const tutHtml = tut.done ? '<span class="text-emerald-300 font-bold">已完成</span>' : `进行中：${V6_TUTORIAL_STEPS[tut.step] ? V6_TUTORIAL_STEPS[tut.step].title : ''} (${tut.step}/${V6_TUTORIAL_STEPS.length})`;
+    const html = `
+      <div class="space-y-2.5 text-xs">
+        <div class="rounded-2xl bg-slate-900/75 border border-cyan-400/30 p-2.5 space-y-1">
+          <div class="flex justify-between"><span class="text-cyan-200">主线进度</span><strong class="text-amber-200">${state.mainStoryDone ? '已通关（30/30）' : `第 ${state.stage} / 30 关`}</strong></div>
+          <div class="flex justify-between"><span class="text-cyan-200">新手教程</span><span>${tutHtml}</span></div>
+          <div class="flex justify-between"><span class="text-cyan-200">无尽之路</span><span class="text-fuchsia-200 font-bold">${state.mainStoryDone ? `已开启 · 最高 ${state.endless.best} 层` : '通关第 30 关后开启'}</span></div>
+        </div>
+        <div class="text-[11px] font-black text-amber-300">📖 主线章节</div>
+        <div class="space-y-1.5">${chaptersHtml}</div>
+        <p class="text-[10px] text-sky-300/75 leading-relaxed">每章开场与章节 BOSS（每 5 关）通关后会播放主线剧情；全部 30 关通关后进入「无尽之路」：每层随机 2 条词缀，每 5 层为领主层，层数越高奖励越丰厚，但不会封顶。</p>
+      </div>`;
+    const actions = [{ label: '关闭', primary: false }];
+    if (!state.mainStoryDone) actions.push({ label: `⚔️ 继续主线（第 ${state.stage} 关）`, primary: true, onClick: () => { switchTab('battle'); startBattle('stage'); } });
+    else actions.push({ label: `♾️ 挑战无尽第 ${Math.max(1, state.stage - V6_ENDLESS_START + 1)} 层`, primary: true, onClick: () => { switchTab('battle'); startBattle('stage'); } });
+    openModal('📜 主线任务与剧情进度', html, actions);
+  }
+  function openQuestModal() { v6OpenQuestModal(); }
+
+  // ==================== v6 · 性能优化渲染层（缓存 / 自适应画质 / 无滤镜绘制） ====================
+  const V6_PERF = { ema: 0.016, frames: 0, level: 2, lastUp: 0, simMs: 0 };
+  const GFX = { bg: new Map(), spr: new Map(), glow: new Map(), port: new Map(), dpr: 1 };
+
+  function gfxImageKey(img) {
+    if (img.__gk) return img.__gk;
+    const src = img.src || '';
+    img.__gk = 'g' + src.length + '_' + (src.charCodeAt(src.length - 1) || 0) + '_' + (img.naturalWidth || 0);
+    return img.__gk;
+  }
+  function gfxGetCover(img, offsetY, scaleBoost) {
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    const dpr = GFX.dpr || 1;
+    const qOff = Math.round(offsetY / 3) * 3;
+    const key = gfxImageKey(img) + '|' + Math.round(cw) + 'x' + Math.round(ch) + '|' + dpr + '|' + qOff + '|' + scaleBoost;
+    let c = GFX.bg.get(key);
+    if (!c) {
+      if (GFX.bg.size > 6) GFX.bg.clear();
+      c = document.createElement('canvas');
+      c.width = Math.max(2, Math.round(cw * dpr)); c.height = Math.max(2, Math.round(ch * dpr));
+      const g = c.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      const scale = Math.max(cw / iw, ch / ih) * scaleBoost;
+      g.imageSmoothingEnabled = true;
+      g.drawImage(img, (cw - iw * scale) / 2, (ch - ih * scale) / 2 + qOff, iw * scale, ih * scale);
+      GFX.bg.set(key, c);
+    }
+    return c;
+  }
+  // 覆盖封面绘制：使用离屏缓存，避免每帧对整张背景图做缩放采样
+  drawCoverImage = function (img, offsetY = 0, scaleBoost = 1.0) {
+    const c = gfxGetCover(img, offsetY, scaleBoost);
+    if (!c) return false;
+    ctx.drawImage(c, 0, 0, cw, ch);
+    return true;
+  };
+
+  // 精灵变体缓存（white=受击闪白 / frost=冻结 / ghost=残影 / tint=BOSS 染色）
+  function gfxSprite(key, mode) {
+    const img = ART_IMGS[key];
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    const ck = key + '|' + (mode || '');
+    let s = GFX.spr.get(ck); if (s) return s;
+    const w = img.naturalWidth, h = img.naturalHeight;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    if (mode === 'white') { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,0.88)'; g.fillRect(0, 0, w, h); }
+    else if (mode === 'frost') { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(125,211,252,0.58)'; g.fillRect(0, 0, w, h); }
+    else if (mode === 'ghost') { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(56,189,248,0.85)'; g.fillRect(0, 0, w, h); }
+    else if (mode && mode.indexOf('tint:') === 0) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = mode.slice(5); g.fillRect(0, 0, w, h); }
+    GFX.spr.set(ck, c); return c;
+  }
+  function gfxGlow(color) {
+    let c = GFX.glow.get(color); if (c) return c;
+    c = document.createElement('canvas'); c.width = 48; c.height = 48;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(24, 24, 1, 24, 24, 24);
+    gr.addColorStop(0, color); gr.addColorStop(0.45, color); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.globalAlpha = 0.85; g.fillRect(0, 0, 48, 48);
+    GFX.glow.set(color, c); return c;
+  }
+  function gfxPortrait(artKey) {
+    let c = GFX.port.get(artKey); if (c) return c;
+    const img = ART_IMGS[artKey];
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    c = document.createElement('canvas'); c.width = 28; c.height = 28;
+    const g = c.getContext('2d');
+    g.beginPath(); g.arc(14, 14, 13, 0, Math.PI * 2); g.clip();
+    const s = Math.min(img.naturalWidth, img.naturalHeight);
+    g.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 1, 1, 26, 26);
+    GFX.port.set(artKey, c); return c;
+  }
+
+  // 覆盖 resizeCanvas：按自适应画质限制 DPR
+  resizeCanvas = function () {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const maxDpr = V6_PERF.level >= 2 ? 1.75 : V6_PERF.level === 1 ? 1.25 : 1.0;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    cw = Math.max(280, rect.width); ch = Math.max(220, rect.height);
+    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    GFX.dpr = dpr; GFX.bg.clear();
+    if (typeof v6OnCanvasResize === 'function') v6OnCanvasResize();
+  };
+  function v6SetQuality(level) {
+    level = Math.max(0, Math.min(2, level));
+    if (level === V6_PERF.level) return;
+    V6_PERF.level = level;
+    resizeCanvas();
+  }
+
+  // 粒子与飘字上限（避免卡顿雪崩）
+  const __v6OrigAddPopup = addPopup;
+  addPopup = function (x, y, text, color = '#fde047', big = false) {
+    if (popups.length > 32) popups.splice(0, popups.length - 32);
+    __v6OrigAddPopup(x, y, text, color, big);
+  };
+  const __v6OrigSpawnParticles = spawnParticles;
+  spawnParticles = function (x, y, color, count = 10, speed = 85) {
+    if (V6_PERF.level === 0) count = Math.min(count, 4);
+    else if (V6_PERF.level === 1) count = Math.min(count, Math.ceil(count * 0.6));
+    const over = particles.length + count - 110;
+    if (over > 0) particles.splice(0, Math.min(over, particles.length));
+    __v6OrigSpawnParticles(x, y, color, count, speed);
+  };
+
+  // ---------- 战斗技能栏（仅作最小化 DOM 更新，不再每帧重建 innerHTML） ----------
+  function v6BuildSkillBar() {
+    const bar = document.getElementById('battleSkillBar'); if (!bar) return;
+    battle._barSig = battle.allies.map(u => u.id).join(',');
+    if (!battle.allies.length) { bar.innerHTML = ''; battle._barRefs = null; return; }
+    bar.innerHTML = battle.allies.map(u => `
+        <button data-ult="${u.id}" class="relative px-2 py-1 rounded-2xl border-2 flex items-center gap-1.5 text-left transition glass border-sky-400/35">
+          <img src="${ART_URLS[u.artKey]}" class="w-7 h-7 rounded-full object-cover border border-amber-300/70 shrink-0" />
+          <div>
+            <div class="text-[10px] font-black leading-tight text-white">${u.name.slice(0, 4)}</div>
+            <div class="w-12 sm:w-14 h-1.5 bg-slate-900 rounded-full mt-0.5 overflow-hidden">
+              <div class="h-full bg-cyan-400" style="width:0%"></div>
+            </div>
+          </div>
+        </button>`).join('');
+    battle._barRefs = battle.allies.map(u => {
+      const btn = bar.querySelector(`[data-ult="${u.id}"]`);
+      return { btn, fill: btn ? btn.querySelector('.h-full') : null, pct: -1, ready: null, dead: null };
+    });
+  }
+  function v6SyncSkillBar() {
+    if (!battle.allies.length) { if (battle._barSig) { battle._barSig = ''; const bar = document.getElementById('battleSkillBar'); if (bar) bar.innerHTML = ''; battle._barRefs = null; } return; }
+    const sig = battle.allies.map(u => u.id).join(',');
+    if (battle._barSig !== sig || !battle._barRefs || battle._barRefs.length !== battle.allies.length) { v6BuildSkillBar(); }
+    const refs = battle._barRefs; if (!refs) return;
+    for (let i = 0; i < refs.length; i++) {
+      const u = battle.allies[i], r = refs[i]; if (!r || !r.btn) continue;
+      const pct = Math.min(100, Math.round((u.energy / u.maxEnergy) * 100));
+      const dead = u.hp <= 0, ready = !dead && u.energy >= u.maxEnergy;
+      if (r.pct !== pct) {
+        r.pct = pct; if (r.fill) { r.fill.style.width = pct + '%'; r.fill.style.backgroundColor = ready ? '#fcd34d' : '#22d3ee'; }
+      }
+      if (r.ready !== ready) {
+        r.ready = ready;
+        r.btn.classList.toggle('bg-amber-500/40', ready);
+        r.btn.classList.toggle('border-amber-300', ready);
+        r.btn.classList.toggle('border-sky-400/35', !ready);
+      }
+      if (r.dead !== dead) { r.dead = dead; r.btn.style.opacity = dead ? '0.4' : ''; r.btn.style.filter = dead ? 'grayscale(1)' : ''; }
+    }
+  }
+  // 兼容旧调用：外部（v5 原函数）仍可能调用 renderBattleSkillBar
+  renderBattleSkillBar = function () { v6SyncSkillBar(); };
+
+  function v6SetBattleInfo(text) {
+    if (battle._infoText === text) return;
+    battle._infoText = text;
+    const el = document.getElementById('battleWaveInfo'); if (el) el.textContent = text;
+  }
+
+  // ---------- 2.5D 战斗单位绘制（缓存精灵 / 无 filter / 无 shadowBlur / 无每帧渐变） ----------
+  function draw25DFighter(u) {
+    if (u.hp <= 0 && !u._preview) return;
+    const isBoss = !!u.isBoss;
+    const scale = isBoss ? 1.48 : 1.0;
+    const dir = u.team === 'ally' ? 1 : -1;
+    const moveType = getUnitMoveType(u);
+
+    let offsetY = 0, bodyLean = 0, strideTilt = 0, scaleX = 1, scaleY = 1;
+    if (moveType === 'fly') {
+      offsetY = -16 + Math.sin(waveTime * 2.7 + u.x * 0.02) * 5.5;
+      bodyLean = u.isMoving ? dir * 0.14 : Math.sin(waveTime * 1.8 + u.x) * 0.03;
+    } else if (u.isMoving) {
+      const ph = u.animPhase || 0;
+      if (moveType === 'leap') {
+        const vault = Math.max(0, Math.sin(ph * 0.65));
+        offsetY = -vault * 18; bodyLean = dir * (0.20 + vault * 0.12);
+        scaleX = 1 + vault * 0.06; scaleY = 1 - vault * 0.04;
+      } else {
+        offsetY = -Math.abs(Math.sin(ph)) * 3.2; bodyLean = dir * 0.13; strideTilt = Math.sin(ph) * 0.065;
+        scaleY = 1 - Math.abs(Math.sin(ph)) * 0.035; scaleX = 1 + Math.abs(Math.sin(ph)) * 0.025;
+      }
+    } else {
+      const br = Math.sin(waveTime * 3.1 + u.x) * 0.024;
+      scaleY = 1 + br; scaleX = 1 - br * 0.5;
+    }
+
+    let atkOffsetX = 0, atkOffsetY = 0, atkLean = 0;
+    if (u.lunge > 0) {
+      const p = Math.min(1, u.lunge / 15);
+      if (p > 0.72) { const wp = (p - 0.72) / 0.28; atkOffsetX = -dir * wp * 8; atkLean = -dir * wp * 0.14; }
+      else {
+        const sp = p / 0.72;
+        atkOffsetX = dir * Math.sin(sp * Math.PI) * (moveType === 'leap' ? 38 : u.range > 100 ? -8 : 26);
+        atkOffsetY = moveType === 'leap' ? -Math.sin(sp * Math.PI) * 26 : 0;
+        atkLean = dir * Math.sin(sp * Math.PI) * (u.range > 100 ? -0.10 : 0.22);
+      }
+    }
+
+    const drawX = u.x + atkOffsetX + (u.kbX || 0);
+    const drawY = u.y;
+
+    ctx.save();
+    ctx.translate(drawX, drawY);
+    ctx.scale(scale, scale);
+
+    // 地面阴影
+    const shadowScale = Math.max(0.55, 1 + (offsetY + atkOffsetY) * 0.012);
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.5)';
+    ctx.beginPath(); ctx.ellipse(0, 34, 30 * shadowScale, 10 * shadowScale, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 脚底光环
+    if (moveType === 'fly') {
+      ctx.strokeStyle = u.color; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.ellipse(0, 34, 32 + Math.sin(waveTime * 5) * 3, 10, 0, 0, Math.PI * 2); ctx.stroke();
+    } else {
+      ctx.strokeStyle = u.team === 'enemy' ? 'rgba(244, 63, 94, 0.55)' : (u.rarity === 'UR' ? 'rgba(251, 191, 36, 0.78)' : u.rarity === 'SSR' ? 'rgba(56, 189, 248, 0.6)' : 'rgba(192, 132, 252, 0.55)');
+      ctx.lineWidth = u.rarity === 'UR' || isBoss ? 2.4 : 1.6;
+      ctx.beginPath(); ctx.ellipse(0, 34, 33, 11, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    if (u.taunt > 0) {
+      ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(0, 2, 42, 46, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (u.atkBuff > 0) {
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.2; ctx.setLineDash([7, 5]);
+      ctx.beginPath(); ctx.ellipse(0, 34, 38, 13, waveTime * 2, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 精灵绘制（使用缓存变体替代 ctx.filter / shadowBlur）
+    const spKey = u._spKey || (u._spKey = getUnitSpriteKey(u));
+    const spriteH = isBoss ? 104 : 88;
+    let mode = '';
+    if (u.hitFlash > 0) mode = 'white';
+    else if (u.freeze > 0) mode = 'frost';
+    else if (isBoss && u.tintColor) mode = 'tint:' + u.tintColor;
+    let sp = gfxSprite(spKey, mode);
+    if (!sp) sp = ART_IMGS[spKey];
+    const spriteW = sp && (sp.naturalHeight || sp.height) ? spriteH * ((sp.naturalWidth || sp.width) / (sp.naturalHeight || sp.height)) : spriteH;
+
+    ctx.save();
+    ctx.translate(0, 36 + offsetY + atkOffsetY);
+    const needsFlip = (u.team === 'enemy' && spKey.startsWith('sp_hero_'));
+    ctx.rotate(bodyLean + strideTilt + atkLean);
+    ctx.scale((needsFlip ? -1 : 1) * scaleX, scaleY);
+    if (sp && (sp.complete === undefined || sp.complete) && (sp.naturalWidth || sp.width)) {
+      if (u.rarity === 'UR' && !isBoss && V6_PERF.level > 0) {
+        const gl = gfxGlow(u.color || '#fde047');
+        ctx.globalAlpha = 0.32;
+        ctx.drawImage(gl, -spriteW * 0.72, -spriteH * 1.18, spriteW * 1.44, spriteH * 1.44);
+        ctx.globalAlpha = 1;
+      }
+      ctx.drawImage(sp, -spriteW / 2, -spriteH, spriteW, spriteH);
+    }
+    ctx.restore();
+
+    if (u.freeze > 0) {
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.30)';
+      ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(0, -34 + offsetY); ctx.lineTo(26, -4 + offsetY); ctx.lineTo(18, 34 + offsetY); ctx.lineTo(-18, 34 + offsetY); ctx.lineTo(-26, -4 + offsetY); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+
+    // 血条 / 护盾 / 能量条（纯色绘制，无渐变对象分配）
+    const bw = isBoss ? 76 : 56;
+    const barY = 36 + offsetY - spriteH - 12;
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+    ctx.beginPath(); ctx.roundRect(-bw / 2 - 1.5, barY, bw + 3, 9, 4.5); ctx.fill();
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+    const hpRatio = Math.max(0, u.hp / u.maxHp);
+    ctx.fillStyle = u._preview ? '#38bdf8' : (u.team === 'ally' ? '#34d399' : (isBoss ? '#fb7185' : '#f43f5e'));
+    if (hpRatio > 0) { ctx.beginPath(); ctx.roundRect(-bw / 2, barY + 1.5, Math.max(3, bw * hpRatio), 6, 3); ctx.fill(); }
+    if (u.shield > 0) { ctx.fillStyle = '#38bdf8'; ctx.fillRect(-bw / 2, barY + 1.5, bw * Math.min(1, u.shield / u.maxHp), 3); }
+    if (u.team === 'ally' && !u._preview) {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)'; ctx.fillRect(-bw / 2, barY + 9.5, bw, 3);
+      ctx.fillStyle = u.energy >= u.maxEnergy ? '#fde047' : '#38bdf8';
+      ctx.fillRect(-bw / 2, barY + 9.5, bw * Math.min(1, u.energy / u.maxEnergy), 3);
+    }
+    if (u._preview) {
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 34, 36, 12, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // 名牌 + 头像徽章（头像使用离屏圆形缓存）
+    const npW = 68;
+    ctx.fillStyle = 'rgba(3, 15, 30, 0.88)';
+    ctx.strokeStyle = u.team === 'ally' ? 'rgba(251, 191, 36, 0.65)' : 'rgba(244, 63, 94, 0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect(-npW / 2, 37, npW, 16, 8); ctx.fill(); ctx.stroke();
+    const pImg = gfxPortrait(u.artKey);
+    if (pImg) ctx.drawImage(pImg, -npW / 2 + 1, 38, 14, 14);
+    ctx.font = 'bold 9.5px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = u.team === 'ally' ? '#fef08a' : '#fecdd3';
+    ctx.fillText((u.name || '').slice(0, 4), -npW / 2 + 18, 45.5);
+    ctx.restore();
+  }
+
+  function v6DrawBattlePet(p) {
+    const def = p.def; if (!def) return;
+    const bob = Math.sin(waveTime * 3 + p.ph) * 4;
+    const x = p.x, y = p.y + bob;
+    const gl = gfxGlow(def.color);
+    ctx.save(); ctx.globalAlpha = 0.5; ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(gl, x - 26, y - 26, 52, 52);
+    ctx.restore();
+    ctx.strokeStyle = def.color; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(x, p.y + 22, 15, 5.5, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(def.icon, x, y);
+    const pct = 1 - Math.max(0, p.cd) / p.cdMax;
+    ctx.fillStyle = 'rgba(2,6,23,0.78)'; ctx.fillRect(x - 15, p.y + 26, 30, 3.5);
+    ctx.fillStyle = def.color; ctx.fillRect(x - 15, p.y + 26, 30 * pct, 3.5);
+    ctx.font = 'bold 8px Inter, sans-serif'; ctx.fillStyle = '#e2e8f0';
+    ctx.fillText(`Lv.${p.lv}`, x, p.y - 24);
+  }
+
+  // ---------- 战斗空闲时的阵容预览（支持拖动调整站位） ----------
+  const v6Preview = { sig: '', list: [] };
+  function v6FormationCoords(slotKey) {
+    const p = v6PosCoords(slotKey);
+    return { x: cw * p.xr, y: ch * p.yr };
+  }
+  function v6GetPreviewAllies() {
+    v6EnsurePositions();
+    const sig = state.lineup.join(',') + '|' + state.lineup.map(id => state.positions[id] || '').join(',') + '|' + Math.round(cw) + 'x' + Math.round(ch) + '|' + (state.formation || '');
+    if (v6Preview.sig === sig) return v6Preview.list;
+    v6Preview.sig = sig; v6Preview.list = [];
+    state.lineup.forEach(id => {
+      const def = HERO_CATALOG.find(h => h.id === id); if (!def) return;
+      const st = getHeroStats(id);
+      const c = v6FormationCoords(state.positions[id]);
+      v6Preview.list.push({
+        id, artKey: id, name: def.name, color: def.color, role: def.role, rarity: def.rarity, weapon: def.weapon,
+        x: c.x, y: c.y, maxHp: st.hp, hp: st.hp, atk: st.atk, energy: 0, maxEnergy: 100, range: def.range, speed: def.speed,
+        shield: 0, taunt: 0, atkBuff: 0, freeze: 0, hitFlash: 0, lunge: 0, team: 'ally', _preview: true, _spKey: getUnitSpriteKey({ artKey: id, team: 'ally', id, isBoss: false })
+      });
+    });
+    return v6Preview.list;
+  }
+  function v6InvalidatePreview() { v6Preview.sig = ''; }
+
+  function v6DrawFormationIdle() {
+    // 站位网格提示
+    const sel = v6PosUI.selected;
+    ctx.save();
+    for (const key of V6_POS_KEYS) {
+      const p = v6PosCoords(key);
+      ctx.strokeStyle = key === state.positions[sel] ? 'rgba(251,191,36,0.55)' : 'rgba(148,197,255,0.16)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(cw * p.xr, ch * p.yr + 34, 22, 8, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ['F', 'M', 'B'].forEach((col, i) => {
+      const p = V6_POS_COLS[col];
+      ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(224,242,254,0.6)';
+      ctx.fillText(p.name + '·' + p.tag, cw * p.xr, ch - 8);
+    });
+    // 我方单位
+    const list = v6GetPreviewAllies();
+    for (let i = 0; i < list.length; i++) draw25DFighter(list[i]);
+    // 拖动虚影
+    if (v6PosUI.dragging) {
+      const d = list.find(u => u.id === v6PosUI.dragId);
+      if (d) { ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.arc(v6PosUI.px, v6PosUI.py, 26, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+    }
+    ctx.restore();
+  }
+
+  // ---------- 战斗主渲染 + 模拟（重写：缓存化 / 低分配 / 词缀 / BOSS 机制 / 宠物） ----------
+  function v6SimStepSide(units, foes, simDt) {
+    for (let ui = 0; ui < units.length; ui++) {
+      const u = units[ui];
+      if (u.hp <= 0) continue;
+      if (u.taunt > 0) u.taunt -= simDt;
+      if (u.atkBuff > 0) u.atkBuff -= simDt;
+      if (u.hitFlash > 0) u.hitFlash -= simDt;
+      if (u.lunge > 0) u.lunge = Math.max(0, u.lunge - simDt * 48);
+      if (u.kbX) { u.kbX *= Math.pow(0.05, simDt); if (Math.abs(u.kbX) < 0.3) u.kbX = 0; }
+      if (u.stun > 0) { u.stun -= simDt; u.isMoving = false; continue; }
+      if (u.freeze > 0) { u.freeze -= simDt; u.isMoving = false; continue; }
+      // 装备套装：沧海 4 件 每秒回复
+      if (u.regen > 0 && u.hp < u.maxHp) {
+        u._regenAcc = (u._regenAcc || 0) + simDt;
+        if (u._regenAcc >= 1) { u._regenAcc -= 1; u.hp = Math.min(u.maxHp, u.hp + Math.round(u.maxHp * u.regen)); }
+      }
+      if (u.team === 'ally' && battle.autoUlt && u.energy >= u.maxEnergy) castHeroUltimate(u);
+
+      let target = null;
+      for (let i = 0; i < foes.length; i++) { const f = foes[i]; if (f.hp > 0 && f.taunt > 0) { target = f; break; } }
+      if (!target) {
+        let bestD = Infinity;
+        for (let i = 0; i < foes.length; i++) {
+          const f = foes[i]; if (f.hp <= 0) continue;
+          const dx = f.x - u.x, dy = f.y - u.y, d = dx * dx + dy * dy;
+          if (d < bestD) { bestD = d; target = f; }
+        }
+      }
+      if (!target) continue;
+
+      const dx = target.x - u.x, dy = target.y - u.y;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      if (dist > u.range) {
+        u.isMoving = true;
+        const mt = u._mvType || (u._mvType = getUnitMoveType(u));
+        const mv = (mt === 'leap' ? 92 : mt === 'fly' ? 80 : 74) * simDt * (u.moveMult || 1);
+        u.x += (dx / dist) * mv; u.y += (dy / dist) * mv;
+        u.x = Math.max(24, Math.min(cw - 24, u.x)); u.y = Math.max(72, Math.min(ch - 56, u.y));
+        u.animPhase = (u.animPhase || 0) + simDt * (mt === 'leap' ? 12 : 11);
+        if (V6_PERF.level > 0 && Math.random() < simDt * 8) {
+          if (mt === 'fly') particles.push({ x: u.x, y: u.y + 18, vx: -(dx / dist) * 28, vy: -8, r: 3.5, color: u.color, life: 0.45 });
+          else particles.push({ x: u.x, y: u.y + 32, vx: -(dx / dist) * 24 + (Math.random() - 0.5) * 14, vy: -12 - Math.random() * 12, r: 3.2, color: 'rgba(226, 232, 240, 0.65)', life: 0.35 });
+        }
+      } else {
+        u.isMoving = false;
+        u.atkCd -= simDt * (u.atkBuff > 0 ? 1.4 : 1) * (u.spdMult || 1);
+        if (u.atkCd <= 0) {
+          u.atkCd = 1.02 / u.speed; u.lunge = 15;
+          const isCrit = Math.random() < (u.crit === undefined ? 0.22 : u.crit);
+          const dmg = Math.round(u.atk * (u.atkBuff > 0 ? 1.35 : 1) * (u.dmgBonus ? (1 + u.dmgBonus) : 1) * (isCrit ? (u.critDmg || 1.55) : (0.92 + Math.random() * 0.16)));
+          if (u.range > 100) {
+            spawnParticles(u.x + (u.team === 'ally' ? 24 : -24), u.y - 12, u.color, 5, 90);
+            battle.projectiles.push({ x: u.x + (u.team === 'ally' ? 20 : -20), y: u.y - 12, tx: target.x, ty: target.y - 12, target, dmg, isCrit, color: u.color, t: 0, src: u });
+          } else {
+            if (V6_PERF.level > 0) battle.afterimages.push({ x: u.x, y: u.y, spKey: u._spKey || getUnitSpriteKey(u), flip: u.team === 'enemy' && !u.isBoss, life: 0.26, color: u.color });
+            battle.slashes.push({ x: target.x, y: target.y - 10, color: isCrit ? '#fde047' : u.color, life: 0.34, maxLife: 0.34, angle: (Math.random() - 0.5) * 0.8, big: isCrit });
+            if (u.team === 'ally') battle.waves.push({ x: u.x + 18, y: u.y - 8, vx: 360, color: u.color, life: 0.34, maxLife: 0.34, scale: isCrit ? 1.35 : 0.9 });
+            damageUnit(target, dmg, isCrit ? '#fde047' : (u.team === 'ally' ? '#f0f9ff' : '#fb7185'), isCrit);
+            SFX.melee(isCrit);
+            if (u.lifesteal > 0) { const h = Math.round(dmg * u.lifesteal); u.hp = Math.min(u.maxHp, u.hp + h); }
+          }
+          u.energy = Math.min(u.maxEnergy, u.energy + 22);
+        }
+      }
+    }
+  }
+
+  function v6TickPets(simDt, aliveAllies, aliveEnemies) {
+    const pets = battle.pets; if (!pets || !pets.length) return;
+    for (let i = 0; i < pets.length; i++) {
+      const p = pets[i];
+      p.cd -= simDt;
+      if (p.cd > 0) continue;
+      p.cd = p.cdMax;
+      v6PetCast(p, aliveAllies, aliveEnemies);
+    }
+  }
+  function v6TeamAtk(aliveAllies) {
+    let s = 0, n = 0; for (const a of aliveAllies) { if (a.hp > 0) { s += a.atk; n++; } }
+    return n ? s / n : 100;
+  }
+  function v6PetCast(p, aliveAllies, aliveEnemies) {
+    const def = p.def, lv = p.lv, atk = v6TeamAtk(aliveAllies), c = def.color;
+    addPopup(p.x, p.y - 30, `${def.icon} ${def.skill}!`, c, true);
+    spawnParticles(p.x, p.y, c, 12, 110);
+    if (def.type === 'heal') {
+      const ratio = 0.06 + lv * 0.01;
+      aliveAllies.forEach(a => { if (a.hp <= 0) return; const h = Math.round(a.maxHp * ratio); a.hp = Math.min(a.maxHp, a.hp + h); addPopup(a.x, a.y - 26, `🐬+${h}`, '#5eead4'); });
+      SFX.heal();
+    } else if (def.type === 'shield') {
+      const ratio = 0.06 + lv * 0.01 + (p.star || 1) * 0.01;
+      aliveAllies.forEach(a => { if (a.hp <= 0) return; const s = Math.round(a.maxHp * ratio); a.shield += s; addPopup(a.x, a.y - 26, `🛡️+${s}`, '#fb923c'); });
+      SFX.shieldUp();
+    } else if (def.type === 'aoe') {
+      aliveEnemies.forEach(e => { if (e.hp <= 0) return; battle.effects.push({ x: e.x, y: e.y, r: 8, maxR: 46, color: c, life: 0.32 }); damageUnit(e, Math.round(atk * (0.9 + lv * 0.15)), c, false); });
+      SFX.explosion();
+    } else if (def.type === 'chain') {
+      let n = 0;
+      for (const e of aliveEnemies) {
+        if (e.hp <= 0) continue; n++;
+        battle.chains.push({ x1: p.x, y1: p.y - 8, x2: e.x, y2: e.y, color: '#fde047', life: 0.32 });
+        damageUnit(e, Math.round(atk * (1.2 + lv * 0.2)), '#fde047', false);
+        if (n >= 3) break;
+      }
+      SFX.thunder();
+    } else if (def.type === 'freeze') {
+      let target = null;
+      for (const e of aliveEnemies) { if (e.hp <= 0) continue; if (!target || e.atk > target.atk) target = e; }
+      if (target) {
+        battle.chains.push({ x1: p.x, y1: p.y - 8, x2: target.x, y2: target.y, color: '#7dd3fc', life: 0.32 });
+        damageUnit(target, Math.round(atk * (0.8 + lv * 0.15)), '#7dd3fc', false);
+        target.freeze = Math.max(target.freeze, target.isBoss ? 0.6 : Math.min(3.2, 1.5 + lv * 0.1));
+        SFX.freeze();
+      }
+    } else if (def.type === 'energy') {
+      const add = 18 + lv * 3;
+      aliveAllies.forEach(a => { if (a.hp <= 0) return; a.energy = Math.min(a.maxEnergy, a.energy + add); });
+      aliveAllies.forEach(a => { if (a.hp > 0) addPopup(a.x, a.y - 26, `⚡+${add}`, '#f97316'); });
+      SFX.buff();
+    } else if (def.type === 'coin') {
+      const g = 30 + lv * 12; battle.bonusGold = (battle.bonusGold || 0) + g;
+      addPopup(p.x, p.y - 34, `🪙+${g}`, '#fbbf24');
+      SFX.coin();
+    } else if (def.type === 'nova') {
+      battle.vfx.push({ type: 'tsunami', life: 0.8, maxLife: 0.8, color: c });
+      aliveEnemies.forEach(e => {
+        if (e.hp <= 0) return;
+        damageUnit(e, Math.round(atk * (1.8 + lv * 0.3)), c, false);
+        if (!e.isBoss) e.freeze = Math.max(e.freeze, 1.0);
+      });
+      SFX.explosion();
+    }
+  }
+
+  // BOSS 机制：按 cfg.mech 周期触发
+  function v6TickBoss(simDt, aliveAllies) {
+    const b = battle.bossCfg; const boss = battle.enemies.find(e => e.isBoss && e.hp > 0); if (!b || !boss) return;
+    battle._bossT = (battle._bossT || 0) + simDt;
+    const cfg = b.cfg;
+    if (cfg.mech === 'tide') {
+      battle._bossHealT = (battle._bossHealT || 0) + simDt;
+      if (battle._bossHealT >= 6) { battle._bossHealT = 0; const h = Math.round(boss.maxHp * 0.02); boss.hp = Math.min(boss.maxHp, boss.hp + h); addPopup(boss.x, boss.y - 70, `🌊 潮愈 +${h}`, '#38bdf8', false); spawnParticles(boss.x, boss.y, '#38bdf8', 10, 90); }
+    } else if (cfg.mech === 'burn') {
+      battle._bossAoeT = (battle._bossAoeT || 0) + simDt;
+      if (battle._bossAoeT >= 7) {
+        battle._bossAoeT = 0; boss.lunge = 15;
+        addPopup(boss.x, boss.y - 74, '🔥 烬焰横扫!', '#fb923c', true);
+        battle.vfx.push({ type: 'meteor_rain', life: 0.7, maxLife: 0.7, color: '#f97316' });
+        aliveAllies.forEach(a => { if (a.hp > 0) damageUnit(a, Math.round(boss.atk * 0.85), '#fb923c', false); });
+        SFX.explosion();
+      }
+      // 灼烧持续伤害
+      battle._bossBurnT = (battle._bossBurnT || 0) + simDt;
+      if (battle._bossBurnT >= 3) { battle._bossBurnT = 0; aliveAllies.forEach(a => { if (a.hp > 0) damageUnit(a, Math.round(boss.atk * 0.28), '#fdba74', false); }); }
+    } else if (cfg.mech === 'freeze') {
+      battle._bossFreezeT = (battle._bossFreezeT || 0) + simDt;
+      if (battle._bossFreezeT >= 6) {
+        battle._bossFreezeT = 0;
+        const cands = aliveAllies.filter(a => a.hp > 0); if (!cands.length) return;
+        const t = cands[Math.floor(Math.random() * cands.length)];
+        battle.chains.push({ x1: boss.x, y1: boss.y - 20, x2: t.x, y2: t.y, color: '#7dd3fc', life: 0.4 });
+        damageUnit(t, Math.round(boss.atk * 0.7), '#7dd3fc', false);
+        t.freeze = Math.max(t.freeze, 1.4);
+        addPopup(t.x, t.y - 46, '❄️ 冻结!', '#7dd3fc');
+        SFX.freeze();
+      }
+    } else if (cfg.mech === 'shield') {
+      const ratio = boss.hp / boss.maxHp;
+      battle._bossPh = battle._bossPh || 0;
+      if (battle._bossPh === 0 && ratio <= 0.65) {
+        battle._bossPh = 1; boss.shield += Math.round(boss.maxHp * 0.15);
+        addPopup(boss.x, boss.y - 74, '🛡️ 要塞护盾展开!', '#94a3b8', true);
+        aliveAllies.forEach(a => { if (a.hp > 0) damageUnit(a, Math.round(boss.atk * 0.75), '#fbbf24', false); });
+        battle.vfx.push({ type: 'aegis_dome', x: cw * 0.7, y: ch * 0.5, life: 0.8, maxLife: 0.8, color: '#94a3b8' });
+        SFX.shieldUp(); SFX.explosion();
+      } else if (battle._bossPh === 1 && ratio <= 0.35) {
+        battle._bossPh = 2; boss.shield += Math.round(boss.maxHp * 0.15); boss.atk = Math.round(boss.atk * 1.2);
+        addPopup(boss.x, boss.y - 74, '💥 主炮齐射!', '#fb7185', true);
+        aliveAllies.forEach(a => { if (a.hp > 0) damageUnit(a, Math.round(boss.atk * 0.9), '#fb7185', false); });
+        SFX.explosion();
+      }
+    } else if (cfg.mech === 'enrage') {
+      battle._bossEnrageT = (battle._bossEnrageT || 0) + simDt;
+      if (battle._bossEnrageT >= 5) {
+        battle._bossEnrageT = 0; battle._bossEnrage = (battle._bossEnrage || 0) + 1;
+        boss.atk = Math.round(boss.atk * 1.14);
+        addPopup(boss.x, boss.y - 74, `⚡ 狂暴 ×${battle._bossEnrage}!`, '#fde047', true);
+        const cands = aliveAllies.filter(a => a.hp > 0);
+        for (let k = 0; k < Math.min(2, cands.length); k++) {
+          const t = cands[Math.floor(Math.random() * cands.length)];
+          battle.chains.push({ x1: boss.x, y1: boss.y - 24, x2: t.x, y2: t.y, color: '#fde047', life: 0.36 });
+          damageUnit(t, Math.round(boss.atk * 0.45), '#fde047', false);
+        }
+        SFX.thunder();
+      }
+    } else if (cfg.mech === 'summon') {
+      battle._bossSummonT = (battle._bossSummonT || 0) + simDt;
+      if (battle._bossSummonT >= 9) {
+        battle._bossSummonT = 0;
+        const adds = battle.enemies.filter(e => e.hp > 0 && !e.isBoss).length;
+        if (adds < 3) {
+          for (let k = 0; k < 2; k++) {
+            const hp = Math.round(boss.maxHp * 0.045);
+            const idx = battle.enemies.length;
+            battle.enemies.push({
+              id: 'add_' + idx, artKey: 'corsair', name: '深渊眷属', color: '#a855f7', role: 'front', weapon: 'spear', isBoss: false,
+              x: cw * 0.74 + (k ? 26 : -10), y: ch * (0.35 + (idx % 3) * 0.14), maxHp: hp, hp, atk: Math.round(boss.atk * 0.35),
+              energy: 0, maxEnergy: 100, atkCd: 0.6, speed: 1.0, range: 66, dodge: 0.03, crit: 0.15, critDmg: 1.5, shield: 0,
+              taunt: 0, atkBuff: 0, freeze: 0, hitFlash: 0, lunge: 0, team: 'enemy', _spKey: 'sp_enemy_raider'
+            });
+          }
+          addPopup(boss.x, boss.y - 74, '👑 召唤深渊眷属!', '#c084fc');
+          SFX.bossRoar();
+        }
+      }
+      if (!battle._bossHalf && boss.hp / boss.maxHp <= 0.5) {
+        battle._bossHalf = true; boss.atk = Math.round(boss.atk * 1.25);
+        addPopup(boss.x, boss.y - 84, '🌌 虚空审判!', '#c084fc', true);
+        battle.vfx.push({ type: 'frost_domain', x: cw * 0.5, y: ch * 0.5, life: 0.9, maxLife: 0.9, color: '#a855f7' });
+        aliveAllies.forEach(a => { if (a.hp > 0) damageUnit(a, Math.round(boss.atk * 0.8), '#c084fc', false); });
+        SFX.explosion();
+      }
+    }
+  }
+
+  function drawBattleScene(dt) {
+    const t0 = performance.now();
+    const q = V6_PERF.level;
+    const biomeIdx = getBiomeIndex();
+    const biome = BIOMES[biomeIdx];
+    if (!drawCoverImage(ART_IMGS[biome.artKey], 0, 1.02)) { ctx.fillStyle = '#0369a1'; ctx.fillRect(0, 0, cw, ch); }
+
+    // 氛围粒子（用 fillRect 批量绘制，数量随画质调整）
+    if (q > 0) {
+      const pc = q >= 2 ? 14 : 8;
+      ctx.fillStyle = biome.particleColor;
+      const dirY = biomeIdx === 1 ? -28 : 22;
+      for (let i = 0; i < pc; i++) {
+        const sp = ambientSparkles[i];
+        const y = ((sp.y * ch + waveTime * dirY) % ch + ch) % ch;
+        ctx.fillRect(sp.x * cw + Math.sin(waveTime * 2 + sp.p) * 10, y, sp.r * 1.4, sp.r * 1.4);
+      }
+    }
+
+    if (battle.camZoom > 1.001) battle.camZoom += (1 - battle.camZoom) * Math.min(1, dt * 6);
+
+    if (battle.running) {
+      if (battle.hitStop > 0) battle.hitStop -= dt;
+      const simDt = battle.hitStop > 0 ? dt * 0.12 : dt * battle.speed;
+      if (battle.mode === 'boss') {
+        battle.bossTimer -= simDt;
+        if (battle.bossTimer <= 0) { finishBattle(battle.bossDmgTotal >= battle.bossMaxHp); return; }
+      }
+      const dolphinLv = v6PetActiveLv('dolphin');
+      if (dolphinLv > 0) {
+        battle.healTick += simDt;
+        if (battle.healTick >= 5) {
+          battle.healTick = 0;
+          battle.allies.forEach(a => { if (a.hp > 0) { const h = Math.round(a.maxHp * (0.04 + dolphinLv * 0.02)); a.hp = Math.min(a.maxHp, a.hp + h); addPopup(a.x, a.y - 30, `🐬+${h}`, '#5eead4'); } });
+        }
+      }
+
+      const aliveAllies = [], aliveEnemies = [];
+      for (const a of battle.allies) if (a.hp > 0) aliveAllies.push(a);
+      for (const e of battle.enemies) if (e.hp > 0) aliveEnemies.push(e);
+      if (aliveEnemies.length === 0) { finishBattle(true); return; }
+      if (aliveAllies.length === 0) { finishBattle(false); return; }
+
+      // 无尽词缀：敌方回血
+      if (battle.enemyRegen > 0) {
+        battle._enemyRegenT = (battle._enemyRegenT || 0) + simDt;
+        if (battle._enemyRegenT >= 4) { battle._enemyRegenT = 0; aliveEnemies.forEach(e => { e.hp = Math.min(e.maxHp, e.hp + Math.round(e.maxHp * battle.enemyRegen)); }); }
+      }
+      if (battle.mode === 'boss' && battle.bossCfg) v6TickBoss(simDt, aliveAllies);
+      v6TickPets(simDt, aliveAllies, aliveEnemies);
+      v6SimStepSide(aliveAllies, aliveEnemies, simDt);
+      v6SimStepSide(aliveEnemies, aliveAllies, simDt);
+
+      // 弹道推进
+      for (let i = battle.projectiles.length - 1; i >= 0; i--) {
+        const p = battle.projectiles[i]; p.t += simDt * 4.8;
+        if (p.t >= 1) {
+          if (p.target.hp > 0) {
+            battle.effects.push({ x: p.tx, y: p.ty, r: 6, maxR: p.isCrit ? 46 : 28, color: p.color, life: 0.26 });
+            damageUnit(p.target, p.dmg, p.isCrit ? '#fde047' : '#ffffff', p.isCrit);
+            if (p.isCrit) SFX.impact(true); else SFX.impact(false);
+          }
+          battle.projectiles[i] = battle.projectiles[battle.projectiles.length - 1]; battle.projectiles.pop();
+        }
+      }
+      v6SyncSkillBar();
+    } else if (battle.allies.length === 0) {
+      // 空闲：显示可拖动的阵容站位预览
+      v6DrawFormationIdle();
+    }
+
+    // 激光 / 锁链
+    for (let i = battle.chains.length - 1; i >= 0; i--) {
+      const chn = battle.chains[i]; chn.life -= dt;
+      if (chn.life <= 0) { battle.chains.splice(i, 1); continue; }
+      ctx.strokeStyle = chn.color || '#86efac'; ctx.lineWidth = 3.5; ctx.globalAlpha = Math.min(1, chn.life * 3);
+      ctx.beginPath(); ctx.moveTo(chn.x1, chn.y1); ctx.lineTo((chn.x1 + chn.x2) / 2, (chn.y1 + chn.y2) / 2 - 12); ctx.lineTo(chn.x2, chn.y2); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // 奥义暗幕
+    if (battle.ultDim > 0) {
+      battle.ultDim = Math.max(0, battle.ultDim - dt * 1.1);
+      ctx.fillStyle = `rgba(2, 6, 23, ${battle.ultDim * 0.55})`; ctx.fillRect(0, 0, cw, ch);
+    }
+
+    // 残影（缓存染色精灵替代 ctx.filter）
+    for (let i = battle.afterimages.length - 1; i >= 0; i--) {
+      const af = battle.afterimages[i]; af.life -= dt;
+      if (af.life <= 0) { battle.afterimages[i] = battle.afterimages[battle.afterimages.length - 1]; battle.afterimages.pop(); continue; }
+      const sp = gfxSprite(af.spKey, 'ghost');
+      if (sp) {
+        const sh = 86, sw = sh * (sp.width / sp.height);
+        ctx.save(); ctx.translate(af.x, af.y);
+        if (af.flip) ctx.scale(-1, 1);
+        ctx.globalAlpha = af.life * 1.5;
+        ctx.drawImage(sp, -sw / 2, 36 - sh, sw, sh);
+        ctx.restore();
+      }
+    }
+
+    // 宠物（我方）
+    if (battle.pets && battle.pets.length) for (const p of battle.pets) v6DrawBattlePet(p);
+
+    // 单位按 Y 排序（复用数组，避免每帧展开拷贝）
+    const drawList = battle._drawList || (battle._drawList = []);
+    drawList.length = 0;
+    for (const a of battle.allies) drawList.push(a);
+    for (const e of battle.enemies) drawList.push(e);
+    drawList.sort((a, b) => a.y - b.y);
+    for (let i = 0; i < drawList.length; i++) draw25DFighter(drawList[i]);
+
+    if (battle.mode === 'boss' && battle.running) {
+      v6SetBattleInfo(`⏱️ ${Math.max(0, Math.ceil(battle.bossTimer))}s · 伤害 ${Math.floor(battle.bossDmgTotal).toLocaleString()} / ${Math.floor(battle.bossMaxHp).toLocaleString()}`);
+    }
+
+    if (battle.comboTimer > 0) {
+      battle.comboTimer -= dt;
+      if (battle.comboTimer <= 0) {
+        battle.combo = 0;
+        const chud = document.getElementById('comboHud'); if (chud) chud.classList.add('hidden');
+      }
+    }
+
+    // 飞行剑气球
+    for (let i = battle.waves.length - 1; i >= 0; i--) {
+      const wv = battle.waves[i]; wv.life -= dt; wv.x += wv.vx * dt;
+      if (wv.life <= 0) { battle.waves[i] = battle.waves[battle.waves.length - 1]; battle.waves.pop(); continue; }
+      const sp = ART_IMGS.vfx_slash;
+      if (sp && sp.complete && sp.naturalWidth) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        ctx.translate(wv.x, wv.y); ctx.rotate(-0.35);
+        ctx.globalAlpha = Math.min(1, wv.life / wv.maxLife * 1.4);
+        const sz = 92 * wv.scale;
+        ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
+        ctx.restore();
+      }
+    }
+
+    // 刀光
+    for (let i = battle.slashes.length - 1; i >= 0; i--) {
+      const sl = battle.slashes[i]; sl.life -= dt;
+      if (sl.life <= 0) { battle.slashes[i] = battle.slashes[battle.slashes.length - 1]; battle.slashes.pop(); continue; }
+      const p = 1 - sl.life / (sl.maxLife || 0.34);
+      const sp = ART_IMGS.vfx_slash;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.translate(sl.x, sl.y); ctx.rotate((sl.angle || 0) + p * 0.45);
+      ctx.globalAlpha = Math.sin(p * Math.PI);
+      const sz = (sl.big ? 145 : 98) * (0.75 + p * 0.45);
+      if (sp && sp.complete && sp.naturalWidth) ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
+      ctx.restore();
+    }
+
+    // 命中特效
+    for (let i = battle.effects.length - 1; i >= 0; i--) {
+      const ef = battle.effects[i]; ef.life -= dt;
+      if (ef.life <= 0) { battle.effects[i] = battle.effects[battle.effects.length - 1]; battle.effects.pop(); continue; }
+      const p = 1 - ef.life / 0.65;
+      const sp = ART_IMGS.vfx_fire;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.translate(ef.x, ef.y); ctx.rotate(p * 1.2);
+      ctx.globalAlpha = Math.min(1, ef.life * 2.4);
+      const sz = Math.max(48, ef.maxR * 1.9 * (0.45 + p * 0.85));
+      if (sp && sp.complete && sp.naturalWidth) ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
+      ctx.restore();
+    }
+
+    // 弹道（发光贴图替代每帧径向/线性渐变）
+    for (let i = 0; i < battle.projectiles.length; i++) {
+      const p = battle.projectiles[i];
+      const px = p.x + (p.tx - p.x) * p.t, py = p.y + (p.ty - p.y) * p.t;
+      const t0p = Math.max(0, p.t - 0.28);
+      const bx = p.x + (p.tx - p.x) * t0p, by = p.y + (p.ty - p.y) * t0p;
+      const gl = gfxGlow(p.color);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = p.color; ctx.lineCap = 'round';
+      ctx.globalAlpha = 0.55; ctx.lineWidth = p.isCrit ? 10 : 7;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.globalAlpha = 0.9; ctx.lineWidth = p.isCrit ? 4 : 3; ctx.strokeStyle = '#ffffff';
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(bx, by); ctx.stroke();
+      const gs = p.isCrit ? 40 : 28;
+      ctx.globalAlpha = 1;
+      ctx.drawImage(gl, px - gs / 2, py - gs / 2, gs, gs);
+      ctx.restore();
+    }
+
+    // 奥义全屏视效
+    for (let i = battle.vfx.length - 1; i >= 0; i--) {
+      const vf = battle.vfx[i]; vf.life -= dt;
+      if (vf.life <= 0) { battle.vfx[i] = battle.vfx[battle.vfx.length - 1]; battle.vfx.pop(); continue; }
+      const p = 1 - vf.life / vf.maxLife;
+      const alpha = Math.sin(p * Math.PI);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.min(1, alpha * 1.25);
+      if (vf.type === 'tsunami' || vf.type === 'thunder_laser') {
+        const sp = ART_IMGS.vfx_vortex;
+        const cx = cw * 0.62, cy = ch * 0.52;
+        const sz = Math.min(cw, ch) * (0.72 + p * 0.45);
+        ctx.translate(cx, cy); ctx.rotate(p * 2.8);
+        if (sp && sp.complete && sp.naturalWidth) ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
+        if (vf.type === 'thunder_laser' && vf.targets) {
+          ctx.setTransform(GFX.dpr, 0, 0, GFX.dpr, 0, 0);
+          for (const tg of vf.targets) {
+            ctx.strokeStyle = vf.color; ctx.lineWidth = 12;
+            ctx.beginPath(); ctx.moveTo(tg.x, 0); ctx.lineTo(tg.x - 18, tg.y * 0.35); ctx.lineTo(tg.x + 20, tg.y * 0.68); ctx.lineTo(tg.x, tg.y); ctx.stroke();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(tg.x, 0); ctx.lineTo(tg.x - 18, tg.y * 0.35); ctx.lineTo(tg.x + 20, tg.y * 0.68); ctx.lineTo(tg.x, tg.y); ctx.stroke();
+          }
+        }
+      } else if (vf.type === 'shadow_cross') {
+        const sp = ART_IMGS.vfx_slash;
+        ctx.translate(vf.x, vf.y);
+        for (let k = -1; k <= 1; k++) {
+          ctx.save(); ctx.rotate(k * 1.05 + p * 0.6);
+          const sz = 220 * (0.65 + p * 0.55);
+          if (sp && sp.complete && sp.naturalWidth) ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
+          ctx.restore();
+        }
+      } else if (vf.type === 'meteor_rain') {
+        const sp = ART_IMGS.vfx_fire;
+        for (let k = 0; k < 5; k++) {
+          const mp = Math.min(1, Math.max(0, p * 1.4 - k * 0.1));
+          if (mp <= 0) continue;
+          const mx = cw * (0.48 + (k % 3) * 0.16), my = ch * (0.34 + Math.floor(k / 3) * 0.34);
+          const sz = 165 * Math.sin(mp * Math.PI);
+          if (sp && sp.complete && sp.naturalWidth && sz > 10) {
+            ctx.save(); ctx.translate(mx, my); ctx.rotate(mp * 2);
+            ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
+            ctx.restore();
+          }
+        }
+      } else if (vf.type === 'frost_domain') {
+        const sp = ART_IMGS.vfx_frost;
+        const sz = Math.min(cw, ch) * (0.68 + p * 0.42);
+        ctx.translate(vf.x, vf.y); ctx.rotate(p * 1.6);
+        if (sp && sp.complete && sp.naturalWidth) ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
+      } else if (vf.type === 'aegis_dome') {
+        const sp = gfxSprite('vfx_vortex', 'tint:rgba(251,191,36,0.75)') || ART_IMGS.vfx_vortex;
+        const sz = Math.min(cw, ch) * (0.62 + p * 0.32);
+        ctx.translate(vf.x, vf.y); ctx.rotate(-p * 1.8);
+        if (sp && sp.complete && sp.naturalWidth) ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
+      }
+      ctx.restore();
+    }
+    V6_PERF.simMs = V6_PERF.simMs * 0.9 + (performance.now() - t0) * 0.1;
+  }
+
+  function drawParticlesAndPopups(dt) {
+    // 粒子：不逐粒子 save/restore，不用 shadowBlur
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i]; pt.life -= dt;
+      if (pt.life <= 0) { particles[i] = particles[particles.length - 1]; particles.pop(); continue; }
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vx *= (1 - dt * 1.4); pt.vy = pt.vy * (1 - dt * 1.4) + 26 * dt;
+      ctx.globalAlpha = Math.min(1, pt.life * 2.1);
+      ctx.fillStyle = pt.color;
+      const rr = pt.r * (0.6 + pt.life * 0.7);
+      if (rr < 2.6) ctx.fillRect(pt.x - rr, pt.y - rr, rr * 2, rr * 2);
+      else { ctx.beginPath(); ctx.arc(pt.x, pt.y, rr, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const p = popups[i]; p.life -= dt * 1.12; p.y -= dt * (p.big ? 46 : 38);
+      if (p.life <= 0) { popups.splice(i, 1); continue; }
+      const age = 1 - p.life;
+      const popScale = p.big ? (age < 0.16 ? 0.55 + (age / 0.16) * 0.85 : 1.4 - Math.min(0.4, (age - 0.16) * 1.6)) : 1;
+      ctx.save(); ctx.globalAlpha = Math.min(1, p.life * 1.7);
+      ctx.translate(p.x, p.y); ctx.scale(popScale, popScale); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (p.big) ctx.font = '900 18px Inter, "Microsoft YaHei", sans-serif';
+      else ctx.font = '900 13.5px Inter, "Microsoft YaHei", sans-serif';
+      ctx.lineWidth = p.big ? 4 : 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)'; ctx.strokeText(p.text, 0, 0);
+      ctx.fillStyle = p.color; ctx.fillText(p.text, 0, 0);
+      if (p.big) { ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillText(p.text, 0, -1); }
+      ctx.restore();
+    }
+  }
+
+  // 主循环（带自适应画质：帧时间过长时自动降分辨率/粒子/残影）
+  function gameLoop(now) {
+    const rawDt = (now - lastFrameTime) / 1000;
+    const dt = Math.min(0.05, rawDt > 0 ? rawDt : 0.016);
+    lastFrameTime = now; waveTime += dt;
+    if (rawDt > 0 && rawDt < 0.25) {
+      V6_PERF.ema = V6_PERF.ema * 0.92 + rawDt * 0.08;
+      V6_PERF.frames++;
+      if (V6_PERF.frames % 80 === 0) {
+        if (V6_PERF.ema > 0.029 && V6_PERF.level > 0) v6SetQuality(V6_PERF.level - 1);
+        else if (V6_PERF.ema < 0.0185 && V6_PERF.level < 2 && (now - V6_PERF.lastUp) > 15000) { v6SetQuality(V6_PERF.level + 1); V6_PERF.lastUp = now; }
+      }
+    }
+    ctx.save();
+    if (screenShake > 0) {
+      screenShake -= dt;
+      ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+    }
+    if (activeTab === 'deepsea') drawDeepSeaScene(dt);
+    else if (activeTab === 'battle') drawBattleScene(dt);
+    else drawBaseScene(dt);
+    drawParticlesAndPopups(dt);
+    ctx.restore();
+    requestAnimationFrame(gameLoop);
+  }
+
+  // ==================== v6 · 战斗系统（多世界BOSS / 无尽之路 / 丰厚奖励 / 装备与宠物接入） ====================
+  function v6PetActiveLv(id) {
+    const pets = state.pets; if (!pets || !pets.owned || !pets.owned[id] || !(pets.active || []).includes(id)) return 0;
+    return pets.owned[id].lv || 1;
+  }
+  function v6PetFragCount(id) {
+    const own = state.pets && state.pets.owned && state.pets.owned[id];
+    if (own) return own.frags || 0;
+    return (state.petFrags && state.petFrags[id]) || 0;
+  }
+  function v6GrantPetFrags(n) {
+    if (!state.petFrags) state.petFrags = {};
+    const ids = PET_CATALOG.map(p => p.id);
+    for (let i = 0; i < n; i++) {
+      const id = ids[Math.floor(Math.random() * ids.length)];
+      const own = state.pets.owned[id];
+      if (own) own.frags = (own.frags || 0) + 1;
+      else state.petFrags[id] = (state.petFrags[id] || 0) + 1;
+    }
+  }
+
+  function v6ResetBattleEntities() {
+    battle.allies = []; battle.enemies = [];
+    battle.projectiles.length = 0; battle.effects.length = 0; battle.chains.length = 0; battle.slashes.length = 0; battle.vfx.length = 0; battle.afterimages.length = 0; battle.waves.length = 0;
+    battle.pets = []; battle.bossCfg = null; battle.bossMaxHp = 0; battle.enemyRegen = 0; battle.rewardMult = 1; battle.endlessLayer = 0; battle.affixes = [];
+    battle.ultDim = 0; battle.hitStop = 0; battle.camZoom = 1; battle.combo = 0; battle.comboTimer = 0; battle.bonusGold = 0;
+    battle._bossT = battle._bossHealT = battle._bossAoeT = battle._bossBurnT = battle._bossFreezeT = battle._bossSummonT = battle._bossEnrageT = 0;
+    battle._bossPh = 0; battle._bossEnrage = 0; battle._bossHalf = false; battle._enemyRegenT = 0;
+    const chud = document.getElementById('comboHud'); if (chud) chud.classList.add('hidden');
+  }
+  function v6AfterBattleCleanup() {
+    v6ResetBattleEntities();
+    battle.running = false;
+    battle._barSig = 'x'; v6SyncSkillBar(); // 清空技能栏
+    v6InvalidatePreview();
+    if (typeof v6RenderCoach === 'function') v6RenderCoach();
+  }
+
+  function startBattle(mode = 'stage', pvpFleet = null, opts = {}) {
+    if (state.lineup.length === 0) { showToast('请先在【祈愿】页至少上阵 1 名船员！'); return; }
+    if (mode === 'stage' && !opts.skipStory) {
+      const ch = v6PendingChapterIntro(state.stage);
+      if (ch) {
+        if (activeTab !== 'battle') switchTab('battle');
+        playStory(`${ch.title} · ${ch.region}`, ch.intro, () => startBattle('stage', null, { skipStory: true }), ch.id + '_intro');
+        return;
+      }
+    }
+    if (mode === 'stage' && state.mainStoryDone && state.stage >= V6_ENDLESS_START) mode = 'endless';
+
+    v6ResetBattleEntities();
+    battle.running = true; battle.mode = mode; battle.bossTimer = 25; battle.bossDmgTotal = 0; battle.healTick = 0;
+    if (battle.autoNextTimer) { clearTimeout(battle.autoNextTimer); battle.autoNextTimer = null; }
+    v6EnsurePositions();
+
+    // ---------- 我方单位 ----------
+    const pets = v6PetStatBonus();
+    const startEnergyBase = state.formation === 'energy' ? 55 : 35;
+    const speedMult = state.formation === 'speed' ? 1.20 : 1.0;
+    const dodgeFormation = state.formation === 'dodge' ? 0.22 : 0.04;
+    state.lineup.forEach(id => {
+      const def = HERO_CATALOG.find(h => h.id === id); if (!def) return;
+      const st = getHeroStats(id);
+      const slot = state.positions[id] || 'M2';
+      const pos = v6FormationCoords(slot);
+      const pb = v6PosBoost(slot[0]);
+      battle.allies.push({
+        id, artKey: id, name: def.name, color: def.color, role: def.role, rarity: def.rarity, weapon: def.weapon,
+        skillName: def.skillName, voice: def.voice,
+        x: pos.x, y: pos.y, maxHp: st.hp, hp: st.hp, atk: st.atk,
+        energy: Math.min(100, startEnergyBase + (st.startEnergy || 0)), maxEnergy: 100,
+        atkCd: 0.35 + Math.random() * 0.35, speed: def.speed * speedMult * (st.speedMult || 1), range: def.range,
+        dodge: dodgeFormation, crit: st.crit, critDmg: st.critDmg,
+        dmgReduce: Math.min(0.62, (st.dmgReduce || 0) + pb.dmgReduce + (state.formation === 'dodge' ? 0.12 : 0)),
+        dmgBonus: pb.dmgBonus, spdMult: pb.spd, regen: st.regen || 0, freezeChance: st.freezeChance || 0,
+        shield: Math.round(st.hp * ((st.startShield || 0) + (pets.startShield || 0) / 100)),
+        taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'ally', kbX: 0
+      });
+    });
+    // ---------- 出战宠物（最多 2 只） ----------
+    (state.pets.active || []).forEach((pid, i) => {
+      const def = PET_MAP[pid], own = state.pets.owned[pid]; if (!def || !own) return;
+      battle.pets.push({ id: pid, def, lv: own.lv || 1, star: own.star || 1, x: cw * (0.215 + i * 0.07), y: ch * (0.24 + i * 0.15), ph: Math.random() * 6, cd: Math.max(1.5, def.cd * 0.55), cdMax: def.cd });
+    });
+
+    const biome = BIOMES[getBiomeIndex()];
+    if (mode === 'boss') {
+      const cfg = WORLD_BOSS_MAP[opts.bossId || 'leviathan'] || WORLD_BOSSES[0];
+      if (state.stage < cfg.unlock) { battle.running = false; showToast(`该 BOSS 需通关第 ${cfg.unlock} 关后解锁`); return; }
+      const g = 1 + 0.10 * Math.max(0, state.stage - cfg.unlock);
+      const bossHp = Math.round(cfg.hpBase * g), bossAtk = Math.round(cfg.atkBase * g);
+      battle.bossCfg = { cfg, unlock: cfg.unlock };
+      battle.bossMaxHp = bossHp; battle.bossDmgTotal = 0; battle.bossTimer = cfg.time;
+      battle.enemies.push({
+        id: 'wb_' + cfg.id, artKey: 'corsair', name: cfg.name, color: cfg.color, tintColor: cfg.color, role: 'front', weapon: 'anchor', isBoss: true,
+        x: cw * 0.73, y: ch / 2 + 6, maxHp: bossHp, hp: bossHp, atk: bossAtk, energy: 0, maxEnergy: 100, atkCd: 0.9, speed: 1.0, range: 118, dodge: 0,
+        crit: 0.12, critDmg: 1.6, dmgReduce: 0, shield: 0, taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'enemy', kbX: 0, _spKey: 'sp_boss'
+      });
+      document.getElementById('battleStageTitle').textContent = `${cfg.icon} 世界BOSS · ${cfg.name}`;
+      v6SetBattleInfo(`⏱️ ${cfg.time}s · 伤害 0 / ${bossHp.toLocaleString()}`);
+    } else if (mode === 'pvp' && pvpFleet) {
+      battle.pvpOpponentName = pvpFleet.name || '好友舰队';
+      const placeOpp = (list, xRatio) => {
+        const ySpacing = Math.min(82, (ch - 175) / Math.max(1, list.length));
+        const startY = ch / 2 - ((list.length - 1) * ySpacing) / 2 + 10;
+        list.forEach((u, idx) => {
+          const def = HERO_CATALOG.find(h => h.id === u.id) || HERO_CATALOG[0];
+          battle.enemies.push({
+            id: 'pvp_' + u.id + '_' + idx, artKey: def.id, name: def.name, color: def.color, role: def.role, rarity: def.rarity, weapon: def.weapon,
+            x: cw * xRatio, y: startY + idx * ySpacing, maxHp: u.hp, hp: u.hp, atk: u.atk,
+            energy: pvpFleet.formation === 'energy' ? 50 : 30, maxEnergy: 100, atkCd: 0.45 + Math.random() * 0.35, speed: def.speed, range: def.range,
+            dodge: pvpFleet.formation === 'dodge' ? 0.18 : 0.04, crit: 0.22, critDmg: 1.55, dmgReduce: 0, lifesteal: 0, moveMult: 1,
+            shield: Math.round(u.hp * ((pvpFleet.beasts && pvpFleet.beasts.crab) || 0) * 0.08),
+            taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'enemy', kbX: 0
+          });
+        });
+      };
+      placeOpp(pvpFleet.lineup.filter(u => (HERO_CATALOG.find(h => h.id === u.id)?.role) === 'front'), 0.66);
+      placeOpp(pvpFleet.lineup.filter(u => (HERO_CATALOG.find(h => h.id === u.id)?.role) !== 'front'), 0.82);
+      document.getElementById('battleStageTitle').textContent = `⚔️ 好友切磋 · VS ${battle.pvpOpponentName}`;
+      v6SetBattleInfo(`对手战力 ${pvpFleet.power || ''}`);
+    } else {
+      const stg = state.stage, isBoss = stg % 5 === 0;
+      const enemyTemplates = [
+        { name: '海盗水手', color: '#64748b', role: 'front', weapon: 'spear', hp: 820, atk: 85, range: 64 },
+        { name: '海盗刀手', color: '#475569', role: 'front', weapon: 'twin', hp: 900, atk: 95, range: 64 },
+        { name: '海盗炮手', color: '#dc2626', role: 'back', weapon: 'gun', hp: 620, atk: 125, range: 245 },
+        { name: '海盗狙击', color: '#9333ea', role: 'back', weapon: 'bow', hp: 580, atk: 135, range: 265 }
+      ];
+      if (mode === 'endless') {
+        const layer = stg - V6_ENDLESS_START + 1;
+        battle.endlessLayer = layer;
+        const affixes = v6EndlessAffixes(layer);
+        battle.affixes = affixes;
+        const bossLayer = layer % 5 === 0;
+        const scale = Math.pow(1.22, 29) * Math.pow(1.30, layer - 1);
+        const count = 5;
+        let rewardMult = 1, eSpd = 1, eReduce = 0, eLife = 0, eAtk = 1, eMove = 1, eRegen = 0;
+        affixes.forEach(a => {
+          if (a.enemySpd) eSpd *= a.enemySpd;
+          if (a.enemyReduce) eReduce = a.enemyReduce;
+          if (a.enemyLifesteal) eLife = a.enemyLifesteal;
+          if (a.enemyAtk) eAtk *= a.enemyAtk;
+          if (a.enemyMove) eMove *= a.enemyMove;
+          if (a.enemyRegen) eRegen = a.enemyRegen;
+          if (a.reward) rewardMult *= a.reward;
+        });
+        battle.enemyRegen = eRegen; battle.rewardMult = rewardMult;
+        const lordNames = ['沧溟领主', '赤霄领主', '霜狱领主', '铁渊领主', '雷殛领主', '虚空领主'];
+        for (let i = 0; i < count; i++) {
+          let tpl = enemyTemplates[(i + layer) % enemyTemplates.length];
+          if (bossLayer && i === 0) tpl = { name: lordNames[(Math.floor(layer / 5) - 1) % 6], color: '#be123c', role: 'front', weapon: 'anchor', hp: 5400, atk: 195, range: 92, isBoss: true };
+          else if (!bossLayer && i === 0 && layer % 3 === 0) tpl = Object.assign({}, tpl, { name: '精英·' + tpl.name, hp: tpl.hp * 1.9, atk: tpl.atk * 1.25, color: '#a855f7' });
+          const xBase = tpl.role === 'front' ? cw * 0.67 : cw * 0.82;
+          const yPos = 122 + ((i + 0.5) / count) * Math.max(120, ch - 240);
+          battle.enemies.push({
+            id: 'en_' + i, artKey: 'corsair', name: tpl.name, color: tpl.color, role: tpl.role, weapon: tpl.weapon, isBoss: !!tpl.isBoss,
+            x: xBase, y: yPos, maxHp: Math.round(tpl.hp * scale), hp: Math.round(tpl.hp * scale), atk: Math.round(tpl.atk * scale * eAtk),
+            energy: 0, maxEnergy: 100, atkCd: 0.6 + Math.random() * 0.5, speed: 0.9 * eSpd, range: tpl.range, dodge: 0.03,
+            crit: 0.18, critDmg: 1.5, dmgReduce: eReduce, lifesteal: eLife, moveMult: eMove, shield: 0, taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'enemy', kbX: 0
+          });
+        }
+        document.getElementById('battleStageTitle').textContent = `♾️ 无尽之路 · 第 ${layer} 层${bossLayer ? ' · 领主层' : ''}`;
+        v6SetBattleInfo(`${affixes.map(a => a.name).join('·') || '无词缀'} · 敌军 ${count}`);
+      } else {
+        const count = Math.min(5, 3 + Math.floor(stg / 3));
+        const scale = Math.pow(1.22, stg - 1);
+        for (let i = 0; i < count; i++) {
+          const tpl = (i === 0 && isBoss)
+            ? { name: '赤须海盗王BOSS', color: '#be123c', role: 'front', weapon: 'anchor', hp: 2200, atk: 165, range: 85, isBoss: true }
+            : enemyTemplates[i % enemyTemplates.length];
+          const xBase = tpl.role === 'front' ? cw * 0.67 : cw * 0.82;
+          const yPos = 122 + ((i + 0.5) / count) * Math.max(120, ch - 240);
+          battle.enemies.push({
+            id: 'en_' + i, artKey: 'corsair', name: tpl.name, color: tpl.color, role: tpl.role, weapon: tpl.weapon, isBoss: !!tpl.isBoss,
+            x: xBase, y: yPos, maxHp: Math.round(tpl.hp * scale), hp: Math.round(tpl.hp * scale), atk: Math.round(tpl.atk * scale),
+            energy: 0, maxEnergy: 100, atkCd: 0.6 + Math.random() * 0.5, speed: 0.9, range: tpl.range, dodge: 0.03,
+            crit: 0.18, critDmg: 1.5, dmgReduce: 0, lifesteal: 0, moveMult: 1, shield: 0, taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'enemy', kbX: 0
+          });
+        }
+        document.getElementById('battleStageTitle').textContent = `第 ${stg} 关${isBoss ? ' · BOSS' : ''} · ${biome.name}`;
+        v6SetBattleInfo(isBoss ? '☠️ BOSS关 · 掉落更丰厚' : `敌军 ${count} 名`);
+      }
+    }
+    v6BuildSkillBar();
+    if (typeof v6RenderCoach === 'function') v6RenderCoach();
+    SFX.battleStart(mode);
+  }
+
+  // 奥义包装：施放后立即同步技能栏
+  const __v6OrigCastHeroUltimate = castHeroUltimate;
+  castHeroUltimate = function (u) {
+    __v6OrigCastHeroUltimate(u);
+    if (battle._barRefs) v6SyncSkillBar();
+  };
+
+  function damageUnit(target, amount, color = '#ffffff', isSkill = false) {
+    if (!isSkill && Math.random() < (target.dodge || 0)) { addPopup(target.x, target.y - 26, '💨 闪避!', '#7dd3fc'); return; }
+    let dmg = amount;
+    if (target.team === 'ally' && target.dmgReduce) dmg = Math.round(dmg * (1 - target.dmgReduce));
+    if (target.team === 'enemy' && target.dmgReduce) dmg = Math.round(dmg * (1 - target.dmgReduce));
+    if (battle.mode === 'boss' && target.team === 'enemy') battle.bossDmgTotal += dmg;
+    if (target.shield > 0) { const ab = Math.min(target.shield, dmg); target.shield -= ab; dmg -= ab; }
+    target.hp = Math.max(0, target.hp - dmg);
+    target.hitFlash = 0.18;
+    if (target.team === 'ally') SFX.hurt();
+    if (!target.isBoss) target.kbX = (target.team === 'enemy' ? 1 : -1) * (isSkill ? 12 : 6);
+    target.energy = Math.min(target.maxEnergy, target.energy + 12);
+    if (target.team === 'enemy') {
+      battle.combo += 1; battle.comboTimer = 2.6;
+      const chud = document.getElementById('comboHud'), cnum = document.getElementById('comboCount');
+      if (chud && cnum) { chud.classList.remove('hidden'); cnum.textContent = battle.combo; }
+    }
+    const label = isSkill ? `暴击! -${amount}` : `-${amount}`;
+    addPopup(target.x + (Math.random() * 22 - 11), target.y - 38, label, color, isSkill);
+    spawnParticles(target.x, target.y - 10, color, isSkill ? 12 : 7, isSkill ? 140 : 90);
+  }
+
+  function v6GrantRes(rw) {
+    Object.keys(rw || {}).forEach(k => { if (k === 'exp') return; if (state.res[k] !== undefined) state.res[k] += rw[k]; });
+  }
+  function v6FormatRewardRows(rw) {
+    const rows = [
+      ['gold', '🪙 金币', rw.gold], ['diamond', '💎 钻石', rw.diamond], ['tickets', '🎫 祈愿券', rw.tickets],
+      ['metal', '🔩 钛合金', rw.metal], ['wood', '🪵 木材', rw.wood], ['plastic', '🧴 塑料', rw.plastic],
+      ['fish', '🐟 海鱼', rw.fish], ['relics', '🏺 古海藏品', rw.relics]
+    ];
+    return rows.filter(r => r[2] > 0).map(r => `<div class="flex justify-between py-0.5 border-b border-sky-400/15"><span>${r[1]}</span><strong class="text-emerald-300">+${Math.round(r[2]).toLocaleString()}</strong></div>`).join('');
+  }
+  function v6DropHtml(drops) {
+    if (!drops || !drops.length) return '';
+    return `<div class="mt-2 space-y-1"><div class="text-[11px] font-black text-amber-300">🎁 装备掉落</div>` + drops.map(it => {
+      const r = V6_RARITY[it.rarity];
+      return `<div class="rounded-xl px-2 py-1.5 border v6-rar-${it.rarity} bg-slate-900/70 text-[11px]">
+        <div class="flex items-center justify-between gap-2"><span class="font-black" style="color:${r.color}">${v6EquipName(it)}</span><span class="v6-rar-tag v6-rt-${it.rarity}">${r.name}${it.enh ? ' +' + it.enh : ''}</span></div>
+        <div class="text-[10px] text-sky-200/80 mt-0.5">${v6EquipStatLine(it)} · 评分 ${v6EquipScore(it)}</div></div>`;
+    }).join('') + `</div>`;
+  }
+  function v6WinModalHtml(o) {
+    return `<div class="space-y-1.5 text-xs">
+      <p class="text-emerald-300 font-bold">${o.title}</p>
+      ${v6FormatRewardRows(o.rw)}
+      ${o.drops && o.drops.length ? v6DropHtml(o.drops) : ''}
+      ${o.frags ? `<div class="text-[11px] text-emerald-300 font-bold pt-1">🐾 宠物碎片 +${o.frags}（可在【🛡️ 装备 → 宠物】孵化/升星）</div>` : ''}
+      ${o.next ? `<p class="text-[11px] text-amber-200/95 pt-1">${o.next}</p>` : ''}
+      <p class="text-[10px] text-sky-300/75">提示：装备掉入背包后，去【🛡️ 装备】页穿戴/强化；重复装备可分解为金币与钛合金。</p>
+    </div>`;
+  }
+  function v6StageRewards(s) {
+    const isBoss = s % 5 === 0;
+    const goldMult = 1 + v6PetActiveLv('koi') * 0.08;
+    return {
+      gold: Math.round((320 + s * 120 + (isBoss ? 700 + s * 160 : 0)) * goldMult),
+      diamond: Math.round(180 + s * 16 + (isBoss ? 520 + s * 42 : 20)),
+      tickets: 1 + (isBoss ? 2 : 0) + (s % 3 === 0 ? 1 : 0),
+      metal: Math.round(14 + s * 4 + (isBoss ? 46 + s * 8 : 0)),
+      wood: Math.round(12 + s * 3), plastic: Math.round(10 + s * 3), fish: Math.round(8 + s * 2),
+      relics: isBoss ? 1 : (s % 3 === 0 ? 1 : 0),
+      exp: 70 + s * 14
+    };
+  }
+
+  function finishBattle(won) {
+    battle.running = false;
+    const mode = battle.mode;
+    if (mode === 'boss') { v6FinishBossBattle(); return; }
+    if (mode === 'pvp') {
+      const summary = won ? `我方战胜【${battle.pvpOpponentName}】！` : `惜败于【${battle.pvpOpponentName}】！`;
+      if (coop.conn && coop.status === 'connected') coop.conn.send({ type: 'pvp_result', sender: state.playerName, summary });
+      state.res.gold += won ? 400 : 200; saveState(); updateHUD();
+      if (won) SFX.win(); else SFX.hurt();
+      openModal(won ? '🏆 好友切磋获胜！' : '🤝 切磋惜败', `<p>${summary} 奖励金币 <strong>+${won ? 400 : 200}</strong>。</p>`);
+      v6AfterBattleCleanup(); renderPanel(); return;
+    }
+    const isEndless = mode === 'endless';
+    if (!won) {
+      SFX.hurt(); v6AfterBattleCleanup();
+      if (state.autoNextStage) { state.autoNextStage = false; saveState(); updateAutoButtons(); showToast('💥 闯关遇阻，已自动暂停【自动闯关】'); }
+      if (isEndless) {
+        const layer = battle.endlessLayer || 1;
+        openModal('💥 无尽之路止步', `<p class="text-sky-200">止步于 <strong class="text-fuchsia-300">第 ${layer} 层</strong>。已通关最高纪录：第 ${state.endless.best} 层。</p>
+          <p class="text-[11px] text-sky-300/85 mt-1">建议：强化装备、凑齐套装、培养宠物、重排站位（前排减伤 / 中排攻速 / 后排增伤）后再来挑战。</p>`,
+          [{ label: '去强化装备', primary: false, onClick: () => switchTab('gear') }, { label: '再次挑战', primary: true, onClick: () => startBattle('stage') }]);
+      } else {
+        openModal('💥 战斗惜败', `<p class="text-sky-200">建议：升级船员、穿戴并强化装备（【🛡️ 装备】页）、激活宠物、调整站位（远征页 3×3 站位图，或直接在画布上拖动船员）后再战！</p>`,
+          [{ label: '去装备页', primary: false, onClick: () => switchTab('gear') }, { label: '重新挑战', primary: true, onClick: () => startBattle('stage') }]);
+      }
+      renderPanel(); return;
+    }
+
+    const clearedStage = state.stage;
+    const isBossStage = clearedStage % 5 === 0;
+    const bonusGold = battle.bonusGold || 0;
+    if (isEndless) {
+      const layer = battle.endlessLayer;
+      const mult = (battle.rewardMult || 1) * (1 + v6PetActiveLv('koi') * 0.08);
+      const bossLayer = layer % 5 === 0;
+      const rw = {
+        gold: Math.round((900 + layer * 340) * mult * (bossLayer ? 1.9 : 1)),
+        diamond: Math.round((420 + layer * 130) * mult * (bossLayer ? 1.8 : 1)),
+        tickets: 1 + (bossLayer ? 3 : 0) + (layer % 3 === 0 ? 1 : 0),
+        metal: Math.round((60 + layer * 26) * mult), wood: Math.round((40 + layer * 12) * mult), plastic: Math.round((36 + layer * 12) * mult), fish: Math.round((30 + layer * 8) * mult),
+        relics: bossLayer ? 2 : (layer % 2 === 0 ? 1 : 0), exp: 150 + layer * 60
+      };
+      const floor = layer >= 25 ? 'SSR' : layer >= 10 ? 'SR' : 'R';
+      const rarBonus = Math.min(6, Math.floor(layer / 6));
+      const drops = [v6MakeEquip(30 + layer, floor, rarBonus + (bossLayer ? 2 : 0))];
+      if (bossLayer) drops.push(v6MakeEquip(30 + layer, 'SSR', rarBonus + 2));
+      else if (Math.random() < 0.4) drops.push(v6MakeEquip(30 + layer, floor, rarBonus));
+      const frags = bossLayer ? 8 : 3;
+      state.endless.best = Math.max(state.endless.best || 0, layer);
+      state.stage += 1;
+      v6GrantRes(rw); addExp(rw.exp); state.res.gold += bonusGold;
+      drops.forEach(d => v6AddEquipToInventory(d)); v6GrantPetFrags(frags);
+      saveState(); updateHUD(); SFX.win(); v6AfterBattleCleanup();
+      spawnParticles(cw * 0.5, ch * 0.45, '#e9d5ff', 24, 170);
+      if (state.autoNextStage && activeTab === 'battle') {
+        showToast(`♾️ 无尽第 ${layer} 层通关！🪙+${rw.gold} 💎+${rw.diamond} 🎫+${rw.tickets}`);
+        battle.autoNextTimer = setTimeout(() => { if (state.autoNextStage && activeTab === 'battle' && !battle.running) startBattle('stage'); }, 1400);
+      } else {
+        const nextAf = v6EndlessAffixes(layer + 1).map(a => a.name).join('·');
+        openModal(`♾️ 无尽之路 · 第 ${layer} 层 通关！`, v6WinModalHtml({ title: `最高通关纪录：第 ${state.endless.best} 层`, rw, drops, frags, next: `下一层：第 ${layer + 1} 层 · 词缀「${nextAf || '无'}」` }),
+          [{ label: '返回', primary: false }, { label: `继续挑战第 ${layer + 1} 层`, primary: true, onClick: () => startBattle('stage') }]);
+      }
+      renderPanel(); return;
+    }
+
+    // ---------- 主线关卡胜利 ----------
+    const rw = v6StageRewards(clearedStage);
+    const floor = isBossStage ? 'SR' : (clearedStage >= 15 ? 'SR' : 'R');
+    const bonus = Math.floor(clearedStage / 8);
+    const drops = [v6MakeEquip(clearedStage, floor, bonus + (isBossStage ? 1 : 0))];
+    if (isBossStage) drops.push(v6MakeEquip(clearedStage, 'SR', bonus + 2));
+    else if (Math.random() < 0.35) drops.push(v6MakeEquip(clearedStage, 'R', bonus));
+    const frags = isBossStage ? 5 : (Math.random() < 0.6 ? 2 : 1);
+    v6GrantRes(rw); addExp(rw.exp); state.res.gold += bonusGold;
+    drops.forEach(d => v6AddEquipToInventory(d)); v6GrantPetFrags(frags);
+    state.stage += 1;
+    v6Track('win');
+    const chapterEnd = v6ChapterOfStage(clearedStage);
+    const justFinishedChapter = chapterEnd && clearedStage === chapterEnd.range[1];
+    saveState(); updateHUD(); SFX.win();
+    spawnParticles(cw * 0.5, ch * 0.45, '#fde047', 26, 170);
+    if (justFinishedChapter) {
+      v6AfterBattleCleanup();
+      showToast(`🏆 第 ${clearedStage} 关通关！🪙+${rw.gold} 💎+${rw.diamond} 🎫+${rw.tickets}`);
+      playStory(`${chapterEnd.title} · 尾声`, chapterEnd.outro, () => {
+        if (!state.mainStoryDone && clearedStage >= 30) {
+          state.mainStoryDone = true; state.endless.best = 0; saveState(); updateHUD(); v6UpdateQuestTracker(); v6UpdateStartBtn();
+          SFX.wishGold();
+          openModal('♾️ 主线完结 · 无尽之路开启！', `<div class="space-y-2 text-xs text-sky-100 leading-relaxed">
+            <p class="text-amber-200 font-black">恭喜通关全部 30 关主线！潮落纪元的新章由你写下。</p>
+            <p>从第 31 关起进入<strong class="text-fuchsia-300">「无尽之路」</strong>：</p>
+            <p>· 每层随机 <strong>2 条词缀</strong>（狂潮 / 铁甲 / 嗜血 / 疾风 / 巨力 / 潮愈 / 藏宝），敌人强度与奖励随层数持续攀升；</p>
+            <p>· 每 5 层为<strong>领主层</strong>，必掉高阶装备与大量宠物碎片；</p>
+            <p>· 层数不封顶，记录你的最高通关层数。</p>
+            <p class="text-sky-300/80 text-[11px]">你的船员、装备、宠物与站位都会带入无尽之路——继续变强吧，领航者。</p>
+          </div>`, [{ label: '♾️ 踏入无尽之路', primary: true, onClick: () => { switchTab('battle'); startBattle('stage'); } }]);
+        } else {
+          renderPanel();
+        }
+      }, chapterEnd.id + '_outro');
+      renderPanel(); return;
+    }
+    v6AfterBattleCleanup();
+    const nextCh = v6PendingChapterIntro(state.stage);
+    if (state.autoNextStage && activeTab === 'battle') {
+      showToast(`🏆 第 ${clearedStage} 关通关！🪙+${rw.gold} 💎+${rw.diamond} 🎫+${rw.tickets} · 自动进入第 ${state.stage} 关...`);
+      v6SetBattleInfo(`⏭️ 即将进入第 ${state.stage} 关...`);
+      battle.autoNextTimer = setTimeout(() => { if (state.autoNextStage && activeTab === 'battle' && !battle.running) startBattle('stage'); }, 1300);
+    } else {
+      openModal(`🏆 第 ${clearedStage} 关 通关胜利！`, v6WinModalHtml({
+        title: `下一关：第 ${state.stage} 关 · ${v6CurrentBiomeName(state.stage)}`,
+        rw, drops, frags,
+        next: nextCh ? `📖 下一关将开启主线剧情「${nextCh.title}」` : (isBossStage ? '☠️ BOSS 关额外奖励已发放！' : '')
+      }), [{ label: '返回', primary: false }, { label: `挑战第 ${state.stage} 关`, primary: true, onClick: () => startBattle('stage') }]);
+    }
+    renderPanel();
+  }
+
+  function v6FinishBossBattle() {
+    const bcfg = battle.bossCfg; const cfg = bcfg ? bcfg.cfg : WORLD_BOSSES[0];
+    const dmg = Math.floor(battle.bossDmgTotal);
+    const maxHp = battle.bossMaxHp || 1;
+    const ratio = dmg / maxHp;
+    const grade = ratio >= 1 ? 'S' : ratio >= 0.6 ? 'A' : ratio >= 0.3 ? 'B' : 'C';
+    const g = V6_BOSS_GRADE[grade];
+    const tier = cfg.tier;
+    const goldMult = 1 + v6PetActiveLv('koi') * 0.08;
+    const rw = {
+      diamond: Math.round(cfg.reward.dia * g.mult),
+      gold: Math.round(cfg.reward.gold * g.mult * goldMult + dmg * 0.004),
+      tickets: Math.max(0, Math.round(cfg.reward.tkt * g.mult + (grade === 'S' ? 1 : 0))),
+      metal: Math.round(cfg.reward.metal * g.mult + dmg * 0.0012),
+      relics: grade === 'S' ? cfg.reward.relic : grade === 'A' ? Math.max(1, Math.floor(cfg.reward.relic * 0.6)) : 0,
+      exp: Math.round((90 + tier * 40) * g.mult)
+    };
+    const drops = [];
+    const floor = grade === 'S' ? (tier >= 4 ? 'SSR' : 'SR') : grade === 'A' ? 'SR' : 'R';
+    const bonus = Math.floor(tier / 2) + (grade === 'S' ? 2 : grade === 'A' ? 1 : 0);
+    const nDrops = grade === 'S' ? 2 : grade === 'A' ? 1 : grade === 'B' ? (Math.random() < 0.6 ? 1 : 0) : (Math.random() < 0.25 ? 1 : 0);
+    for (let i = 0; i < nDrops; i++) drops.push(v6MakeEquip(Math.max(1, state.stage), floor, bonus));
+    const frags = Math.max(1, Math.round(cfg.reward.frags * g.mult));
+    let firstClear = false;
+    if (grade === 'S' && !state.boss.firstClear[cfg.id]) {
+      firstClear = true; state.boss.firstClear[cfg.id] = true;
+      rw.diamond += cfg.reward.dia; rw.tickets += 2;
+      drops.push(v6MakeEquip(Math.max(1, state.stage), tier >= 4 ? 'SSR' : 'SR', bonus + 2));
+    }
+    state.boss.best[cfg.id] = Math.max(state.boss.best[cfg.id] || 0, dmg);
+    if (dmg > (state.bestBossDmg || 0)) state.bestBossDmg = dmg;
+    v6GrantRes(rw); addExp(rw.exp); drops.forEach(d => v6AddEquipToInventory(d)); v6GrantPetFrags(frags);
+    if (battle.bonusGold) state.res.gold += battle.bonusGold;
+    saveState(); updateHUD(); v6AfterBattleCleanup(); v6Track('boss');
+    if (grade === 'S' || grade === 'A') SFX.win(); else SFX.hurt();
+    const best = state.boss.best[cfg.id];
+    const html = `
+      <div class="space-y-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">${cfg.icon}</span>
+          <div class="min-w-0"><div class="font-black text-amber-200">${cfg.name}</div><div class="text-[10px] text-sky-300/80">${cfg.element} · T${tier} · ${cfg.mechText}</div></div>
+          <span class="v6-grade v6-grade-${grade} ml-auto">${g.label}</span>
+        </div>
+        <div class="rounded-xl bg-slate-900/75 border border-sky-400/25 p-2 space-y-1">
+          <div class="flex justify-between"><span>本次总伤害</span><strong class="text-amber-300 text-base">${dmg.toLocaleString()}</strong></div>
+          <div class="flex justify-between text-[11px]"><span class="text-sky-300/80">BOSS 生命 ${maxHp.toLocaleString()} · 造成 ${(ratio * 100).toFixed(1)}%</span><span class="text-sky-300/80">历史最高 ${best.toLocaleString()}</span></div>
+          <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full" style="width:${Math.min(100, ratio * 100).toFixed(1)}%;background:linear-gradient(90deg,#38bdf8,#fbbf24,#fb7185)"></div></div>
+        </div>
+        ${firstClear ? `<div class="rounded-lg bg-amber-400/15 border border-amber-300/60 px-2 py-1 text-[11px] text-amber-200 font-bold">🏆 首次击杀奖励：额外 💎${cfg.reward.dia} 🎫2 + 高阶装备 ×1</div>` : ''}
+        ${v6FormatRewardRows(rw)}
+        <div class="text-[11px] text-emerald-300 font-bold">🐾 宠物碎片 +${frags}${drops.length ? ` · 🎁 装备 ×${drops.length}` : ''}</div>
+        ${v6DropHtml(drops)}
+        <p class="text-[10px] text-sky-300/75">${grade === 'S' ? '完美击杀！继续挑战更高阶 BOSS 可获得更丰厚奖励。' : '提示：伤害评级越高奖励倍率越高（C 0.28x → B 0.48x → A 0.72x → S 1.0x + 首通奖励）。'}</p>
+      </div>`;
+    openModal('🐋 世界BOSS 结算', html, [
+      { label: '关闭', primary: false },
+      { label: `再次挑战 ${cfg.short}`, primary: true, onClick: () => { switchTab('battle'); startBattle('boss', null, { bossId: cfg.id }); } }
+    ]);
+    renderPanel();
+  }
+
+  function openWorldBossSelect() {
+    SFX.init(); SFX.uiClick();
+    const cards = WORLD_BOSSES.map(b => {
+      const locked = state.stage < b.unlock;
+      const best = (state.boss.best && state.boss.best[b.id]) || 0;
+      const cleared = !!(state.boss.firstClear && state.boss.firstClear[b.id]);
+      const g = 1 + 0.10 * Math.max(0, state.stage - b.unlock);
+      const hp = Math.round(b.hpBase * g);
+      return `<div class="v6-boss-card ${locked ? 'v6-locked' : ''}" style="--bc:${b.color}">
+        <div class="v6-boss-ico">${locked ? '🔒' : b.icon}</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 flex-wrap"><span class="text-[12px] font-black text-white">${b.name}</span><span class="v6-rar-tag" style="background:${b.color}33;color:${b.color}">T${b.tier} ${b.element}</span>${cleared ? '<span class="v6-rar-tag" style="background:rgba(16,185,129,.25);color:#6ee7b7">首通✓</span>' : ''}</div>
+          <div class="text-[10px] text-sky-200/80 leading-snug mt-0.5">${b.desc}</div>
+          <div class="text-[10px] text-amber-200/90 mt-0.5">${b.mechText}</div>
+          <div class="text-[10px] text-sky-300/85 mt-0.5">生命 ${hp >= 100000 ? Math.round(hp / 10000) + '万' : (hp / 10000).toFixed(1) + '万'} · 限时 ${b.time}s · 最高伤害 ${best.toLocaleString()}</div>
+          <div class="text-[10px] text-emerald-300/90">奖励：💎${b.reward.dia} 🪙${b.reward.gold} 🎫${b.reward.tkt} 🔩${b.reward.metal} 🏺${b.reward.relic} 🐾${b.reward.frags} + 高阶装备</div>
+        </div>
+        <button data-boss-go="${b.id}" class="v6-boss-btn ${locked ? 'v6-off' : ''}" ${locked ? 'disabled' : ''}>${locked ? `第${b.unlock}关解锁` : '挑战'}</button>
+      </div>`;
+    }).join('');
+    openModal('🐋 世界BOSS · 六大深海霸主', `<div class="space-y-2"><p class="text-[11px] text-sky-200/85 leading-relaxed">每位 BOSS 拥有独立机制与奖励档位；限时内造成伤害越高评级越高（C→B→A→S），奖励倍率 0.28x～1.0x，S 级击杀还有<strong class="text-amber-200">首通奖励</strong>。BOSS 会随你的主线进度成长。</p><div class="space-y-2">${cards}</div><div class="text-center text-[10px] text-amber-200/85 pt-1">▼ 列表可上下滑动，查看全部 6 位 BOSS</div></div>`, [{ label: '关闭', primary: false }]);
+    document.querySelectorAll('[data-boss-go]').forEach(btn => btn.addEventListener('click', () => {
+      closeModal(); switchTab('battle'); startBattle('boss', null, { bossId: btn.dataset.bossGo });
+    }));
+  }
+
+  // ==================== v6 · 面板 UI（装备工坊 / 宠物 / 站位编辑 / 主线 / 无尽）与交互 ====================
+  const v6PosUI = { selected: null, dragging: false, dragId: null, px: 0, py: 0 };
+  const v6UI = { gearHero: null, gearFilter: 'all', seg: 'gear' };
+
+  function v6UpdateStartBtn() {
+    const btn = document.getElementById('btnStartBattle'); if (!btn) return;
+    const endless = state.mainStoryDone && state.stage >= V6_ENDLESS_START;
+    const txt = endless ? `♾️ 无尽第 ${Math.max(1, state.stage - V6_ENDLESS_START + 1)} 层` : `⚔️ 主线第 ${state.stage} 关`;
+    if (btn.textContent !== txt) btn.textContent = txt;
+  }
+
+  function renderPanel() {
+    const body = document.getElementById('panelBody'), title = document.getElementById('panelTitle'), sub = document.getElementById('panelSub');
+    if (!body) return;
+
+    if (activeTab === 'base') {
+      title.textContent = '🏗️ 浮岛基建 · 船员委任 · 订单';
+      sub.textContent = `藏品 ${state.res.relics} 🏺 (+${state.res.relics * 3}%)`;
+      const ownedHeroes = HERO_CATALOG.filter(h => state.heroes[h.id]?.owned);
+      const bHtml = BUILDINGS.map(b => {
+        const lv = state.buildings[b.id] || 0, cost = getBuildingCost(b), max = lv >= b.maxLv, ok = !max && canAfford(cost);
+        const assignedDef = HERO_CATALOG.find(h => h.id === state.assignments[b.id]);
+        const tierLabel = lv >= 6 ? '晶能阶' : lv >= 3 ? '工业阶' : lv > 0 ? '木筏阶' : '未建';
+        return `
+          <div class="rounded-2xl aaa-card p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-cyan-100 flex items-center gap-1.5 flex-wrap">
+                  <span>${b.icon} ${b.name}</span>
+                  <span class="px-1.5 py-0.5 rounded-full bg-sky-500/25 text-cyan-200 text-[10px]">Lv.${lv} · ${tierLabel}</span>
+                </div>
+                <p class="text-[11px] text-sky-200/75 mt-0.5">${b.desc}</p>
+                <div class="text-[11px] mt-1 flex items-center gap-2 flex-wrap">${max ? '<span class="text-emerald-300 font-bold">已满级</span>' : formatCost(cost)}</div>
+              </div>
+              <button data-build="${b.id}" ${max ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-black shrink-0 ${max ? 'bg-slate-800 text-slate-500' : ok ? 'game-btn-cyan' : 'bg-slate-800 text-slate-400'}">${lv === 0 ? '建造' : max ? '满级' : '升级'}</button>
+            </div>
+            ${lv > 0 ? `<div class="flex items-center justify-between pt-1.5 border-t border-white/10 text-[11px]">
+              <span class="text-emerald-300/90">${assignedDef ? `👷 ${assignedDef.name} (+30%产速)` : '未委任船员'}</span>
+              <button data-assign="${b.id}" class="px-2 py-0.5 rounded-lg bg-emerald-900/70 border border-emerald-400/40 text-emerald-200 font-bold">${assignedDef ? '更换' : '委任'}</button></div>` : ''}
+          </div>`;
+      }).join('');
+      const oHtml = state.orders.map(o => `
+        <div class="rounded-2xl aaa-card p-2.5 flex items-center justify-between gap-2">
+          <div><div class="text-xs font-extrabold text-amber-200">📜 ${o.title}</div>
+          <div class="text-[11px] mt-0.5">需求: ${formatCost(o.req)}</div>
+          <div class="text-[11px] text-emerald-300 font-semibold">奖励: 🪙${o.reward.gold} 💎${o.reward.diamond}</div></div>
+          <button data-order="${o.id}" class="px-3 py-1.5 rounded-xl text-xs font-black shrink-0 ${canAfford(o.req) ? 'game-btn-gold' : 'bg-slate-800 text-slate-400'}">交付</button>
+        </div>`).join('');
+      body.innerHTML = `<div class="space-y-2">${bHtml}</div><div class="space-y-2 pt-2 border-t border-sky-400/20"><div class="text-xs font-black text-amber-300">港口订单</div>${oHtml}</div>`;
+
+      body.querySelectorAll('[data-build]').forEach(btn => btn.addEventListener('click', () => {
+        const b = BUILDINGS.find(x => x.id === btn.dataset.build), cost = getBuildingCost(b);
+        if (!canAfford(cost)) { showToast('物资不足！可开启右上角「自动打捞」或去深海探索'); return; }
+        spend(cost); state.buildings[b.id] += 1; addExp(25); SFX.build();
+        showToast(`✅ ${b.name} 升至 Lv.${state.buildings[b.id]}，外观已进化！`);
+        v6Track('build'); saveState(); updateHUD(); renderPanel();
+      }));
+      body.querySelectorAll('[data-assign]').forEach(btn => btn.addEventListener('click', () => {
+        const bId = btn.dataset.assign;
+        const opts = ownedHeroes.map(h => `<button data-pick-hero="${h.id}" class="w-full flex items-center justify-between p-2 rounded-xl border rarity-${h.rarity}">
+          <div class="flex items-center gap-2"><img src="${ART_URLS[h.id]}" class="w-9 h-9 rounded-lg object-cover" /><span class="font-bold text-xs">${h.name}</span></div>
+          <span class="text-[11px] text-emerald-300 font-bold">派驻 +30%</span></button>`).join('');
+        openModal('👷 选择委任船员', `<div class="space-y-2">${opts}</div>`, [{ label: '取消委任', primary: false, onClick: () => { state.assignments[bId] = null; saveState(); renderPanel(); } }]);
+        document.querySelectorAll('[data-pick-hero]').forEach(p => p.addEventListener('click', () => {
+          state.assignments[bId] = p.dataset.pickHero; saveState(); closeModal(); renderPanel(); showToast('👷 船员委任成功！');
+        }));
+      }));
+      body.querySelectorAll('[data-order]').forEach(btn => btn.addEventListener('click', () => {
+        const idx = state.orders.findIndex(x => x.id === btn.dataset.order);
+        if (idx === -1) return; const o = state.orders[idx];
+        if (!canAfford(o.req)) { showToast('订单材料不足！'); return; }
+        spend(o.req); state.res.gold += o.reward.gold; state.res.diamond += o.reward.diamond; addExp(o.reward.exp);
+        state.orders[idx] = generateOrder(); SFX.coin(); showToast(`🎉 交付成功！💎+${o.reward.diamond}`); saveState(); updateHUD(); renderPanel();
+      }));
+    }
+
+    else if (activeTab === 'deepsea') {
+      title.textContent = '🤿 3D声纳潜艇与古海藏品';
+      sub.textContent = `潜艇 Lv.${state.buildings.subDock} · 藏品 ${state.res.relics} 🏺`;
+      body.innerHTML = `<div class="rounded-2xl bg-slate-900/80 border border-cyan-400/30 p-3.5 space-y-2 text-xs">
+        <div class="font-black text-cyan-200">深海探索潜艇配置</div>
+        <div class="flex justify-between"><span>下潜氧气</span><strong class="text-cyan-300">${45 + state.buildings.subDock * 2} 秒</strong></div>
+        <div class="flex justify-between"><span>声纳吸附范围</span><strong class="text-emerald-300">${40 + state.buildings.subDock * 5} 米</strong></div>
+        <div class="flex justify-between"><span>古海藏品全队加成</span><strong class="text-amber-300">+${state.res.relics * 3}% 攻防</strong></div>
+        <p class="text-[11px] text-sky-200/80 pt-1">潜艇配备自动声纳脉冲与双束探照灯，打捞 🏺古海藏品 或 💎钻石 后可随时点击「安全上浮」锁定收益。</p>
+        <p class="text-[11px] text-emerald-300/90">提示：安全上浮会推进新手教程「深海」进度；深海藏品还可提升全队属性。</p></div>`;
+    }
+
+    else if (activeTab === 'battle') {
+      v6EnsurePositions();
+      const biome = BIOMES[getBiomeIndex()];
+      const endless = state.mainStoryDone && state.stage >= V6_ENDLESS_START;
+      const layer = Math.max(1, state.stage - V6_ENDLESS_START + 1);
+      title.textContent = endless ? `♾️ 无尽之路 · 第 ${layer} 层` : `⚔️ 远征阵型 · 第 ${state.stage} 关`;
+      sub.textContent = `战力 ${getTotalPower().toLocaleString()} · BOSS最高伤 ${(state.bestBossDmg || 0).toLocaleString()}`;
+      const sel = (v6PosUI.selected && state.lineup.includes(v6PosUI.selected)) ? v6PosUI.selected : state.lineup[0];
+      v6PosUI.selected = sel;
+
+      // ---- 主线 / 无尽 进度卡 ----
+      let progressHtml = '';
+      if (endless) {
+        const bossLayer = layer % 5 === 0;
+        const afs = v6EndlessAffixes(layer);
+        progressHtml = `<div class="v6-endless-banner">
+          <div class="v6-endless-title">♾️ 无尽之路 · 第 ${layer} 层${bossLayer ? ' · 领主层' : ''}</div>
+          <div class="text-[11px] text-sky-100/90 mt-1">${afs.map(a => `<span class="v6-af-chip good">${a.name}</span><span class="text-[10px] text-sky-200/85">${a.desc}</span>`).join('<br/>')}</div>
+          <div class="text-[10px] text-sky-300/80 mt-1">最高通关：第 ${state.endless.best || 0} 层 · 每 5 层为领主层 · 奖励随层数成长</div>
+        </div>`;
+      } else {
+        const ch = v6ChapterOfStage(state.stage);
+        const boss = state.stage % 5 === 0;
+        progressHtml = `<div class="rounded-2xl bg-slate-900/80 border border-amber-400/35 p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-black text-amber-200">📜 ${ch ? ch.title : '主线'} · ${ch ? ch.region : biome.name}</span><span class="text-[10px] text-sky-300/85">${ch ? `本章 ${state.stage - ch.range[0] + 1}/5` : ''}</span></div>
+          <div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full" style="width:${Math.min(100, ((state.stage - 1) % 5 + 0.6) / 5 * 100)}%;background:linear-gradient(90deg,#38bdf8,#fbbf24)"></div></div>
+          <div class="text-[10px] text-sky-200/85">${boss ? '☠️ 本关为章节 BOSS 战：通关后播放主线剧情，并掉落 SR+ 装备与宠物碎片！' : `下一章节剧情在每章第 1 关开场与章节 BOSS 通关后播放 · 主线共 30 关，通关后开启「♾️ 无尽之路」`}</div>
+        </div>`;
+      }
+
+      // ---- 世界BOSS 图鉴入口 ----
+      const bossRow = `<div class="grid grid-cols-2 gap-2">
+        <button id="v6OpenBossList" class="game-btn-gold py-2 rounded-xl font-black text-xs">🐋 世界BOSS图鉴 (6位)</button>
+        <button id="v6GoGearFromBattle" class="game-btn-cyan py-2 rounded-xl font-black text-xs">🛡️ 装备与宠物</button>
+      </div>`;
+
+      // ---- 站位 3×3 ----
+      const cols = ['F', 'M', 'B'];
+      let gridHead = '';
+      cols.forEach(col => { const c = V6_POS_COLS[col]; gridHead += `<div class="v6-pos-colhead" style="color:${c.color};background:${c.color}1f;border:1px solid ${c.color}55">${c.name} · ${c.tag}</div>`; });
+      let gridCells = '';
+      ['1', '2', '3'].forEach(row => {
+        cols.forEach(col => {
+          const key = col + row;
+          const hid = state.lineup.find(id => state.positions[id] === key);
+          if (hid) {
+            const hd = HERO_CATALOG.find(h => h.id === hid);
+            gridCells += `<button data-pos-cell="${key}" class="v6-pos-cell v6-occ ${sel === hid ? 'v6-sel' : ''}"><img src="${ART_URLS[hid]}" alt="" /><span>${hd.name.replace(/^.*·/, '')}</span></button>`;
+          } else {
+            gridCells += `<button data-pos-cell="${key}" class="v6-pos-cell ${sel ? 'v6-drop' : ''}"><span class="text-slate-400 text-[10px] font-bold">${sel ? '放这里' : '空位'}</span></button>`;
+          }
+        });
+      });
+      const selDef = sel ? HERO_CATALOG.find(h => h.id === sel) : null;
+      const posHtml = `<div class="space-y-1.5">
+        <div class="flex items-center justify-between"><div class="text-xs font-black text-cyan-300">🎯 自由站位（3×3）</div><button id="v6ResetPos" class="v6-btn-xs bg-slate-800 border border-sky-400/30 text-sky-200">重置站位</button></div>
+        <div class="v6-pos-grid">${gridHead}${gridCells}</div>
+        <div class="text-[10px] text-sky-200/80 leading-relaxed">${selDef ? `当前选中：<strong class="text-amber-200">${selDef.name}</strong>，点击任意格子移动/交换位置；` : ''}也可在左侧画布上<strong class="text-amber-200">直接拖动船员</strong>。前排减伤 8% · 中排攻速 +8% · 后排增伤 +8%。</div>
+      </div>`;
+
+      // ---- 阵型 ----
+      const formHtml = FORMATIONS.map(f => `<button data-form="${f.id}" class="w-full text-left p-2 rounded-xl border ${state.formation === f.id ? 'bg-cyan-500/25 border-cyan-300 text-white' : 'bg-slate-900/75 border-sky-400/20 text-sky-200'}">
+        <div class="text-xs font-black">${f.name} ${state.formation === f.id ? '<span class="text-emerald-300 text-[10px]">[生效]</span>' : ''}</div>
+        <div class="text-[11px] opacity-80">${f.desc}</div></button>`).join('');
+
+      // ---- 阵容 ----
+      const squadHtml = state.lineup.map(id => {
+        const def = HERO_CATALOG.find(h => h.id === id), h = state.heroes[id], st = getHeroStats(id);
+        const pos = state.positions[id] || 'M2';
+        const gs = v6GetEquipBonus(id);
+        return `<div class="rounded-2xl p-2 border rarity-${def.rarity} flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0"><img src="${ART_URLS[def.id]}" class="w-10 h-10 rounded-xl object-cover portrait-ring-${def.rarity} shrink-0" />
+          <div class="min-w-0"><div class="text-xs font-black truncate">${def.name} <span class="text-amber-300">★${h.star}</span></div><div class="text-[10px] text-sky-200/80">Lv.${h.lv} · 战力 ${st.power.toLocaleString()} · 🛡️${gs.count}/4</div></div></div>
+          <div class="text-right shrink-0"><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-950/75 text-amber-200">${def.skillName}</span><div class="text-[9px] text-sky-300/80 mt-0.5">${V6_POS_COLS[pos[0]].name}${pos[1]}号位</div></div></div>`;
+      }).join('');
+
+      body.innerHTML = progressHtml + bossRow + posHtml + `<div class="space-y-1.5"><div class="text-xs font-black text-amber-300">战术阵型</div>${formHtml}</div>
+        <div class="space-y-2 pt-2 border-t border-sky-400/20"><div class="text-xs font-black text-cyan-300">出战阵容 (${state.lineup.length}/5)</div>${squadHtml}</div>`;
+
+      document.getElementById('v6OpenBossList').addEventListener('click', openWorldBossSelect);
+      document.getElementById('v6GoGearFromBattle').addEventListener('click', () => switchTab('gear'));
+      document.getElementById('v6ResetPos').addEventListener('click', () => { state.positions = {}; v6EnsurePositions(); v6InvalidatePreview(); saveState(); SFX.uiClick(); showToast('🎯 已按职业重置站位（前排→F，后排→B）'); renderPanel(); });
+      body.querySelectorAll('[data-pos-cell]').forEach(btn => btn.addEventListener('click', () => {
+        const key = btn.dataset.posCell; const hid = state.lineup.find(id => state.positions[id] === key);
+        if (hid && (!v6PosUI.selected || v6PosUI.selected === hid)) { v6PosUI.selected = hid; SFX.uiClick(); renderPanel(); return; }
+        if (v6PosUI.selected) {
+          v6SetHeroPosition(v6PosUI.selected, key); v6InvalidatePreview(); SFX.uiClick();
+          const nm = (HERO_CATALOG.find(h => h.id === v6PosUI.selected) || {}).name || '';
+          showToast(`📍 ${nm} → ${V6_POS_COLS[key[0]].name}${key[1]}号位`);
+          renderPanel();
+        }
+      }));
+      body.querySelectorAll('[data-form]').forEach(btn => btn.addEventListener('click', () => { state.formation = btn.dataset.form; v6InvalidatePreview(); saveState(); renderPanel(); showToast('已切换阵型！'); }));
+    }
+
+    else if (activeTab === 'gear') {
+      title.textContent = '🛡️ 装备工坊 · 宠物圣所';
+      sub.textContent = `🪙${Math.floor(state.res.gold)} 🔩${Math.floor(state.res.metal)}`;
+      const segHtml = `<div class="v6-seg">
+        <button data-gear-seg="gear" class="${v6UI.seg === 'gear' ? 'on' : ''}">🛡️ 装备（${state.inventory.length}/80）</button>
+        <button data-gear-seg="pet" class="${v6UI.seg === 'pet' ? 'on' : ''}">🐾 宠物（${state.pets.active.length}/2 出战）</button>
+      </div>`;
+
+      let contentHtml = '';
+      if (v6UI.seg === 'gear') {
+        const ownedIds = state.lineup.concat(HERO_CATALOG.filter(h => state.heroes[h.id]?.owned && !state.lineup.includes(h.id)).map(h => h.id));
+        if (!v6UI.gearHero || !ownedIds.includes(v6UI.gearHero)) v6UI.gearHero = ownedIds[0];
+        const hid = v6UI.gearHero;
+        const st = getHeroStats(hid);
+        const eq = state.equipped[hid] || {};
+        const eqb = v6GetEquipBonus(hid);
+        const chHtml = ownedIds.map(id => {
+          const d = HERO_CATALOG.find(h => h.id === id), h = state.heroes[id], gs = v6GetEquipBonus(id);
+          return `<button data-gear-hero="${id}" class="v6-hero-chip ${id === hid ? 'on' : ''}"><img src="${ART_URLS[id]}" alt="" /><span class="text-[9px] font-bold text-sky-100 whitespace-nowrap">${d.name.replace(/^.*·/, '').slice(0, 4)}</span><span class="text-[8px] text-amber-200/90">${gs.count}/4件</span></button>`;
+        }).join('');
+        const slotHtml = V6_SLOT_KEYS.map(slot => {
+          const uid = eq[slot], item = uid ? v6FindEquip(uid) : null, sd = V6_SLOTS[slot];
+          const filtOn = v6UI.gearFilter === slot;
+          if (!item) return `<div class="v6-slot-box v6-slot-empty ${filtOn ? 'on' : ''}"><button data-gear-slot="${slot}" class="w-full text-left"><div class="text-[10px] font-black text-slate-300">${sd.icon} ${sd.name}</div><div class="text-[10px] text-slate-500 mt-2">未装备</div><div class="text-[9px] text-sky-400/80">点击筛选该部位</div></button></div>`;
+          const r = V6_RARITY[item.rarity];
+          return `<div class="v6-slot-box v6-rar-${item.rarity} ${filtOn ? 'on' : ''}">
+            <button data-gear-slot="${slot}" class="w-full text-left"><div class="text-[10px] font-black text-slate-300">${sd.icon} ${sd.name}</div><div class="text-[11px] font-black leading-tight" style="color:${r.color}">${v6EquipName(item)}${item.enh ? ' +' + item.enh : ''}</div><div class="text-[9px] text-sky-200/80 leading-snug mt-0.5">${v6EquipStatLine(item)}</div></button>
+            <div class="flex gap-1 mt-1"><button data-gear-enh="${slot}" class="v6-btn-xs bg-amber-500/90 text-slate-950 font-black">强化+${(item.enh || 0) + 1}</button><button data-gear-unequip="${slot}" class="v6-btn-xs bg-slate-800 text-sky-200 border border-sky-400/25">卸下</button></div>
+          </div>`;
+        }).join('');
+        const setRows = Object.keys(eqb.setCounts).map(k => {
+          const s = V6_SETS[k], n = eqb.setCounts[k];
+          return `<div class="flex justify-between gap-2 text-[10px]"><span style="color:${s.color}">${s.icon} ${s.name} ×${n}</span><span class="${n >= 4 ? 'text-emerald-300' : n >= 2 ? 'text-sky-200' : 'text-slate-500'} text-right">${n >= 4 ? s.two + ' + ' + s.four : n >= 2 ? s.two + '（4件：' + s.four + '）' : '2件：' + s.two + ' · 4件：' + s.four}</span></div>`;
+        }).join('') || '<div class="text-[10px] text-slate-500">穿戴同套装 2 件 / 4 件可激活套装效果</div>';
+
+        const curScore = {}; V6_SLOT_KEYS.forEach(s => { const it = eq[s] ? v6FindEquip(eq[s]) : null; curScore[s] = it ? v6EquipScore(it) : 0; });
+        const invSorted = state.inventory.slice().sort((a, b) => V6_RARITY[b.rarity].idx - V6_RARITY[a.rarity].idx || v6EquipScore(b) - v6EquipScore(a));
+        const invFiltered = invSorted.filter(it => v6UI.gearFilter === 'all' || it.slot === v6UI.gearFilter);
+        const invHtml = invFiltered.length ? invFiltered.slice(0, 36).map(it => {
+          const r = V6_RARITY[it.rarity], owner = v6EquipOwner(it.uid), sc = v6EquipScore(it), onThis = owner === hid;
+          const diff = sc - (curScore[it.slot] || 0), set = V6_SETS[it.setId];
+          const ownName = owner ? ((HERO_CATALOG.find(h => h.id === owner) || {}).name || '') : null;
+          return `<div class="rounded-xl p-2 border v6-rar-${it.rarity} bg-slate-900/70 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-black flex items-center gap-1 flex-wrap"><span style="color:${r.color}">${v6EquipName(it)}${it.enh ? ' +' + it.enh : ''}</span><span class="v6-rar-tag v6-rt-${it.rarity}">${r.name}</span><span class="text-[9px] text-slate-400">${V6_SLOTS[it.slot].icon}${V6_SLOTS[it.slot].name} · ${set.name}</span></div>
+              <div class="text-[10px] text-sky-200/85">${v6EquipStatLine(it)}</div>
+              <div class="text-[9px] text-slate-400">评分 ${sc}${onThis ? ' · <span class="text-amber-300">当前穿戴</span>' : owner ? ` · <span class="text-rose-300">${ownName} 穿戴中</span>` : diff > 0 ? ` · <span class="text-emerald-300">较当前 +${diff}</span>` : ` · <span class="text-slate-500">${diff === 0 ? '与当前持平' : '低于当前'}</span>`}</div>
+            </div>
+            <div class="flex flex-col gap-1 shrink-0">
+              <button data-eq-equip="${it.uid}" class="v6-btn-xs ${onThis ? 'bg-slate-800 text-slate-500' : 'bg-cyan-500 text-slate-950 font-black'}">${onThis ? '已穿' : '装备'}</button>
+              <button data-eq-salvage="${it.uid}" class="v6-btn-xs bg-rose-900/70 text-rose-200 border border-rose-400/30">分解</button>
+            </div>
+          </div>`;
+        }).join('') : `<div class="text-[11px] text-slate-400 text-center py-3">「${v6UI.gearFilter === 'all' ? '全部' : V6_SLOTS[v6UI.gearFilter].name}」分类暂无装备，去远征或世界BOSS掉落吧！</div>`;
+
+        const filterBtns = [['all', '全部'], ...V6_SLOT_KEYS.map(k => [k, V6_SLOTS[k].name])].map(([k, n]) =>
+          `<button data-gear-filter="${k}" class="v6-btn-xs ${v6UI.gearFilter === k ? 'bg-amber-400 text-slate-950 font-black' : 'bg-slate-800 text-sky-200 border border-sky-400/25'}">${n}</button>`).join('');
+
+        contentHtml = `
+          <div class="flex gap-1.5 overflow-x-auto scroll-thin pb-1">${chHtml}</div>
+          <div class="rounded-2xl bg-slate-900/80 border border-cyan-400/30 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between"><span class="text-xs font-black text-cyan-200">${HERO_CATALOG.find(h => h.id === hid).name} · 装备栏</span><span class="text-[10px] text-amber-200 font-bold">战力 ${st.power.toLocaleString()}</span></div>
+            <div class="grid grid-cols-2 gap-1.5">${slotHtml}</div>
+            <div class="pt-1 border-t border-white/10 space-y-0.5">
+              <div class="v6-stat-row"><span>生命</span><strong>${st.hp.toLocaleString()} <span class="text-emerald-300 text-[10px]">(装备+${Math.round(eqb.hpPct)}% ${eqb.hpFlat ? '+' + eqb.hpFlat : ''})</span></strong></div>
+              <div class="v6-stat-row"><span>攻击</span><strong>${st.atk.toLocaleString()} <span class="text-emerald-300 text-[10px]">(装备+${Math.round(eqb.atkPct)}% ${eqb.atkFlat ? '+' + eqb.atkFlat : ''})</span></strong></div>
+              <div class="v6-stat-row"><span>暴击 / 暴伤 / 攻速</span><strong>${(st.crit * 100).toFixed(1)}% / ${Math.round(st.critDmg * 100)}% / +${Math.round((st.speedMult - 1) * 100)}%</strong></div>
+              <div class="v6-stat-row"><span>减伤 / 回血 / 冻结</span><strong>${(st.dmgReduce * 100).toFixed(1)}% / ${(st.regen * 100).toFixed(1)}%每秒 / ${(st.freezeChance * 100).toFixed(0)}%</strong></div>
+            </div>
+            <div class="pt-1 space-y-0.5">${setRows}</div>
+            <div class="flex gap-1.5 pt-1">
+              <button id="v6AutoEquip" class="game-btn-cyan flex-1 py-1.5 rounded-xl font-black text-[11px]">⚡ 一键最优装备</button>
+              <button id="v6AutoSalvage" class="flex-1 py-1.5 rounded-xl bg-rose-900/70 border border-rose-400/35 text-rose-100 font-black text-[11px]">♻️ 分解低阶(R/SR)</button>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-1 flex-wrap"><span class="text-xs font-black text-amber-300">🎒 背包装备（${state.inventory.length}/80）</span><div class="flex gap-1 flex-wrap">${filterBtns}</div></div>
+            ${invFiltered.length > 36 ? '<div class="text-[10px] text-slate-400">按品质与评分排序，仅显示前 36 件</div>' : ''}
+            <div class="space-y-1.5">${invHtml}</div>
+            <p class="text-[10px] text-sky-300/70 leading-relaxed">强化上限 +15（每级属性 +12%）；分解返还金币与钛合金；装备随机附带 沧海 / 烬火 / 极光 / 王冠 套装效果。</p>
+          </div>`;
+      } else {
+        const petActive = state.pets.active || [];
+        const petHtml = PET_CATALOG.map(p => {
+          const own = state.pets.owned[p.id], frags = v6PetFragCount(p.id), on = petActive.includes(p.id), lv = own ? own.lv : 0;
+          const need = p.fragNeed || 20, cost = p.cost;
+          const canHatchByFrag = !own && frags >= need;
+          const canBuy = !own && state.res.gold >= cost.gold && state.res.metal >= cost.metal && state.res.diamond >= (cost.diamond || 0);
+          const lvCost = own ? v6PetLvUpCost(lv) : null;
+          const canLv = own && lv < p.maxLv && state.res.gold >= lvCost.gold && state.res.metal >= lvCost.metal;
+          const starNeed = need + ((own ? own.star : 1) - 1) * 10;
+          const canStar = own && (own.frags || 0) >= starNeed;
+          return `<div class="v6-pet-card ${on ? 'v6-on' : ''}">
+            <div class="v6-pet-ico" style="border-color:${p.color}">${p.icon}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap"><span class="text-[12px] font-black" style="color:${V6_PET_RAR[p.rarity]}">${p.name}</span><span class="v6-rar-tag v6-rt-${p.rarity}">${p.rarity}</span>${own ? `<span class="text-[10px] text-amber-200 font-bold">Lv.${lv}${own.star > 1 ? ' ★' + own.star : ''}</span>` : `<span class="text-[10px] text-slate-400">未孵化 · 碎片 ${frags}/${need}</span>`}${on ? '<span class="v6-rar-tag" style="background:rgba(16,185,129,.25);color:#6ee7b7">出战中</span>' : ''}</div>
+              <div class="text-[10px] text-sky-100/90 leading-snug mt-0.5">${p.skill}（冷却 ${p.cd}s）：${p.desc}</div>
+              <div class="text-[10px] text-teal-300/90">被动（出战时生效）：${p.passive}</div>
+              <div class="flex gap-1.5 mt-1 flex-wrap">
+                ${own ? `<button data-pet-toggle="${p.id}" class="v6-btn-xs ${on ? 'bg-slate-800 text-sky-200 border border-sky-400/30' : 'bg-emerald-500 text-slate-950 font-black'}">${on ? '下阵' : '上阵'}</button>
+                  <button data-pet-lvup="${p.id}" class="v6-btn-xs ${canLv ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-400'}">升级 (🪙${lvCost.gold} 🔩${lvCost.metal})</button>
+                  <button data-pet-starup="${p.id}" class="v6-btn-xs ${canStar ? 'bg-amber-400 text-slate-950 font-black' : 'bg-slate-800 text-slate-400'}">升星 (${own.frags || 0}/${starNeed})</button>`
+                : `<button data-pet-hatch="${p.id}" class="v6-btn-xs ${canBuy ? 'bg-amber-400 text-slate-950 font-black' : 'bg-slate-800 text-slate-400'}">孵化 (🪙${cost.gold} 🔩${cost.metal}${cost.diamond ? ' 💎' + cost.diamond : ''})</button>
+                  <button data-pet-frag="${p.id}" class="v6-btn-xs ${canHatchByFrag ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-slate-800 text-slate-400'}">碎片合成 (${frags}/${need})</button>`}
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+        contentHtml = `<div class="rounded-2xl bg-slate-900/75 border border-teal-400/30 p-2.5 text-[11px] text-sky-100/90 leading-relaxed">
+            🐾 最多同时出战 <strong class="text-amber-200">2 只宠物</strong>：它们会在战斗中按冷却自动释放技能，并提供被动加成。宠物碎片来自远征、世界BOSS与无尽之路。原「海兽伙伴」等级已自动继承。
+          </div>
+          <div id="v6PetList" class="space-y-2">${petHtml}</div>`;
+      }
+      body.innerHTML = segHtml + contentHtml;
+
+      body.querySelectorAll('[data-gear-seg]').forEach(btn => btn.addEventListener('click', () => { v6UI.seg = btn.dataset.gearSeg; SFX.uiClick(); renderPanel(); }));
+      if (v6UI.seg === 'gear') {
+        body.querySelectorAll('[data-gear-hero]').forEach(btn => btn.addEventListener('click', () => { v6UI.gearHero = btn.dataset.gearHero; SFX.uiClick(); renderPanel(); }));
+        body.querySelectorAll('[data-gear-slot]').forEach(btn => btn.addEventListener('click', () => { const s = btn.dataset.gearSlot; v6UI.gearFilter = v6UI.gearFilter === s ? 'all' : s; SFX.uiClick(); renderPanel(); }));
+        body.querySelectorAll('[data-gear-filter]').forEach(btn => btn.addEventListener('click', () => { v6UI.gearFilter = btn.dataset.gearFilter; SFX.uiClick(); renderPanel(); }));
+        body.querySelectorAll('[data-gear-enh]').forEach(btn => btn.addEventListener('click', () => { v6EnhanceItem(v6UI.gearHero, btn.dataset.gearEnh); renderPanel(); }));
+        body.querySelectorAll('[data-gear-unequip]').forEach(btn => btn.addEventListener('click', () => { if (v6UnequipSlot(v6UI.gearHero, btn.dataset.gearUnequip)) { SFX.uiClick(); saveState(); updateHUD(); renderPanel(); } }));
+        body.querySelectorAll('[data-eq-equip]').forEach(btn => btn.addEventListener('click', () => {
+          const uid = btn.dataset.eqEquip; const item = v6FindEquip(uid); if (!item) return;
+          if (v6EquipOwner(uid) === v6UI.gearHero) return;
+          v6EquipItem(v6UI.gearHero, uid); v6Track('equip'); v6InvalidatePreview(); saveState(); updateHUD();
+          showToast(`✅ 已为船员装备「${v6EquipName(item)}」`);
+          renderPanel();
+        }));
+        body.querySelectorAll('[data-eq-salvage]').forEach(btn => btn.addEventListener('click', () => {
+          const uid = btn.dataset.eqSalvage; const item = v6FindEquip(uid); if (!item) return;
+          if (v6EquipOwner(uid)) { showToast('请先卸下该装备再分解'); return; }
+          const v = v6EquipSalvageValue(item); v6SalvageItem(uid); showToast(`♻️ 分解获得 🪙${v.gold} 🔩${v.metal}`); saveState(); updateHUD(); renderPanel();
+        }));
+        const ae = document.getElementById('v6AutoEquip'); if (ae) ae.addEventListener('click', () => {
+          const n = v6AutoEquipBest(v6UI.gearHero); v6InvalidatePreview(); saveState(); updateHUD();
+          if (n > 0) { v6Track('equip'); showToast(`⚡ 已自动更换 ${n} 件更优装备`); SFX.build(); } else showToast('当前已是最优配置');
+          renderPanel();
+        });
+        const as = document.getElementById('v6AutoSalvage'); if (as) as.addEventListener('click', () => { v6AutoSalvageLow(); saveState(); updateHUD(); renderPanel(); });
+      } else {
+        body.querySelectorAll('[data-pet-toggle]').forEach(btn => btn.addEventListener('click', () => {
+          const id = btn.dataset.petToggle; const act = state.pets.active;
+          if (act.includes(id)) { if (act.length <= 1) { showToast('至少保留 1 只出战宠物'); return; } state.pets.active = act.filter(x => x !== id); }
+          else { if (act.length >= 2) { showToast('最多同时出战 2 只宠物，请先下阵一只'); return; } act.push(id); v6Track('pet'); }
+          SFX.uiClick(); saveState(); renderPanel();
+        }));
+        body.querySelectorAll('[data-pet-lvup]').forEach(btn => btn.addEventListener('click', () => {
+          const id = btn.dataset.petLvup, own = state.pets.owned[id]; if (!own) return;
+          const def = PET_MAP[id], c = v6PetLvUpCost(own.lv);
+          if (own.lv >= def.maxLv) { showToast('宠物已满级'); return; }
+          if (state.res.gold < c.gold || state.res.metal < c.metal) { showToast(`需要 🪙${c.gold} 🔩${c.metal}`); return; }
+          state.res.gold -= c.gold; state.res.metal -= c.metal; own.lv += 1; v6SyncBeasts(); SFX.win(); saveState(); updateHUD(); renderPanel();
+        }));
+        body.querySelectorAll('[data-pet-starup]').forEach(btn => btn.addEventListener('click', () => {
+          const id = btn.dataset.petStarup, own = state.pets.owned[id]; if (!own) return;
+          const def = PET_MAP[id], need = def.fragNeed + (own.star - 1) * 10;
+          if ((own.frags || 0) < need) { showToast(`需要 ${need} 个碎片`); return; }
+          own.frags -= need; own.star += 1; SFX.win(); showToast(`🌟 ${def.name} 升至 ${own.star} 星！`); saveState(); updateHUD(); renderPanel();
+        }));
+        body.querySelectorAll('[data-pet-hatch]').forEach(btn => btn.addEventListener('click', () => {
+          const id = btn.dataset.petHatch, def = PET_MAP[id]; if (!def || state.pets.owned[id]) return;
+          const c = def.cost;
+          if (state.res.gold < c.gold || state.res.metal < c.metal || state.res.diamond < (c.diamond || 0)) { showToast(`孵化需要 🪙${c.gold} 🔩${c.metal}${c.diamond ? ' 💎' + c.diamond : ''}`); return; }
+          state.res.gold -= c.gold; state.res.metal -= c.metal; state.res.diamond -= (c.diamond || 0);
+          state.pets.owned[id] = { lv: 1, star: 1, frags: 0 };
+          if (state.petFrags && state.petFrags[id]) { state.pets.owned[id].frags = state.petFrags[id]; delete state.petFrags[id]; }
+          v6SyncBeasts(); SFX.wishGold(); showToast(`🐾 孵化成功：${def.name}！`); v6Track('pet'); saveState(); updateHUD(); renderPanel();
+        }));
+        body.querySelectorAll('[data-pet-frag]').forEach(btn => btn.addEventListener('click', () => {
+          const id = btn.dataset.petFrag, def = PET_MAP[id]; if (!def || state.pets.owned[id]) return;
+          const frags = v6PetFragCount(id), need = def.fragNeed || 20;
+          if (frags < need) { showToast(`碎片不足（${frags}/${need}）`); return; }
+          state.petFrags[id] = (state.petFrags[id] || 0) - need;
+          if (state.petFrags[id] <= 0) delete state.petFrags[id];
+          state.pets.owned[id] = { lv: 1, star: 1, frags: 0 };
+          v6SyncBeasts(); SFX.wishGold(); showToast(`🐾 碎片合成成功：${def.name}！`); v6Track('pet'); saveState(); updateHUD(); renderPanel();
+        }));
+      }
+    }
+
+    else if (activeTab === 'heroes') {
+      title.textContent = '🌟 沧海祈愿 (12名原创船员)';
+      sub.textContent = `祈愿券: ${state.res.tickets} 🎫`;
+      const gachaBar = `
+        <div class="rounded-2xl relative overflow-hidden border-2 border-amber-300/80 p-3.5 space-y-3 shadow-2xl">
+          <img src="${ART_URLS.bg_wish_sky}" class="absolute inset-0 w-full h-full object-cover opacity-55" />
+          <div class="absolute inset-0 bg-gradient-to-r from-slate-950/88 via-indigo-950/65 to-amber-950/45"></div>
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-300/25 border border-amber-200/70 text-[10px] font-black text-amber-100">✦ 活动祈愿 · 3D星穹演出</div>
+              <div class="text-base font-black text-white mt-1 drop-shadow">沧海星愿 · 潮汐之誓</div>
+              <div class="text-[10px] text-amber-100/90">十连必出 5★ SSR/UR · 双UR概率大幅UP</div>
+            </div>
+            <div class="flex -space-x-3 shrink-0">
+              <img src="${ART_URLS.xiyue}" class="w-13 h-13 rounded-2xl object-cover portrait-ring-UR shadow-2xl" />
+              <img src="${ART_URLS.blade}" class="w-13 h-13 rounded-2xl object-cover portrait-ring-UR shadow-2xl" />
+            </div>
+          </div>
+          <div class="relative z-10 grid grid-cols-2 gap-2">
+            <button id="btnRecruit1" class="genshin-wish-btn py-2 rounded-full font-black text-xs">✦ 祈愿 1 次 (1券/80💎)</button>
+            <button id="btnRecruit10" class="genshin-wish-btn py-2 rounded-full font-black text-xs border-amber-400">✦ 祈愿 10 次 (10券/720💎)</button>
+          </div>
+        </div>`;
+
+      const petLink = `<button id="v6HeroToPet" class="w-full rounded-2xl bg-teal-900/40 border border-teal-400/40 p-2.5 flex items-center justify-between gap-2 text-left">
+        <div><div class="text-xs font-black text-teal-200">🐾 海兽伙伴已升级为「宠物系统」</div><div class="text-[10px] text-sky-200/80 mt-0.5">出战宠物会释放主动技能 + 提供被动；去【🛡️ 装备 → 宠物】孵化 / 上阵 / 培养。</div></div>
+        <span class="text-[11px] font-black text-amber-200 shrink-0">前往 →</span></button>`;
+
+      const listHtml = HERO_CATALOG.map(def => {
+        const h = state.heroes[def.id], inLineup = state.lineup.includes(def.id), st = getHeroStats(def.id), upGold = 60 + h.lv * 45, starNeed = h.star * 10;
+        const rarBadge = def.rarity === 'UR' ? 'bg-gradient-to-r from-orange-500 to-amber-300 text-slate-950' : def.rarity === 'SSR' ? 'bg-amber-400/30 text-amber-200' : 'bg-purple-500/35 text-purple-200';
+        return `<div class="rounded-2xl p-2 border rarity-${def.rarity} ${h.owned ? '' : 'opacity-70'}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <img src="${ART_URLS[def.id]}" class="w-12 h-12 rounded-xl object-cover portrait-ring-${def.rarity} shrink-0" />
+              <div>
+                <div class="text-xs font-black flex items-center gap-1"><span>${def.name}</span><span class="text-[9px] px-1.5 py-0.2 rounded font-black ${rarBadge}">${def.rarity}</span>${h.owned ? `<span class="text-amber-300">★${h.star}</span>` : ''}</div>
+                <div class="text-[10px] text-sky-200/85">${def.title} · ${h.owned ? `Lv.${h.lv} | 战力 ${st.power.toLocaleString()}` : `碎片 ${h.frags}/10`}</div>
+                <p class="text-[10px] text-sky-300/80 mt-0.5">${def.skillName}：${def.skillDesc}</p>
+              </div>
+            </div>
+            ${h.owned ? `<button data-toggle-lineup="${def.id}" class="px-2.5 py-1 rounded-xl text-[11px] font-black shrink-0 ${inLineup ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-sky-200'}">${inLineup ? '已上阵' : '上阵'}</button>`
+            : `<button data-unlock="${def.id}" class="px-2.5 py-1 rounded-xl text-[11px] font-black shrink-0 ${h.frags >= 10 ? 'game-btn-gold' : 'bg-slate-800 text-slate-500'}">合成</button>`}
+          </div>
+          ${h.owned ? `<div class="mt-1.5 pt-1.5 border-t border-white/10 flex items-center gap-1.5 flex-wrap">
+            <button data-lvup="${def.id}" class="px-2.5 py-1 rounded-lg bg-sky-600/90 text-white text-[10px] font-bold">升级 (🪙${upGold})</button>
+            <button data-starup="${def.id}" class="px-2.5 py-1 rounded-lg ${h.frags >= starNeed ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} text-[10px] font-bold">升星 (${h.frags}/${starNeed})</button>
+            ${h.lv > 1 ? `<button data-reset="${def.id}" class="px-2 py-1 rounded-lg bg-rose-900/80 text-rose-200 text-[10px] font-bold ml-auto">无损重生</button>` : ''}
+          </div>` : ''}
+        </div>`;
+      }).join('');
+
+      body.innerHTML = gachaBar + petLink + `<div class="space-y-2"><div class="text-xs font-black text-amber-300">🦸 12名原创船员（战力已含装备 / 宠物 / 藏品加成）</div>${listHtml}</div>`;
+
+      document.getElementById('btnRecruit1').addEventListener('click', () => doRecruit(1));
+      document.getElementById('btnRecruit10').addEventListener('click', () => doRecruit(10));
+      document.getElementById('v6HeroToPet').addEventListener('click', () => { v6UI.seg = 'pet'; switchTab('gear'); });
+      body.querySelectorAll('[data-toggle-lineup]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.toggleLineup;
+        if (state.lineup.includes(id)) { if (state.lineup.length <= 1) { showToast('至少保留1人！'); return; } state.lineup = state.lineup.filter(x => x !== id); }
+        else { if (state.lineup.length >= 5) { showToast('最多上阵5人！'); return; } state.lineup.push(id); }
+        v6EnsurePositions(); v6InvalidatePreview(); saveState(); updateHUD(); renderPanel();
+      }));
+      body.querySelectorAll('[data-unlock]').forEach(btn => btn.addEventListener('click', () => {
+        const h = state.heroes[btn.dataset.unlock]; if (h.frags < 10) { showToast('需要10碎片'); return; }
+        h.frags -= 10; h.owned = true; SFX.win(); saveState(); updateHUD(); renderPanel();
+      }));
+      body.querySelectorAll('[data-lvup]').forEach(btn => btn.addEventListener('click', () => {
+        const h = state.heroes[btn.dataset.lvup], cost = 60 + h.lv * 45;
+        if (state.res.gold < cost) { showToast('金币不足！'); return; }
+        state.res.gold -= cost; h.spentGold = (h.spentGold || 0) + cost; h.lv += 1; SFX.coin(); saveState(); updateHUD(); renderPanel();
+      }));
+      body.querySelectorAll('[data-starup]').forEach(btn => btn.addEventListener('click', () => {
+        const h = state.heroes[btn.dataset.starup], need = h.star * 10;
+        if (h.frags < need) { showToast(`需 ${need} 片`); return; }
+        h.frags -= need; h.star += 1; SFX.win(); saveState(); updateHUD(); renderPanel();
+      }));
+      body.querySelectorAll('[data-reset]').forEach(btn => btn.addEventListener('click', () => {
+        const h = state.heroes[btn.dataset.reset], ref = h.spentGold || 0;
+        state.res.gold += ref; h.lv = 1; h.spentGold = 0; SFX.coin(); showToast(`♻️ 返还 ${ref} 金币`); saveState(); updateHUD(); renderPanel();
+      }));
+    }
+
+    else if (activeTab === 'coop') {
+      title.textContent = '🌐 免费 P2P 好友联机大厅';
+      sub.textContent = coop.status === 'connected' ? `已连线 ${coop.peerName}` : 'WebRTC 免费直连';
+      body.innerHTML = `
+        <div class="rounded-2xl bg-slate-900/85 border border-cyan-400/35 p-3 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between gap-2"><span class="font-bold text-cyan-200">我的昵称</span>
+            <input id="inputPlayerName" type="text" value="${state.playerName}" maxlength="12" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-sky-400/35 text-xs text-white w-36 text-right" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnCreateRoom" class="game-btn-cyan py-2 rounded-xl font-black text-xs">🏠 创建联机房间</button>
+            <button id="btnCopyRoom" class="px-2 py-2 rounded-xl bg-slate-800 border border-sky-400/30 text-sky-200 font-bold text-xs">${coop.myRoomId ? `复制: ${coop.myRoomId}` : '未创建房间'}</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="inputJoinCode" type="text" placeholder="输入好友房间码（如 BH1234）" class="flex-1 px-3 py-1.5 rounded-xl bg-slate-950 border border-sky-400/35 text-xs text-white uppercase" />
+            <button id="btnJoinRoom" class="game-btn-gold px-3.5 py-1.5 rounded-xl font-black text-xs">加入</button>
+          </div>
+          ${coop.status === 'connected' ? `
+            <div class="pt-2 border-t border-white/10 space-y-2">
+              <div class="text-emerald-300 font-bold">● 已连线：${coop.peerName} (战力 ${coop.peerPower.toLocaleString()})</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btnSendGift" class="game-btn-emerald py-1.5 rounded-xl font-black text-xs">🎁 送互助补给</button>
+                <button id="btnStartLivePvp" class="game-btn-rose py-1.5 rounded-xl font-black text-xs">⚔️ 实时阵容切磋</button>
+              </div>
+              <div class="bg-slate-950/80 rounded-xl p-2 h-24 overflow-y-auto scroll-thin space-y-1 text-[11px]">
+                ${coop.chatLogs.map(m => `<div><span class="text-slate-400">[${m.time}]</span> <strong class="${m.isSystem ? 'text-amber-300' : 'text-cyan-300'}">${m.sender}:</strong> ${m.text}</div>`).join('')}
+              </div>
+              <div class="flex gap-1.5">
+                <input id="inputChatMsg" type="text" placeholder="发消息..." class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-sky-400/30 text-xs text-white" />
+                <button id="btnSendChat" class="px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs">发送</button>
+              </div>
+            </div>` : '<div class="text-[11px] text-sky-300/80">基于免费 WebRTC P2P 直连，建房后把房间码发给微信好友即可实时聊天、送补给、实时切磋！</div>'}
+        </div>
+        <div class="rounded-2xl bg-slate-900/80 border border-amber-400/30 p-3 space-y-2 text-xs">
+          <div class="font-black text-amber-300">📋 离线兜底：好友舰队码切磋</div>
+          <button id="btnExportFleet" class="w-full py-1.5 rounded-xl bg-sky-800 hover:bg-sky-700 text-cyan-100 font-bold text-xs">📤 复制我的舰队码</button>
+          <div class="flex gap-2">
+            <input id="inputImportFleet" type="text" placeholder="粘贴好友发来的 BH1:... 舰队码" class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-amber-400/30 text-xs text-white" />
+            <button id="btnImportPvp" class="game-btn-rose px-3 py-1.5 rounded-xl font-black text-xs">切磋</button>
+          </div>
+        </div>`;
+
+      document.getElementById('inputPlayerName').addEventListener('change', (e) => { state.playerName = e.target.value.trim() || state.playerName; saveState(); });
+      document.getElementById('btnCreateRoom').addEventListener('click', createCoopRoom);
+      document.getElementById('btnCopyRoom').addEventListener('click', () => { if (coop.myRoomId) copyTextSafe(coop.myRoomId); else showToast('请先创建房间'); });
+      document.getElementById('btnJoinRoom').addEventListener('click', () => joinCoopRoom(document.getElementById('inputJoinCode').value));
+      if (coop.status === 'connected') {
+        document.getElementById('btnSendGift').addEventListener('click', () => { coop.conn.send({ type: 'gift', sender: state.playerName }); pushChatLog('系统', '已送出联盟互助补给！', true); showToast('🎁 已送出补给'); });
+        document.getElementById('btnStartLivePvp').addEventListener('click', () => { if (!coop.peerFleet) { showToast('等待同步好友阵容'); return; } switchTab('battle'); startBattle('pvp', coop.peerFleet); });
+        document.getElementById('btnSendChat').addEventListener('click', () => {
+          const inp = document.getElementById('inputChatMsg'), txt = inp.value.trim(); if (!txt) return;
+          coop.conn.send({ type: 'chat', sender: state.playerName, text: txt }); pushChatLog(state.playerName, txt); inp.value = '';
+        });
+      }
+      document.getElementById('btnExportFleet').addEventListener('click', () => copyTextSafe(exportFleetCode()));
+      document.getElementById('btnImportPvp').addEventListener('click', () => {
+        const fleet = parseFleetCode(document.getElementById('inputImportFleet').value);
+        if (!fleet) { showToast('舰队码无效'); return; }
+        switchTab('battle'); startBattle('pvp', fleet);
+      });
+    }
+
+    else if (activeTab === 'welfare') {
+      title.textContent = '🎁 福利兑换与免责声明';
+      sub.textContent = '礼包兑换 · 原创声明';
+      body.innerHTML = `
+        <button id="v6WelfareQuest" class="w-full rounded-2xl bg-amber-500/15 border border-amber-300/50 p-2.5 flex items-center justify-between text-left">
+          <div><div class="text-xs font-black text-amber-200">📜 主线任务 · 剧情进度 · 新手教程</div><div class="text-[10px] text-sky-200/80 mt-0.5">查看 6 章主线、无尽之路纪录与教程完成情况</div></div>
+          <span class="text-[11px] font-black text-amber-200 shrink-0">查看 →</span></button>
+        <div class="rounded-2xl glass p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-black text-amber-200">🎁 豪华福利兑换码</div>
+            <span class="text-[10px] text-cyan-300/80">点击下方礼包码自动填入</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="codeInput" type="text" placeholder="请输入或点击下方兑换码" class="flex-1 px-3 py-2 rounded-xl bg-slate-950/90 border border-amber-400/40 text-xs text-white focus:outline-none focus:border-cyan-400" />
+            <button id="btnRedeem" class="game-btn-gold px-4 py-2 rounded-xl font-black text-xs">兑换</button>
+          </div>
+          <div class="flex gap-1.5 flex-wrap">
+            ${Object.keys(GIFT_CODES).map(c => {
+              const used = state.redeemedCodes.includes(c);
+              return `<button data-fill-code="${c}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${used ? 'bg-slate-800/80 border-slate-700 text-slate-500 line-through' : 'bg-sky-950/90 border-amber-400/45 text-amber-200 hover:bg-sky-900'}">${c}</button>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="rounded-2xl glass-dark border border-rose-400/40 p-3.5">${DISCLAIMER_HTML}</div>
+        <div class="rounded-2xl glass-dark p-3 flex gap-2">
+          <button id="btnManualSave" class="game-btn-cyan flex-1 py-2 rounded-xl font-black text-xs">💾 立即保存存档</button>
+          <button id="btnResetSave" class="game-btn-rose flex-1 py-2 rounded-xl font-black text-xs">♻️ 重置进度</button>
+        </div>`;
+
+      document.getElementById('v6WelfareQuest').addEventListener('click', openQuestModal);
+      body.querySelectorAll('[data-fill-code]').forEach(btn => btn.addEventListener('click', () => { document.getElementById('codeInput').value = btn.dataset.fillCode; }));
+      document.getElementById('btnRedeem').addEventListener('click', () => {
+        const raw = document.getElementById('codeInput').value.trim();
+        const code = raw.toUpperCase();
+        if (raw.toLowerCase() === 'woshinibaba') {
+          state.res.diamond += 8888; state.res.tickets += 30; state.res.gold += 10000;
+          state.res.wood += 500; state.res.plastic += 500; state.res.metal += 500; state.res.relics += 2;
+          SFX.wishGold(); saveState(); updateHUD();
+          document.getElementById('codeInput').value = '';
+          showToast('👑 隐藏特权补给已到账！💎+8888 🎫+30 🪙+10000 及全套高阶物资！');
+          return;
+        }
+        if (!GIFT_CODES[code]) { showToast('无效礼包码，请检查输入'); return; }
+        if (state.redeemedCodes.includes(code)) { showToast('该礼包码已兑换过了！'); return; }
+        const rw = GIFT_CODES[code];
+        ['diamond', 'tickets', 'gold', 'wood', 'plastic', 'metal', 'relics'].forEach(k => { if (rw[k]) state.res[k] += rw[k]; });
+        state.redeemedCodes.push(code); SFX.win(); showToast(`🎁 兑换成功：${rw.label}！`); saveState(); updateHUD(); renderPanel();
+      });
+      document.getElementById('btnManualSave').addEventListener('click', () => { saveState(); showToast('💾 存档已保存！'); });
+      document.getElementById('btnResetSave').addEventListener('click', () => {
+        openModal('确认重置存档？', '<p>将清空当前浮岛、船员、装备、宠物与剧情进度（新手教程会重新开始）。</p>', [
+          { label: '取消', primary: false },
+          { label: '确认重置', primary: true, onClick: () => {
+            state = createDefaultState(); state.disclaimerAccepted = true; state.prologueSeen = true;
+            state.orders = [generateOrder(), generateOrder(), generateOrder()];
+            v6NormalizeState(); v6UI.gearHero = state.lineup[0]; v6PosUI.selected = state.lineup[0];
+            saveState(); updateHUD(); renderPanel(); showToast('已重置存档');
+          } }
+        ]);
+      });
+    }
+
+    if (typeof fxAfterPanelRender === 'function') fxAfterPanelRender();
+    v6UpdateQuestTracker(); v6RenderCoach(); v6UpdateStartBtn();
+  }
+
+  // ==================== v6 · 切换页签 / 拖动站位 / 初始化 ====================
+  const __v6OrigSwitchTab = switchTab;
+  switchTab = function (tab) {
+    __v6OrigSwitchTab(tab);
+    const baseOv = document.getElementById('baseOverlay');
+    if (baseOv) baseOv.classList.toggle('hidden', tab !== 'base');
+    if (tab === 'battle' && !battle.running) v6AfterBattleCleanup();
+    resizeCanvas();
+    v6UpdateQuestTracker(); v6RenderCoach(); v6UpdateStartBtn();
+  };
+
+  function v6CanvasPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: cx - rect.left, y: cy - rect.top };
+  }
+  function v6BattlePointerDown(e) {
+    if (activeTab !== 'battle' || battle.running) return;
+    const pos = v6CanvasPos(e);
+    const list = v6GetPreviewAllies();
+    let hit = null, best = 60;
+    for (let i = 0; i < list.length; i++) {
+      const u = list[i];
+      const d = Math.hypot(pos.x - u.x, pos.y - (u.y - 14));
+      if (d < best) { best = d; hit = u; }
+    }
+    if (!hit) return;
+    v6PosUI.selected = hit.id; v6PosUI.dragging = true; v6PosUI.dragId = hit.id; v6PosUI.px = pos.x; v6PosUI.py = pos.y;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    SFX.init();
+  }
+  function v6BattlePointerMove(e) {
+    if (!v6PosUI.dragging) return;
+    const pos = v6CanvasPos(e); v6PosUI.px = pos.x; v6PosUI.py = pos.y;
+    let bestKey = null, bestD = Infinity;
+    for (const key of V6_POS_KEYS) {
+      const p = v6PosCoords(key);
+      const d = Math.hypot(pos.x - cw * p.xr, (pos.y - ch * p.yr) * 1.15);
+      if (d < bestD) { bestD = d; bestKey = key; }
+    }
+    if (bestKey && pos.x > cw * 0.03 && pos.x < cw * 0.5 && bestD < 130 && state.positions[v6PosUI.dragId] !== bestKey) {
+      v6SetHeroPosition(v6PosUI.dragId, bestKey); v6InvalidatePreview(); v6PosUI.selected = v6PosUI.dragId;
+    }
+  }
+  function v6BattlePointerUp() {
+    if (!v6PosUI.dragging) return;
+    v6PosUI.dragging = false; v6PosUI.dragId = null;
+    saveState(); SFX.uiClick();
+    showToast('📍 站位已调整（前排减伤 / 中排攻速 / 后排增伤）');
+    if (activeTab === 'battle') renderPanel();
+  }
+
+  // 教程 / 剧情事件钩子（包装原函数）
+  const __v6OrigCollectDriftingItem = collectDriftingItem;
+  collectDriftingItem = function (idx) {
+    const had = driftingItems[idx];
+    __v6OrigCollectDriftingItem(idx);
+    if (had) v6Track('collect');
+  };
+  const __v6OrigFinishSubRun = finishSubRun;
+  finishSubRun = function (success) { __v6OrigFinishSubRun(success); if (success) v6Track('sub'); };
+  const __v6OrigStartWishAnimation = startWishAnimation;
+  startWishAnimation = function (results) { __v6OrigStartWishAnimation(results); v6Track('recruit'); };
+
+  function v6Init() {
+    v6EnsurePositions();
+    if (!v6PosUI.selected || !state.lineup.includes(v6PosUI.selected)) v6PosUI.selected = state.lineup[0] || null;
+    if (!v6UI.gearHero || !state.heroes[v6UI.gearHero]?.owned) v6UI.gearHero = state.lineup[0] || null;
+
+    const bar = document.getElementById('battleSkillBar');
+    if (bar) bar.addEventListener('click', (e) => {
+      const btn = e.target.closest && e.target.closest('[data-ult]'); if (!btn) return;
+      const unit = battle.allies.find(a => a.id === btn.dataset.ult);
+      if (unit && unit.hp > 0 && unit.energy >= unit.maxEnergy) castHeroUltimate(unit);
+    });
+
+    const story = document.getElementById('v6Story');
+    if (story) story.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('#v6StorySkip')) { v6StoryClose(); return; }
+      v6StoryAdvance();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (v6Story.active && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); v6StoryAdvance(); }
+    });
+
+    const cgo = document.getElementById('v6CoachGo'), cskip = document.getElementById('v6CoachSkip');
+    if (cgo) cgo.addEventListener('click', (e) => { e.stopPropagation(); v6CoachGo(); });
+    if (cskip) cskip.addEventListener('click', (e) => { e.stopPropagation(); v6SkipTutorial(); });
+    const q = document.getElementById('v6Quest');
+    if (q) q.addEventListener('click', openQuestModal);
+
+    // 世界BOSS 按钮改为打开 BOSS 图鉴
+    const ob = document.getElementById('btnWorldBoss');
+    if (ob) {
+      const nb = ob.cloneNode(true); ob.parentNode.replaceChild(nb, ob);
+      nb.addEventListener('click', () => { SFX.init(); openWorldBossSelect(); });
+    }
+
+    // 自动打捞开关需要触发教程检查（原按钮回调不重绘面板）
+    const autoSalBtn = document.getElementById('btnAutoSalvage');
+    if (autoSalBtn) autoSalBtn.addEventListener('click', () => setTimeout(() => { v6CheckTutorial(); v6RenderCoach(); }, 40));
+
+    // 海面打捞点击（含空点 +1 木材）计入教程「收集」进度
+    canvas.addEventListener('pointerdown', (e) => {
+      if (activeTab === 'deepsea' || activeTab === 'battle') return;
+      SFX.init();
+      v6Track('collect');
+    });
+    canvas.addEventListener('pointerdown', v6BattlePointerDown);
+    canvas.addEventListener('pointermove', v6BattlePointerMove);
+    window.addEventListener('pointerup', v6BattlePointerUp);
+    window.addEventListener('pointercancel', v6BattlePointerUp);
+    window.addEventListener('resize', () => { resizeCanvas(); v6InvalidatePreview(); });
+    document.addEventListener('visibilitychange', () => { lastFrameTime = performance.now(); });
+
+    v6UpdateQuestTracker(); v6RenderCoach(); v6UpdateStartBtn();
+    if (state.tutorial && !state.tutorial.done && state.prologueSeen) setTimeout(v6CheckTutorial, 1000);
+  }
+
+  const __v6OrigOnload = window.onload;
+  window.onload = function () {
+    if (__v6OrigOnload) __v6OrigOnload.apply(this, arguments);
+    v6Init();
+  };
+
+  // 调试 / 自动化测试钩子（只读暴露内部状态，不影响游戏逻辑）
+  window.__v6 = {
+    get state() { return state; }, battle, GFX, V6_PERF,
+    startBattle, finishBattle, openWorldBossSelect, openQuestModal, playStory, switchTab, renderPanel, saveState, updateHUD,
+    v6MakeEquip, v6AddEquipToInventory, v6EquipItem, v6EnhanceItem, v6AutoEquipBest, v6SalvageItem, v6UnequipSlot,
+    v6SetHeroPosition, v6GetEquipBonus, v6EquipScore, v6EquipName, v6Track, v6CheckTutorial, v6RenderCoach, v6UpdateQuestTracker,
+    getHeroStats, getEquipStats: v6GetEquipStats, petActiveLv: v6PetActiveLv, grantFrags: v6GrantPetFrags,
+    WORLD_BOSSES, STORY_CHAPTERS, PET_CATALOG, V6_TUTORIAL_STEPS, V6_SETS, V6_SLOT_KEYS, V6_POS_KEYS
+  };
+
 })();
 </script>
 </body>
