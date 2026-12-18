@@ -7479,17 +7479,29 @@
     ctx.strokeRect(3, 3, cw - 6, ch - 6);
     ctx.restore();
   }
+  function v6RestoreBattleUI() {
+    if (!battle._introUIHidden) return;
+    battle._introUIHidden = false;
+    const ov = document.getElementById('battleOverlay');
+    if (ov) { ov.style.opacity = ''; }
+  }
   function v6DrawBossIntro(dt) {
-    if (!battle.bossIntro || battle.bossIntro <= 0) return;
+    if (!battle.bossIntro || battle.bossIntro <= 0) { v6RestoreBattleUI(); return; }
     const total = 1.9;
     battle.bossIntro -= dt;
     const cfg = battle.bossCfg && battle.bossCfg.cfg;
-    if (!cfg) { battle.bossIntro = 0; return; }
+    if (!cfg) { battle.bossIntro = 0; v6RestoreBattleUI(); return; }
     const p = Math.min(1, 1 - battle.bossIntro / total);
     const fade = Math.min(1, Math.sin(Math.min(1, p * 1.02) * Math.PI) * 1.35);
+    // 演出期间淡出战斗 HUD，避免遮挡
+    const ov = document.getElementById('battleOverlay');
+    if (ov && !battle._introUIHidden) { battle._introUIHidden = true; ov.style.transition = 'opacity .3s'; ov.style.opacity = '0.10'; }
     ctx.save();
-    const barH = ch * 0.12 * fade;
-    ctx.fillStyle = `rgba(2,6,15,${0.9 * fade})`;
+    // 全屏压暗
+    ctx.fillStyle = `rgba(2,6,15,${0.38 * fade})`;
+    ctx.fillRect(0, 0, cw, ch);
+    const barH = ch * 0.19 * fade;
+    ctx.fillStyle = `rgba(2,6,15,${0.94 * fade})`;
     ctx.fillRect(0, 0, cw, barH);
     ctx.fillRect(0, ch - barH, cw, barH);
     // 斜向能量带
