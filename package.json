@@ -1,7 +1,7 @@
 {
   "name": "blue-horizon-isles",
-  "version": "4.0.0",
-  "description": "蔚蓝浮岛：大航海纪元 v6.0 无尽之海版 — 原创海洋经营、深海探索、6大世界BOSS、装备与宠物、主线剧情与无尽之路 H5/安卓示例项目",
+  "version": "6.1.0",
+  "description": "蔚蓝浮岛：大航海纪元 v6.1 无尽之海版 — 原创海洋经营、6大独立造型世界BOSS、装备/宠物/推荐阵容、百连祈愿、主线与无尽之路 H5/安卓示例项目",
   "private": true,
   "scripts": {
     "preview": "npx serve www",

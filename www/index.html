@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蔚蓝浮岛：大航海纪元 · v6.0 无尽之海版</title>
+  <title>蔚蓝浮岛：大航海纪元 · v6.1 无尽之海版</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon.png">
   <link rel="apple-touch-icon" href="./icon.png">
@@ -387,6 +387,13 @@
     .v6-seg button { flex: 1; font-size: 10.5px; font-weight: 800; padding: 5px 0; border-radius: 9px; color: #93c5fd; }
     .v6-seg button.on { background: linear-gradient(135deg, rgba(56,189,248,0.45), rgba(37,99,235,0.55)); color: #fff; box-shadow: 0 2px 8px rgba(2,132,199,0.45); }
     .v6-perf-tag { font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(15,23,42,0.8); border: 1px solid rgba(100,116,139,0.45); color: #94a3b8; }
+
+    /* ---------- v6.1 百连结果紧凑网格 ---------- */
+    #wishCardsGrid.v6-wish-mini { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    #wishCardsGrid.v6-wish-mini .wish-card-pop { animation: v5CardIn 0.32s ease-out both; }
+    @media (min-width: 640px) { #wishCardsGrid.v6-wish-mini { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+    #wishResultTitle { font-size: 18px; font-weight: 900; letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #fef3c7, #fbbf24 45%, #fb7185); -webkit-background-clip: text; background-clip: text; color: transparent; }
   </style>
 </head>
 <body class="flex flex-col w-screen overflow-hidden">
@@ -596,11 +603,12 @@
     <!-- 10-Pull Vertical Pillar Summary Panel -->
     <div id="wishResultPanel" class="hidden relative z-20 w-full max-w-4xl max-h-[88dvh] px-4 flex flex-col items-center">
       <div class="text-center mb-3">
-        <div class="text-xl sm:text-2xl font-black bg-gradient-to-r from-amber-100 via-yellow-300 to-orange-300 bg-clip-text text-transparent drop-shadow">✨ 沧海星愿 · 祈愿总览 ✨</div>
+        <div id="wishResultTitle" class="text-xl sm:text-2xl font-black bg-gradient-to-r from-amber-100 via-yellow-300 to-orange-300 bg-clip-text text-transparent drop-shadow">✨ 沧海星愿 · 祈愿总览 ✨</div>
       </div>
       <div id="wishCardsGrid" class="w-full grid grid-cols-2 sm:grid-cols-5 gap-2.5 overflow-y-auto scroll-thin p-1.5"></div>
       <div class="mt-4 flex gap-3">
-        <button id="btnWishAgain10" class="genshin-wish-btn px-6 py-2.5 rounded-full font-black text-xs sm:text-sm">✦ 再祈愿 10 次</button>
+        <button id="btnWishAgain10" class="genshin-wish-btn px-4 py-2.5 rounded-full font-black text-xs sm:text-sm">✦ 再抽 10 次</button>
+        <button id="btnWishAgain100" class="genshin-wish-btn px-4 py-2.5 rounded-full font-black text-xs sm:text-sm border border-fuchsia-300/70">✦ 再抽 100 次</button>
         <button id="btnCloseWish" class="px-6 py-2.5 rounded-full bg-slate-900/85 border border-amber-300/50 text-amber-100 font-black text-xs sm:text-sm hover:bg-slate-800">收入船舱</button>
       </div>
     </div>
@@ -5110,7 +5118,7 @@
     if (mode === 'white') { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,0.88)'; g.fillRect(0, 0, w, h); }
     else if (mode === 'frost') { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(125,211,252,0.58)'; g.fillRect(0, 0, w, h); }
     else if (mode === 'ghost') { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(56,189,248,0.85)'; g.fillRect(0, 0, w, h); }
-    else if (mode && mode.indexOf('tint:') === 0) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = mode.slice(5); g.fillRect(0, 0, w, h); }
+    else if (mode && mode.indexOf('tint:') === 0) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.28; g.fillStyle = mode.slice(5); g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
     GFX.spr.set(ck, c); return c;
   }
   function gfxGlow(color) {
@@ -5272,6 +5280,13 @@
     if (moveType === 'fly') {
       ctx.strokeStyle = u.color; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.ellipse(0, 34, 32 + Math.sin(waveTime * 5) * 3, 10, 0, 0, Math.PI * 2); ctx.stroke();
+    } else if (isBoss) {
+      ctx.strokeStyle = u.color || 'rgba(244, 63, 94, 0.8)';
+      ctx.globalAlpha = 0.85; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(0, 34, 62, 20, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.35; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.ellipse(0, 34, 62 + Math.sin(waveTime * 3) * 6, 20, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
     } else {
       ctx.strokeStyle = u.team === 'enemy' ? 'rgba(244, 63, 94, 0.55)' : (u.rarity === 'UR' ? 'rgba(251, 191, 36, 0.78)' : u.rarity === 'SSR' ? 'rgba(56, 189, 248, 0.6)' : 'rgba(192, 132, 252, 0.55)');
       ctx.lineWidth = u.rarity === 'UR' || isBoss ? 2.4 : 1.6;
@@ -5288,15 +5303,17 @@
       ctx.setLineDash([]);
     }
 
-    // 精灵绘制（使用缓存变体替代 ctx.filter / shadowBlur）
+    // 精灵绘制（世界BOSS/新敌人使用独立程序化美术；其余使用缓存变体）
     const spKey = u._spKey || (u._spKey = getUnitSpriteKey(u));
-    const spriteH = isBoss ? 104 : 88;
+    const artCanvas = u.bossArt || u.enemyArt;
+    const spriteH = artCanvas ? (isBoss ? 182 : 104) : (isBoss ? 104 : 88);
     let mode = '';
-    if (u.hitFlash > 0) mode = 'white';
-    else if (u.freeze > 0) mode = 'frost';
-    else if (isBoss && u.tintColor) mode = 'tint:' + u.tintColor;
-    let sp = gfxSprite(spKey, mode);
-    if (!sp) sp = ART_IMGS[spKey];
+    if (!artCanvas) {
+      if (u.hitFlash > 0) mode = 'white';
+      else if (u.freeze > 0) mode = 'frost';
+      else if (isBoss && u.tintColor) mode = 'tint:' + u.tintColor;
+    }
+    let sp = artCanvas || gfxSprite(spKey, mode) || ART_IMGS[spKey];
     const spriteW = sp && (sp.naturalHeight || sp.height) ? spriteH * ((sp.naturalWidth || sp.width) / (sp.naturalHeight || sp.height)) : spriteH;
 
     ctx.save();
@@ -5305,6 +5322,14 @@
     ctx.rotate(bodyLean + strideTilt + atkLean);
     ctx.scale((needsFlip ? -1 : 1) * scaleX, scaleY);
     if (sp && (sp.complete === undefined || sp.complete) && (sp.naturalWidth || sp.width)) {
+      if (isBoss && artCanvas && V6_PERF.level > 0) {
+        const gl = gfxGlow(u.color || '#38bdf8');
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.26;
+        ctx.drawImage(gl, -spriteW * 0.9, -spriteH * 1.42, spriteW * 1.8, spriteH * 1.8);
+        ctx.restore();
+      }
       if (u.rarity === 'UR' && !isBoss && V6_PERF.level > 0) {
         const gl = gfxGlow(u.color || '#fde047');
         ctx.globalAlpha = 0.32;
@@ -5323,7 +5348,7 @@
     }
 
     // 血条 / 护盾 / 能量条（纯色绘制，无渐变对象分配）
-    const bw = isBoss ? 76 : 56;
+    const bw = isBoss ? (u.bossArt ? 108 : 76) : 56;
     const barY = 36 + offsetY - spriteH - 12;
     ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
     ctx.beginPath(); ctx.roundRect(-bw / 2 - 1.5, barY, bw + 3, 9, 4.5); ctx.fill();
@@ -5483,7 +5508,7 @@
             spawnParticles(u.x + (u.team === 'ally' ? 24 : -24), u.y - 12, u.color, 5, 90);
             battle.projectiles.push({ x: u.x + (u.team === 'ally' ? 20 : -20), y: u.y - 12, tx: target.x, ty: target.y - 12, target, dmg, isCrit, color: u.color, t: 0, src: u });
           } else {
-            if (V6_PERF.level > 0) battle.afterimages.push({ x: u.x, y: u.y, spKey: u._spKey || getUnitSpriteKey(u), flip: u.team === 'enemy' && !u.isBoss, life: 0.26, color: u.color });
+            if (V6_PERF.level > 0 && !u.bossArt && !u.enemyArt) battle.afterimages.push({ x: u.x, y: u.y, spKey: u._spKey || getUnitSpriteKey(u), flip: u.team === 'enemy' && !u.isBoss, life: 0.26, color: u.color });
             battle.slashes.push({ x: target.x, y: target.y - 10, color: isCrit ? '#fde047' : u.color, life: 0.34, maxLife: 0.34, angle: (Math.random() - 0.5) * 0.8, big: isCrit });
             if (u.team === 'ally') battle.waves.push({ x: u.x + 18, y: u.y - 8, vx: 360, color: u.color, life: 0.34, maxLife: 0.34, scale: isCrit ? 1.35 : 0.9 });
             damageUnit(target, dmg, isCrit ? '#fde047' : (u.team === 'ally' ? '#f0f9ff' : '#fb7185'), isCrit);
@@ -5985,7 +6010,7 @@
     battle.pets = []; battle.bossCfg = null; battle.bossMaxHp = 0; battle.enemyRegen = 0; battle.rewardMult = 1; battle.endlessLayer = 0; battle.affixes = [];
     battle.ultDim = 0; battle.hitStop = 0; battle.camZoom = 1; battle.combo = 0; battle.comboTimer = 0; battle.bonusGold = 0;
     battle._bossT = battle._bossHealT = battle._bossAoeT = battle._bossBurnT = battle._bossFreezeT = battle._bossSummonT = battle._bossEnrageT = 0;
-    battle._bossPh = 0; battle._bossEnrage = 0; battle._bossHalf = false; battle._enemyRegenT = 0;
+    battle._bossPh = 0; battle._bossEnrage = 0; battle._bossHalf = false; battle._enemyRegenT = 0; battle.urFx = null;
     const chud = document.getElementById('comboHud'); if (chud) chud.classList.add('hidden');
   }
   function v6AfterBattleCleanup() {
@@ -6053,8 +6078,9 @@
       battle.bossMaxHp = bossHp; battle.bossDmgTotal = 0; battle.bossTimer = cfg.time;
       battle.enemies.push({
         id: 'wb_' + cfg.id, artKey: 'corsair', name: cfg.name, color: cfg.color, tintColor: cfg.color, role: 'front', weapon: 'anchor', isBoss: true,
-        x: cw * 0.73, y: ch / 2 + 6, maxHp: bossHp, hp: bossHp, atk: bossAtk, energy: 0, maxEnergy: 100, atkCd: 0.9, speed: 1.0, range: 118, dodge: 0,
-        crit: 0.12, critDmg: 1.6, dmgReduce: 0, shield: 0, taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'enemy', kbX: 0, _spKey: 'sp_boss'
+        x: cw * 0.72, y: ch / 2 + 6, maxHp: bossHp, hp: bossHp, atk: bossAtk, energy: 0, maxEnergy: 100, atkCd: 0.9, speed: 1.0, range: 118, dodge: 0,
+        crit: 0.12, critDmg: 1.6, dmgReduce: 0, shield: 0, taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'enemy', kbX: 0,
+        _spKey: 'sp_boss', bossArt: v6GetBossArt(cfg.id), bossId: cfg.id
       });
       document.getElementById('battleStageTitle').textContent = `${cfg.icon} 世界BOSS · ${cfg.name}`;
       v6SetBattleInfo(`⏱️ ${cfg.time}s · 伤害 0 / ${bossHp.toLocaleString()}`);
@@ -6081,11 +6107,13 @@
       v6SetBattleInfo(`对手战力 ${pvpFleet.power || ''}`);
     } else {
       const stg = state.stage, isBoss = stg % 5 === 0;
+      const biomeKinds = V6_BIOME_KINDS[getBiomeIndex()] || V6_BIOME_KINDS[0];
+      const mkTpl = (kind, role, hp, atk, range, weapon) => ({ kind, name: V6_ENEMY_KINDS[kind].name, color: V6_ENEMY_KINDS[kind].color, role, hp, atk, range, weapon });
       const enemyTemplates = [
-        { name: '海盗水手', color: '#64748b', role: 'front', weapon: 'spear', hp: 820, atk: 85, range: 64 },
-        { name: '海盗刀手', color: '#475569', role: 'front', weapon: 'twin', hp: 900, atk: 95, range: 64 },
-        { name: '海盗炮手', color: '#dc2626', role: 'back', weapon: 'gun', hp: 620, atk: 125, range: 245 },
-        { name: '海盗狙击', color: '#9333ea', role: 'back', weapon: 'bow', hp: 580, atk: 135, range: 265 }
+        mkTpl(biomeKinds[0], 'front', 820, 85, 64, 'spear'),
+        mkTpl(biomeKinds[1], 'front', 900, 95, 64, 'twin'),
+        mkTpl(biomeKinds[2], 'back', 620, 125, 245, 'gun'),
+        mkTpl(biomeKinds[3], 'back', 580, 135, 265, 'bow')
       ];
       if (mode === 'endless') {
         const layer = stg - V6_ENDLESS_START + 1;
@@ -6107,9 +6135,15 @@
         });
         battle.enemyRegen = eRegen; battle.rewardMult = rewardMult;
         const lordNames = ['沧溟领主', '赤霄领主', '霜狱领主', '铁渊领主', '雷殛领主', '虚空领主'];
+        const allKinds = V6_ALL_KINDS;
+        const endlessTpl = (i) => {
+          const kind = allKinds[(i + layer) % allKinds.length];
+          const back = ['gunner', 'sniper', 'jelly', 'cultist', 'drone'].includes(kind);
+          return { kind, name: V6_ENEMY_KINDS[kind].name, color: V6_ENEMY_KINDS[kind].color, role: back ? 'back' : 'front', weapon: back ? 'gun' : 'spear', hp: back ? 640 : 920, atk: back ? 120 : 95, range: back ? 250 : 66 };
+        };
         for (let i = 0; i < count; i++) {
-          let tpl = enemyTemplates[(i + layer) % enemyTemplates.length];
-          if (bossLayer && i === 0) tpl = { name: lordNames[(Math.floor(layer / 5) - 1) % 6], color: '#be123c', role: 'front', weapon: 'anchor', hp: 5400, atk: 195, range: 92, isBoss: true };
+          let tpl = endlessTpl(i);
+          if (bossLayer && i === 0) tpl = { kind: 'brute', name: lordNames[(Math.floor(layer / 5) - 1) % 6], color: '#be123c', role: 'front', weapon: 'anchor', hp: 5400, atk: 195, range: 92, isBoss: true };
           else if (!bossLayer && i === 0 && layer % 3 === 0) tpl = Object.assign({}, tpl, { name: '精英·' + tpl.name, hp: tpl.hp * 1.9, atk: tpl.atk * 1.25, color: '#a855f7' });
           const xBase = tpl.role === 'front' ? cw * 0.67 : cw * 0.82;
           const yPos = 122 + ((i + 0.5) / count) * Math.max(120, ch - 240);
@@ -6117,7 +6151,8 @@
             id: 'en_' + i, artKey: 'corsair', name: tpl.name, color: tpl.color, role: tpl.role, weapon: tpl.weapon, isBoss: !!tpl.isBoss,
             x: xBase, y: yPos, maxHp: Math.round(tpl.hp * scale), hp: Math.round(tpl.hp * scale), atk: Math.round(tpl.atk * scale * eAtk),
             energy: 0, maxEnergy: 100, atkCd: 0.6 + Math.random() * 0.5, speed: 0.9 * eSpd, range: tpl.range, dodge: 0.03,
-            crit: 0.18, critDmg: 1.5, dmgReduce: eReduce, lifesteal: eLife, moveMult: eMove, shield: 0, taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'enemy', kbX: 0
+            crit: 0.18, critDmg: 1.5, dmgReduce: eReduce, lifesteal: eLife, moveMult: eMove, shield: 0, taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'enemy', kbX: 0,
+            enemyArt: tpl.kind ? v6GetEnemyArt(tpl.kind) : null
           });
         }
         document.getElementById('battleStageTitle').textContent = `♾️ 无尽之路 · 第 ${layer} 层${bossLayer ? ' · 领主层' : ''}`;
@@ -6135,7 +6170,8 @@
             id: 'en_' + i, artKey: 'corsair', name: tpl.name, color: tpl.color, role: tpl.role, weapon: tpl.weapon, isBoss: !!tpl.isBoss,
             x: xBase, y: yPos, maxHp: Math.round(tpl.hp * scale), hp: Math.round(tpl.hp * scale), atk: Math.round(tpl.atk * scale),
             energy: 0, maxEnergy: 100, atkCd: 0.6 + Math.random() * 0.5, speed: 0.9, range: tpl.range, dodge: 0.03,
-            crit: 0.18, critDmg: 1.5, dmgReduce: 0, lifesteal: 0, moveMult: 1, shield: 0, taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'enemy', kbX: 0
+            crit: 0.18, critDmg: 1.5, dmgReduce: 0, lifesteal: 0, moveMult: 1, shield: 0, taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'enemy', kbX: 0,
+            enemyArt: tpl.kind ? v6GetEnemyArt(tpl.kind) : null
           });
         }
         document.getElementById('battleStageTitle').textContent = `第 ${stg} 关${isBoss ? ' · BOSS' : ''} · ${biome.name}`;
@@ -6425,7 +6461,969 @@
     }));
   }
 
-  // ==================== v6 · 面板 UI（装备工坊 / 宠物 / 站位编辑 / 主线 / 无尽）与交互 ====================
+﻿// ==================================================================================
+  // v6.1 · 原创程序化敌人 / BOSS 美术（Canvas 绘制并缓存，零外链、零版权风险）
+  // ==================================================================================
+  const V6_ENEMY_KINDS = {
+    raider:      { name: '海盗水手',   color: '#94a3b8' },
+    gunner:      { name: '海盗炮手',   color: '#dc2626' },
+    sniper:      { name: '海盗狙击手', color: '#9333ea' },
+    brute:       { name: '铁甲重装',   color: '#64748b' },
+    shark:       { name: '机械鲨',     color: '#38bdf8' },
+    jelly:       { name: '幽蓝水母',   color: '#c084fc' },
+    frostknight: { name: '冰霜守卫',   color: '#7dd3fc' },
+    bomber:      { name: '烬火投弹手', color: '#fb923c' },
+    cultist:     { name: '虚空信徒',   color: '#a855f7' },
+    drone:       { name: '浮游炮机',   color: '#f59e0b' }
+  };
+  const V6_BIOME_KINDS = [
+    ['raider', 'gunner', 'sniper', 'brute'],
+    ['bomber', 'brute', 'raider', 'gunner'],
+    ['frostknight', 'sniper', 'jelly', 'gunner']
+  ];
+  const V6_ALL_KINDS = Object.keys(V6_ENEMY_KINDS);
+
+  function v6ArtCanvas(w, h, draw) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    draw(g, w, h);
+    return c;
+  }
+  function v6LG(g, x0, y0, x1, y1, stops) {
+    const gr = g.createLinearGradient(x0, y0, x1, y1);
+    stops.forEach(s => gr.addColorStop(s[0], s[1]));
+    return gr;
+  }
+  function v6RG(g, cx, cy, r0, r1, stops) {
+    const gr = g.createRadialGradient(cx, cy, r0, cx, cy, r1);
+    stops.forEach(s => gr.addColorStop(s[0], s[1]));
+    return gr;
+  }
+  function v6Poly(g, pts, fill, stroke, lw) {
+    g.beginPath();
+    pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+    g.closePath();
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 2; g.stroke(); }
+  }
+  function v6Circ(g, x, y, r, fill) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); }
+
+  // ---------------- 敌人：10 种独立造型（统一朝左，脚底贴底部） ----------------
+  function v6DrawEnemy(g, kind, w, h) {
+    const cx = w / 2, B = h - 4;
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    if (kind === 'raider') {
+      g.fillStyle = '#1e293b'; g.fillRect(cx - 15, B - 42, 11, 42); g.fillRect(cx + 5, B - 42, 11, 42);
+      g.fillStyle = '#0f172a'; g.fillRect(cx - 18, B - 6, 16, 6); g.fillRect(cx + 3, B - 6, 16, 6);
+      v6Poly(g, [[cx - 23, B - 84], [cx - 15, B - 44], [cx + 15, B - 44], [cx + 23, B - 84], [cx + 10, B - 98], [cx - 10, B - 98]],
+        v6LG(g, cx - 20, B - 98, cx + 20, B - 44, [[0, '#475569'], [1, '#111827']]), '#0b1220', 2);
+      g.fillStyle = '#7f1d1d'; g.fillRect(cx - 22, B - 64, 44, 7);
+      g.fillStyle = '#fbbf24'; g.fillRect(cx - 4, B - 64, 8, 7);
+      // 头 + 头巾
+      v6Circ(g, cx - 2, B - 108, 13, '#e0b08a');
+      v6Poly(g, [[cx - 16, B - 112], [cx - 14, B - 122], [cx + 12, B - 122], [cx + 15, B - 110], [cx + 2, B - 105], [cx - 8, B - 106]], '#b91c1c', '#7f1d1d', 1.5);
+      g.fillStyle = '#1f2937'; g.fillRect(cx - 10, B - 108, 6, 4); g.fillStyle = '#fca5a5'; g.fillRect(cx + 1, B - 108, 4, 3);
+      // 弯刀
+      g.strokeStyle = '#cbd5e1'; g.lineWidth = 5; g.beginPath(); g.moveTo(cx + 18, B - 78); g.quadraticCurveTo(cx + 44, B - 96, cx + 40, B - 126); g.stroke();
+      g.strokeStyle = '#f8fafc'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + 18, B - 78); g.quadraticCurveTo(cx + 43, B - 96, cx + 39, B - 124); g.stroke();
+      g.strokeStyle = '#78350f'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx + 12, B - 72); g.lineTo(cx + 22, B - 80); g.stroke();
+    } else if (kind === 'gunner') {
+      g.fillStyle = '#1e293b'; g.fillRect(cx - 16, B - 40, 12, 40); g.fillRect(cx + 4, B - 40, 12, 40);
+      v6Poly(g, [[cx - 22, B - 84], [cx - 14, B - 42], [cx + 14, B - 42], [cx + 22, B - 84], [cx + 9, B - 96], [cx - 9, B - 96]],
+        v6LG(g, cx, B - 96, cx, B - 42, [[0, '#7f1d1d'], [1, '#1f2937']]), '#111827', 2);
+      v6Circ(g, cx - 2, B - 106, 12, '#e0b08a');
+      v6Poly(g, [[cx - 15, B - 110], [cx - 13, B - 120], [cx + 11, B - 120], [cx + 14, B - 108], [cx, B - 103], [cx - 9, B - 105]], '#0f172a', '#020617', 1.5);
+      g.fillStyle = '#fbbf24'; g.fillRect(cx - 8, B - 107, 5, 3);
+      // 重炮
+      g.save(); g.translate(cx - 20, B - 74); g.rotate(-0.14);
+      g.fillStyle = '#334155'; g.fillRect(-34, -8, 40, 16);
+      g.fillStyle = '#0f172a'; g.fillRect(-42, -10, 10, 20);
+      g.fillStyle = '#dc2626'; g.fillRect(-40, -3, 6, 6);
+      g.fillStyle = '#64748b'; g.fillRect(0, -6, 14, 12);
+      g.restore();
+      g.fillStyle = '#f97316'; g.globalAlpha = 0.75; v6Circ(g, cx - 60, B - 76, 6, '#fb923c'); g.globalAlpha = 1;
+    } else if (kind === 'sniper') {
+      g.fillStyle = '#1e1b4b'; g.fillRect(cx - 15, B - 38, 11, 38); g.fillRect(cx + 4, B - 38, 11, 38);
+      v6Poly(g, [[cx - 24, B - 96], [cx - 16, B - 40], [cx + 16, B - 40], [cx + 24, B - 96], [cx + 6, B - 104], [cx - 6, B - 104]],
+        v6LG(g, cx, B - 104, cx, B - 40, [[0, '#4c1d95'], [1, '#1e1b4b']]), '#0b1020', 2);
+      // 兜帽
+      v6Poly(g, [[cx - 16, B - 106], [cx - 10, B - 124], [cx + 10, B - 124], [cx + 16, B - 104], [cx, B - 96]], '#312e81', '#1e1b4b', 1.5);
+      g.fillStyle = '#c4b5fd'; g.fillRect(cx - 8, B - 112, 5, 3); g.fillRect(cx + 1, B - 112, 5, 3);
+      // 长枪
+      g.save(); g.translate(cx - 30, B - 82); g.rotate(-0.08);
+      g.fillStyle = '#0f172a'; g.fillRect(-46, -3, 92, 6);
+      g.fillStyle = '#a855f7'; g.fillRect(-52, -4, 12, 8);
+      g.fillStyle = '#38bdf8'; g.fillRect(6, -7, 14, 14);
+      g.restore();
+      g.strokeStyle = 'rgba(168,85,247,0.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 80, B - 84); g.lineTo(cx - 58, B - 84); g.stroke();
+    } else if (kind === 'brute') {
+      g.fillStyle = '#0f172a'; g.fillRect(cx - 20, B - 34, 14, 34); g.fillRect(cx + 6, B - 34, 14, 34);
+      v6Poly(g, [[cx - 30, B - 86], [cx - 22, B - 34], [cx + 22, B - 34], [cx + 30, B - 86], [cx + 12, B - 100], [cx - 12, B - 100]],
+        v6LG(g, cx - 26, B - 100, cx + 26, B - 34, [[0, '#94a3b8'], [1, '#334155']]), '#1e293b', 2);
+      // 头盔
+      g.beginPath(); g.arc(cx, B - 108, 15, Math.PI, 0); g.fillStyle = '#64748b'; g.fill();
+      g.fillStyle = '#334155'; g.fillRect(cx - 15, B - 108, 30, 13);
+      g.fillStyle = '#f87171'; g.fillRect(cx - 9, B - 105, 18, 4);
+      g.fillStyle = '#0f172a'; g.fillRect(cx - 2, B - 118, 4, 12);
+      // 塔盾
+      v6Poly(g, [[cx - 46, B - 96], [cx - 20, B - 100], [cx - 16, B - 32], [cx - 40, B - 26], [cx - 50, B - 60]], v6LG(g, cx - 50, B - 100, cx - 16, B - 26, [[0, '#7f1d1d'], [1, '#450a0a']]), '#fca5a5', 2.5);
+      g.strokeStyle = '#fbbf24'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 34, B - 86); g.lineTo(cx - 34, B - 40); g.moveTo(cx - 44, B - 64); g.lineTo(cx - 24, B - 64); g.stroke();
+      // 肩上尖刺
+      g.fillStyle = '#cbd5e1';
+      [[-24, -96], [-10, -100], [6, -100], [22, -96]].forEach(([dx, dy]) => { v6Poly(g, [[cx + dx - 5, B + dy], [cx + dx, B + dy - 12], [cx + dx + 5, B + dy]], '#cbd5e1'); });
+    } else if (kind === 'shark') {
+      // 机械鲨鱼（横卧）
+      const cy = B - 52;
+      v6Poly(g, [[cx - 46, cy], [cx - 18, cy - 26], [cx + 22, cy - 22], [cx + 44, cy - 2], [cx + 18, cy + 22], [cx - 16, cy + 24]],
+        v6LG(g, cx - 46, cy - 26, cx + 44, cy + 24, [[0, '#0e7490'], [1, '#0f172a']]), '#38bdf8', 2);
+      // 尾鳍
+      v6Poly(g, [[cx + 38, cy - 4], [cx + 62, cy - 26], [cx + 54, cy + 2], [cx + 64, cy + 26]], '#155e75', '#67e8f9', 1.6);
+      // 背鳍
+      v6Poly(g, [[cx - 4, cy - 22], [cx + 10, cy - 44], [cx + 20, cy - 20]], '#0e7490', '#67e8f9', 1.6);
+      // 腹鳍 + 机械推进
+      v6Poly(g, [[cx - 20, cy + 20], [cx - 6, cy + 38], [cx + 6, cy + 20]], '#0e7490', '#67e8f9', 1.4);
+      // 牙齿
+      g.fillStyle = '#f8fafc';
+      for (let i = 0; i < 5; i++) v6Poly(g, [[cx - 44 + i * 7, cy + 12], [cx - 40 + i * 7, cy + 22], [cx - 36 + i * 7, cy + 12]], '#f8fafc');
+      // 眼 & 鳃
+      v6Circ(g, cx - 34, cy - 6, 5, '#fde047'); v6Circ(g, cx - 34, cy - 6, 2, '#ef4444');
+      g.strokeStyle = '#22d3ee'; g.lineWidth = 2;
+      for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(cx - 8 + i * 8, cy - 14); g.lineTo(cx - 12 + i * 8, cy + 6); g.stroke(); }
+      g.strokeStyle = 'rgba(56,189,248,0.55)'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + 20, cy + 18); g.lineTo(cx + 40, cy + 18); g.stroke();
+    } else if (kind === 'jelly') {
+      const cy = B - 92;
+      // 伞盖
+      g.beginPath(); g.ellipse(cx, cy, 34, 26, 0, Math.PI, 0); g.closePath();
+      g.fillStyle = v6RG(g, cx, cy - 6, 4, 40, [[0, '#f5d0fe'], [0.55, '#c084fc'], [1, 'rgba(88,28,135,0.9)']]); g.fill();
+      g.strokeStyle = '#e9d5ff'; g.lineWidth = 2; g.stroke();
+      // 触手
+      for (let i = 0; i < 6; i++) {
+        const x0 = cx - 26 + i * 10;
+        g.strokeStyle = i % 2 ? 'rgba(192,132,252,0.9)' : 'rgba(233,213,255,0.8)';
+        g.lineWidth = 3.5;
+        g.beginPath(); g.moveTo(x0, cy + 18);
+        g.bezierCurveTo(x0 - 8, cy + 42, x0 + 10, cy + 62, x0 - 2, B - 4);
+        g.stroke();
+      }
+      // 发光核心 & 眼
+      v6Circ(g, cx, cy + 4, 9, 'rgba(244,114,182,0.9)');
+      v6Circ(g, cx - 10, cy - 4, 3.2, '#fdf4ff'); v6Circ(g, cx + 10, cy - 4, 3.2, '#fdf4ff');
+    } else if (kind === 'frostknight') {
+      g.fillStyle = '#1e293b'; g.fillRect(cx - 16, B - 38, 12, 38); g.fillRect(cx + 4, B - 38, 12, 38);
+      v6Poly(g, [[cx - 25, B - 92], [cx - 16, B - 36], [cx + 16, B - 36], [cx + 25, B - 92], [cx + 10, B - 104], [cx - 10, B - 104]],
+        v6LG(g, cx, B - 104, cx, B - 36, [[0, '#bae6fd'], [1, '#0c4a6e']]), '#7dd3fc', 2);
+      // 肩甲 & 头盔
+      v6Poly(g, [[cx - 30, B - 96], [cx - 20, B - 108], [cx - 8, B - 100], [cx - 16, B - 88]], '#e0f2fe', '#7dd3fc', 1.5);
+      v6Poly(g, [[cx + 30, B - 96], [cx + 20, B - 108], [cx + 8, B - 100], [cx + 16, B - 88]], '#e0f2fe', '#7dd3fc', 1.5);
+      g.beginPath(); g.arc(cx, B - 118, 13, 0, Math.PI * 2); g.fillStyle = '#e0f2fe'; g.fill(); g.strokeStyle = '#7dd3fc'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#0ea5e9'; g.fillRect(cx - 9, B - 120, 18, 4);
+      v6Poly(g, [[cx - 3, B - 132], [cx, B - 146], [cx + 3, B - 132]], '#a5f3fc');
+      // 冰枪
+      g.save(); g.translate(cx + 26, B - 70); g.rotate(-0.12);
+      g.fillStyle = '#93c5fd'; g.fillRect(-4, -46, 8, 96);
+      v6Poly(g, [[-9, -46], [0, -76], [9, -46]], '#e0f2fe', '#67e8f9', 1.6);
+      g.restore();
+      g.strokeStyle = 'rgba(125,211,252,0.55)'; g.lineWidth = 2;
+      for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(cx - 44 + i * 16, B - 22); g.lineTo(cx - 40 + i * 16, B - 34); g.stroke(); }
+    } else if (kind === 'bomber') {
+      g.fillStyle = '#1f2937'; g.fillRect(cx - 18, B - 32, 13, 32); g.fillRect(cx + 5, B - 32, 13, 32);
+      g.beginPath(); g.ellipse(cx, B - 62, 28, 32, 0, 0, Math.PI * 2);
+      g.fillStyle = v6LG(g, cx - 24, B - 92, cx + 24, B - 32, [[0, '#fb923c'], [1, '#7c2d12']]); g.fill();
+      g.strokeStyle = '#7c2d12'; g.lineWidth = 2; g.stroke();
+      v6Circ(g, cx, B - 106, 12, '#e0b08a');
+      g.fillStyle = '#0f172a'; g.fillRect(cx - 12, B - 112, 24, 6);
+      g.fillStyle = '#fde047'; g.fillRect(cx - 7, B - 104, 5, 3); g.fillRect(cx + 2, B - 104, 5, 3);
+      // 炸弹桶
+      g.fillStyle = '#0f172a'; g.fillRect(cx - 44, B - 70, 18, 30);
+      g.strokeStyle = '#f97316'; g.lineWidth = 2; g.strokeRect(cx - 44, B - 70, 18, 30);
+      g.strokeStyle = '#fbbf24'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 36, B - 70); g.quadraticCurveTo(cx - 40, B - 84, cx - 28, B - 88); g.stroke();
+      // 火焰
+      v6Poly(g, [[cx - 28, B - 88], [cx - 22, B - 102], [cx - 18, B - 90], [cx - 12, B - 100], [cx - 10, B - 86]], '#fb923c', '#fdba74', 1.4);
+      g.fillStyle = 'rgba(251,146,60,0.35)'; g.beginPath(); g.ellipse(cx - 34, B - 58, 18, 26, 0, 0, Math.PI * 2); g.fill();
+    } else if (kind === 'cultist') {
+      v6Poly(g, [[cx - 30, B - 6], [cx - 18, B - 96], [cx + 18, B - 96], [cx + 30, B - 6], [cx, B - 16]],
+        v6LG(g, cx, B - 96, cx, B - 6, [[0, '#6d28d9'], [1, '#1e1b4b']]), '#a855f7', 1.8);
+      // 兜帽阴影
+      g.beginPath(); g.arc(cx, B - 108, 15, 0, Math.PI * 2); g.fillStyle = '#2e1065'; g.fill();
+      v6Circ(g, cx - 5, B - 108, 2.6, '#e879f9'); v6Circ(g, cx + 5, B - 108, 2.6, '#e879f9');
+      // 法杖
+      g.strokeStyle = '#4c1d95'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx + 30, B - 8); g.lineTo(cx + 34, B - 118); g.stroke();
+      v6Circ(g, cx + 34, B - 124, 8, 'rgba(216,180,254,0.95)');
+      v6Circ(g, cx + 34, B - 124, 14, 'rgba(168,85,247,0.28)');
+      // 飘浮符文
+      g.fillStyle = 'rgba(232,121,249,0.85)';
+      [[-26, -132], [0, -142], [24, -128]].forEach(([dx, dy]) => { v6Poly(g, [[cx + dx, B + dy], [cx + dx + 5, B + dy - 8], [cx + dx, B + dy - 16], [cx + dx - 5, B + dy - 8]], 'rgba(232,121,249,0.8)'); });
+    } else if (kind === 'drone') {
+      const cy = B - 112;
+      v6Circ(g, cx, cy, 20, v6RG(g, cx, cy, 4, 22, [[0, '#fef3c7'], [0.6, '#f59e0b'], [1, '#78350f']]));
+      g.strokeStyle = '#fbbf24'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, 24, 0, Math.PI * 2); g.stroke();
+      // 旋翼
+      g.strokeStyle = 'rgba(203,213,225,0.9)'; g.lineWidth = 2;
+      [[-34, -14], [34, -14], [-34, 14], [34, 14]].forEach(([dx, dy]) => { g.beginPath(); g.moveTo(cx + dx, cy + dy); g.lineTo(cx + dx * 0.7, cy + dy * 0.7); g.stroke(); });
+      g.fillStyle = '#e2e8f0'; g.fillRect(cx - 42, cy - 18, 16, 4); g.fillRect(cx + 26, cy - 18, 16, 4);
+      g.fillRect(cx - 42, cy + 14, 16, 4); g.fillRect(cx + 26, cy + 14, 16, 4);
+      // 眼 + 炮口
+      v6Circ(g, cx, cy, 8, '#0f172a'); v6Circ(g, cx, cy, 4, '#f87171');
+      g.fillStyle = '#334155'; g.fillRect(cx - 5, cy + 22, 10, 16);
+      g.fillStyle = '#f97316'; g.fillRect(cx - 3, cy + 36, 6, 4);
+      g.strokeStyle = 'rgba(251,191,36,0.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy + 20); g.lineTo(cx, cy + 34); g.stroke();
+    }
+  }
+  // 通用后期：体积光 + 明暗渐变 + 底部压暗，让平面造型更有立体感
+  function v6ArtPost(g, w, h, strength) {
+    const k = strength === undefined ? 1 : strength;
+    g.save();
+    g.globalCompositeOperation = 'source-atop';
+    const lg = g.createLinearGradient(0, 0, 0, h);
+    lg.addColorStop(0, `rgba(255,255,255,${0.22 * k})`);
+    lg.addColorStop(0.36, `rgba(255,255,255,${0.05 * k})`);
+    lg.addColorStop(0.68, `rgba(0,0,0,${0.10 * k})`);
+    lg.addColorStop(1, `rgba(0,0,0,${0.38 * k})`);
+    g.fillStyle = lg; g.fillRect(0, 0, w, h);
+    const rg = g.createRadialGradient(w * 0.34, h * 0.26, w * 0.02, w * 0.34, h * 0.26, w * 0.85);
+    rg.addColorStop(0, `rgba(255,255,255,${0.24 * k})`);
+    rg.addColorStop(0.5, 'rgba(255,255,255,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, w, h);
+    g.restore();
+  }
+  function v6GetEnemyArt(kind) {
+    const key = 'enemy_' + kind;
+    let c = GFX.spr.get(key); if (c) return c;
+    c = v6ArtCanvas(168, 204, (g, w, h) => {
+      g.save(); g.scale(w / 140, h / 170);
+      v6DrawEnemy(g, kind, 140, 170);
+      v6ArtPost(g, 140, 170, 0.85);
+      g.restore();
+    });
+    GFX.spr.set(key, c);
+    return c;
+  }
+
+  // ---------------- 世界 BOSS：6 个完全不同的造型 ----------------
+  function v6DrawBossArt(g, id, w, h) {
+    const cx = w / 2, B = h - 6;
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    if (id === 'leviathan') {
+      // 潮汐巨鲲：深蓝鲸体 + 潮晶背脊 + 水环
+      g.strokeStyle = 'rgba(56,189,248,0.35)'; g.lineWidth = 3;
+      g.beginPath(); g.ellipse(cx, B - 96, 104, 26, 0, 0, Math.PI * 2); g.stroke();
+      // 尾鳍
+      v6Poly(g, [[cx + 62, B - 100], [cx + 108, B - 138], [cx + 96, B - 96], [cx + 112, B - 56], [cx + 60, B - 78]], '#0b4a6f', '#38bdf8', 2);
+      // 身体
+      g.beginPath();
+      g.moveTo(cx - 92, B - 86);
+      g.bezierCurveTo(cx - 84, B - 152, cx + 24, B - 158, cx + 66, B - 104);
+      g.bezierCurveTo(cx + 84, B - 74, cx + 40, B - 30, cx - 10, B - 40);
+      g.bezierCurveTo(cx - 58, B - 48, cx - 96, B - 62, cx - 92, B - 86);
+      g.closePath();
+      g.fillStyle = v6LG(g, cx - 80, B - 150, cx + 60, B - 36, [[0, '#0e7490'], [0.5, '#0b4a7a'], [1, '#041e33']]); g.fill();
+      g.strokeStyle = '#38bdf8'; g.lineWidth = 3; g.stroke();
+      // 腹部
+      g.beginPath(); g.ellipse(cx - 22, B - 60, 64, 22, -0.16, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(186,230,253,0.28)'; g.fill();
+      // 鳞片纹理
+      g.strokeStyle = 'rgba(125,211,252,0.30)'; g.lineWidth = 1.2;
+      for (let row = 0; row < 4; row++) {
+        for (let i = 0; i < 7; i++) {
+          const x = cx - 56 + i * 17 - row * 6, y = B - 120 + row * 15;
+          g.beginPath(); g.arc(x, y, 7.5, Math.PI * 0.12, Math.PI * 0.88); g.stroke();
+        }
+      }
+      // 胸鳍
+      v6Poly(g, [[cx - 40, B - 56], [cx - 96, B - 22], [cx - 44, B - 36]], '#0b4a6f', '#38bdf8', 1.8);
+      // 背脊潮晶
+      for (let i = 0; i < 5; i++) {
+        const x = cx - 52 + i * 26, y = B - 128 - Math.sin(i / 4 * Math.PI) * 14;
+        v6Poly(g, [[x - 8, y], [x, y - 22], [x + 8, y]], 'rgba(125,211,252,0.9)', '#e0f2fe', 1.2);
+        v6Circ(g, x, y - 4, 3, 'rgba(224,242,254,0.9)');
+      }
+      // 眼 & 口
+      v6Circ(g, cx - 62, B - 100, 9, '#f8fafc'); v6Circ(g, cx - 60, B - 100, 4.5, '#0ea5e9'); v6Circ(g, cx - 60, B - 100, 2, '#082f49');
+      g.strokeStyle = '#082f49'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 92, B - 80); g.quadraticCurveTo(cx - 72, B - 70, cx - 52, B - 80); g.stroke();
+      // 水花
+      g.strokeStyle = 'rgba(186,230,253,0.55)'; g.lineWidth = 2;
+      [[-100, -40], [-84, -18], [30, -26]].forEach(([dx, dy]) => { g.beginPath(); g.arc(cx + dx, B + dy, 14, Math.PI * 0.9, Math.PI * 1.9); g.stroke(); });
+    } else if (id === 'emberclaw') {
+      // 赤焰章鱼王：8 条熔岩触腕
+      for (let i = 0; i < 8; i++) {
+        const t = (i / 7 - 0.5) * 2;
+        const x0 = cx + t * 26, y0 = B - 84;
+        const x1 = cx + t * 96, y1 = B - 12;
+        g.strokeStyle = i % 2 ? '#b91c1c' : '#7f1d1d'; g.lineWidth = 15; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + t * 70, B - 48, x1, y1); g.stroke();
+        g.strokeStyle = i % 2 ? '#fb923c' : '#f97316'; g.lineWidth = 6;
+        g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + t * 70, B - 48, x1, y1); g.stroke();
+        // 吸盘
+        g.fillStyle = 'rgba(254,215,170,0.85)';
+        for (let k = 1; k <= 3; k++) {
+          const p = k / 4;
+          const xa = (1 - p) * (1 - p) * x0 + 2 * (1 - p) * p * (x0 + t * 70) + p * p * x1;
+          const ya = (1 - p) * (1 - p) * y0 + 2 * (1 - p) * p * (B - 48) + p * p * y1;
+          v6Circ(g, xa, ya, 3.4, 'rgba(254,215,170,0.8)');
+        }
+      }
+      // 头部
+      g.beginPath(); g.ellipse(cx, B - 128, 52, 44, 0, 0, Math.PI * 2);
+      g.fillStyle = v6RG(g, cx - 10, B - 146, 8, 62, [[0, '#fb923c'], [0.55, '#b91c1c'], [1, '#450a0a']]); g.fill();
+      g.strokeStyle = '#7f1d1d'; g.lineWidth = 3; g.stroke();
+      // 熔岩裂纹
+      g.strokeStyle = '#fde047'; g.lineWidth = 2.4;
+      [[[-24, -152], [-8, -138], [-16, -122], [2, -112]], [[14, -150], [26, -134], [18, -116], [30, -104]], [[-40, -132], [-28, -124], [-34, -110]]].forEach(line => {
+        g.beginPath(); line.forEach(([dx, dy], i) => i ? g.lineTo(cx + dx, B + dy) : g.moveTo(cx + dx, B + dy)); g.stroke();
+      });
+      // 眼
+      g.fillStyle = '#fef08a'; v6Poly(g, [[cx - 34, B - 140], [cx - 10, B - 132], [cx - 34, B - 122]], '#fde047');
+      v6Poly(g, [[cx + 34, B - 140], [cx + 10, B - 132], [cx + 34, B - 122]], '#fde047');
+      v6Circ(g, cx - 24, B - 132, 3, '#7f1d1d'); v6Circ(g, cx + 24, B - 132, 3, '#7f1d1d');
+      // 王冠纹
+      g.strokeStyle = '#fca5a5'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(cx - 30, B - 162); g.lineTo(cx - 18, B - 174); g.lineTo(cx - 6, B - 162); g.lineTo(cx + 6, B - 176); g.lineTo(cx + 18, B - 162); g.lineTo(cx + 30, B - 174); g.stroke();
+      g.fillStyle = 'rgba(251,146,60,0.35)'; g.beginPath(); g.ellipse(cx, B - 60, 108, 52, 0, 0, Math.PI * 2); g.fill();
+    } else if (id === 'frostweaver') {
+      // 极光冰蛛：冰晶腹 + 8 条折线腿
+      for (let i = 0; i < 4; i++) {
+        [-1, 1].forEach(s => {
+          const sx = cx + s * 26, sy = B - 110;
+          const kx = cx + s * (62 + i * 14), ky = B - (150 - i * 22);
+          const fx = cx + s * (92 + i * 20), fy = B - (18 + i * 8);
+          g.strokeStyle = '#0e7490'; g.lineWidth = 8;
+          g.beginPath(); g.moveTo(sx, sy); g.lineTo(kx, ky); g.lineTo(fx, fy); g.stroke();
+          g.strokeStyle = '#a5f3fc'; g.lineWidth = 3;
+          g.beginPath(); g.moveTo(sx, sy); g.lineTo(kx, ky); g.lineTo(fx, fy); g.stroke();
+          v6Circ(g, kx, ky, 4, '#e0f2fe');
+        });
+      }
+      // 腹部冰晶
+      v6Poly(g, [[cx, B - 168], [cx + 46, B - 136], [cx + 34, B - 82], [cx, B - 56], [cx - 34, B - 82], [cx - 46, B - 136]],
+        v6LG(g, cx - 40, B - 168, cx + 40, B - 56, [[0, '#e0f2fe'], [0.5, '#7dd3fc'], [1, '#0c4a6e']]), '#bae6fd', 3);
+      g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(cx, B - 168); g.lineTo(cx, B - 56); g.moveTo(cx - 46, B - 136); g.lineTo(cx + 46, B - 136); g.moveTo(cx - 34, B - 82); g.lineTo(cx + 34, B - 82); g.stroke();
+      // 头胸
+      g.beginPath(); g.ellipse(cx, B - 122, 30, 26, 0, 0, Math.PI * 2);
+      g.fillStyle = v6LG(g, cx, B - 148, cx, B - 96, [[0, '#bae6fd'], [1, '#0369a1']]); g.fill();
+      g.strokeStyle = '#7dd3fc'; g.lineWidth = 2; g.stroke();
+      // 四眼
+      v6Circ(g, cx - 14, B - 124, 6, '#f0f9ff'); v6Circ(g, cx + 14, B - 124, 6, '#f0f9ff');
+      v6Circ(g, cx - 13, B - 124, 2.6, '#0ea5e9'); v6Circ(g, cx + 15, B - 124, 2.6, '#0ea5e9');
+      v6Circ(g, cx - 6, B - 112, 2.6, '#7dd3fc'); v6Circ(g, cx + 6, B - 112, 2.6, '#7dd3fc');
+      // 冰刺
+      for (let i = 0; i < 5; i++) v6Poly(g, [[cx - 30 + i * 15, B - 158], [cx - 24 + i * 15, B - 180 - (i % 2) * 10], [cx - 18 + i * 15, B - 158]], 'rgba(224,242,254,0.9)', '#a5f3fc', 1);
+      // 飘雪
+      g.fillStyle = 'rgba(224,242,254,0.8)';
+      [[-70, -190], [58, -170], [84, -120], [-84, -96]].forEach(([dx, dy]) => v6Circ(g, cx + dx, B + dy, 3, 'rgba(224,242,254,0.85)'));
+    } else if (id === 'dreadnought') {
+      // 铁甲舰灵：旧世战列舰（亮钢装甲 + 舰桥 + 三主炮）
+      // 背景光柱
+      g.fillStyle = v6RG(g, cx, B - 120, 10, 150, [[0, 'rgba(148,197,255,0.22)'], [1, 'rgba(0,0,0,0)']]);
+      g.beginPath(); g.ellipse(cx, B - 120, 150, 132, 0, 0, Math.PI * 2); g.fill();
+      // 舰体（亮钢渐变）
+      v6Poly(g, [[cx - 116, B - 96], [cx + 98, B - 112], [cx + 116, B - 78], [cx + 88, B - 36], [cx - 108, B - 30], [cx - 122, B - 58]],
+        v6LG(g, cx - 110, B - 112, cx + 100, B - 30, [[0, '#f8fafc'], [0.3, '#cbd5e1'], [0.62, '#94a3b8'], [1, '#475569']]), '#0f172a', 3);
+      // 舰体高光棱线
+      g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(cx - 110, B - 92); g.lineTo(cx + 96, B - 106); g.stroke();
+      // 吃水线 + 金色饰条
+      g.fillStyle = '#0b1220'; g.fillRect(cx - 110, B - 46, 210, 16);
+      g.fillStyle = '#dc2626'; g.fillRect(cx - 110, B - 48, 210, 5);
+      g.fillStyle = '#fbbf24'; g.fillRect(cx - 110, B - 62, 210, 3);
+      // 装甲板缝 + 铆钉
+      g.strokeStyle = 'rgba(51,65,85,0.6)'; g.lineWidth = 2;
+      for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(cx - 100 + i * 64, B - 104); g.lineTo(cx - 90 + i * 64, B - 50); g.stroke(); }
+      g.fillStyle = 'rgba(248,250,252,0.85)';
+      for (let i = 0; i < 9; i++) { v6Circ(g, cx - 96 + i * 24, B - 98, 2, 'rgba(248,250,252,0.9)'); v6Circ(g, cx - 92 + i * 24, B - 56, 2, 'rgba(226,232,240,0.7)'); }
+      // 甲板
+      v6Poly(g, [[cx - 100, B - 112], [cx + 86, B - 126], [cx + 98, B - 112], [cx - 108, B - 100]], v6LG(g, cx, B - 126, cx, B - 100, [[0, '#e2e8f0'], [1, '#64748b']]), '#1e293b', 2);
+      // 三座主炮塔
+      [[-76, 0], [-20, 1], [36, 0]].forEach(([dx, up]) => {
+        const ty = B - 134 - up * 9;
+        g.fillStyle = v6LG(g, cx + dx, ty - 10, cx + dx, ty + 20, [[0, '#f1f5f9'], [1, '#64748b']]);
+        g.fillRect(cx + dx - 18, ty, 36, 20);
+        g.strokeStyle = '#0f172a'; g.lineWidth = 2; g.strokeRect(cx + dx - 18, ty, 36, 20);
+        g.fillStyle = '#334155';
+        g.fillRect(cx + dx - 30, ty + 4, 24, 6);
+        g.fillRect(cx + dx - 30, ty + 12, 24, 6);
+        g.fillStyle = '#fde68a'; g.fillRect(cx + dx - 31, ty + 4, 3, 6); g.fillRect(cx + dx - 31, ty + 12, 3, 6);
+        g.fillStyle = '#f87171'; v6Circ(g, cx + dx + 8, ty + 10, 3, '#ef4444');
+      });
+      // 舰桥（三层塔楼）
+      v6Poly(g, [[cx + 34, B - 136], [cx + 92, B - 140], [cx + 88, B - 186], [cx + 40, B - 184]],
+        v6LG(g, cx + 40, B - 186, cx + 90, B - 136, [[0, '#f8fafc'], [0.5, '#cbd5e1'], [1, '#64748b']]), '#0f172a', 2);
+      g.fillStyle = 'rgba(56,189,248,0.95)';
+      for (let i = 0; i < 3; i++) g.fillRect(cx + 46 + i * 14, B - 176, 9, 7);
+      g.fillStyle = '#f87171'; g.fillRect(cx + 46, B - 160, 38, 5);
+      // 桅杆 + 雷达 + 旗
+      g.strokeStyle = '#e2e8f0'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(cx + 66, B - 186); g.lineTo(cx + 66, B - 224); g.stroke();
+      g.strokeStyle = '#cbd5e1'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(cx + 50, B - 210); g.lineTo(cx + 82, B - 210); g.stroke();
+      g.fillStyle = 'rgba(56,189,248,0.85)'; g.beginPath(); g.arc(cx + 66, B - 210, 5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#b91c1c'; v6Poly(g, [[cx + 69, B - 224], [cx + 96, B - 216], [cx + 69, B - 208]], '#b91c1c');
+      // 烟囱 & 烟
+      g.fillStyle = v6LG(g, cx + 8, B - 172, cx + 30, B - 132, [[0, '#94a3b8'], [1, '#334155']]);
+      g.fillRect(cx + 8, B - 172, 22, 38);
+      g.fillStyle = '#0f172a'; g.fillRect(cx + 8, B - 174, 22, 7);
+      g.fillStyle = 'rgba(203,213,225,0.42)';
+      [[22, -192, 9], [38, -208, 12], [56, -220, 15]].forEach(([dx, dy, r]) => v6Circ(g, cx + dx, B + dy, r, 'rgba(203,213,225,0.34)'));
+      // 舰艏撞角 + 锚
+      v6Poly(g, [[cx - 116, B - 96], [cx - 146, B - 80], [cx - 112, B - 66]], v6LG(g, cx - 146, B - 96, cx - 112, B - 66, [[0, '#f1f5f9'], [1, '#64748b']]), '#e2e8f0', 2);
+      g.strokeStyle = '#cbd5e1'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(cx - 104, B - 92); g.lineTo(cx - 104, B - 66); g.stroke();
+      g.beginPath(); g.arc(cx - 104, B - 66, 6, 0, Math.PI * 2); g.stroke();
+      // 舰桥“眼”与能量核心
+      v6Circ(g, cx - 84, B - 84, 10, '#fef2f2'); v6Circ(g, cx - 82, B - 84, 5, '#ef4444'); v6Circ(g, cx - 81, B - 84, 2, '#450a0a');
+      v6Circ(g, cx - 20, B - 82, 12, v6RG(g, cx - 20, B - 82, 2, 13, [[0, '#ffffff'], [0.45, '#7dd3fc'], [1, '#0c4a6e']]));
+      v6Circ(g, cx - 20, B - 82, 20, 'rgba(56,189,248,0.25)');
+      // 舰艏浪花
+      g.strokeStyle = 'rgba(224,242,254,0.7)'; g.lineWidth = 2.5;
+      [[-120, -34, 22], [-96, -24, 16], [60, -26, 18]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(cx + dx, B + dy, r, Math.PI * 0.95, Math.PI * 1.95); g.stroke(); });
+    } else if (id === 'thunderwhale') {
+      // 雷暴鲸：暗紫鲸体 + 闪电鳍
+      // 雷云
+      g.fillStyle = 'rgba(71,85,105,0.55)';
+      [[-40, -196, 30], [0, -206, 38], [42, -198, 26]].forEach(([dx, dy, r]) => v6Circ(g, cx + dx, B + dy, r, 'rgba(71,85,105,0.5)'));
+      g.strokeStyle = 'rgba(253,224,71,0.5)'; g.lineWidth = 2;
+      for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(cx - 30 + i * 30, B - 176); g.lineTo(cx - 34 + i * 30, B - 150); g.stroke(); }
+      // 尾
+      v6Poly(g, [[cx + 58, B - 100], [cx + 104, B - 142], [cx + 92, B - 100], [cx + 108, B - 58], [cx + 56, B - 78]], '#312e81', '#a78bfa', 2);
+      // 身体
+      g.beginPath();
+      g.moveTo(cx - 94, B - 88);
+      g.bezierCurveTo(cx - 88, B - 154, cx + 20, B - 160, cx + 64, B - 106);
+      g.bezierCurveTo(cx + 82, B - 76, cx + 38, B - 30, cx - 12, B - 40);
+      g.bezierCurveTo(cx - 60, B - 48, cx - 98, B - 64, cx - 94, B - 88);
+      g.closePath();
+      g.fillStyle = v6LG(g, cx - 80, B - 156, cx + 60, B - 34, [[0, '#8b5cf6'], [0.42, '#5b21b6'], [0.75, '#312e81'], [1, '#0b1020']]); g.fill();
+      g.strokeStyle = '#a78bfa'; g.lineWidth = 3; g.stroke();
+      // 腹部高光
+      g.beginPath(); g.ellipse(cx - 24, B - 62, 58, 20, -0.15, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(196,181,253,0.26)'; g.fill();
+      // 闪电背鳍
+      v6Poly(g, [[cx - 26, B - 132], [cx - 2, B - 178], [cx + 6, B - 146], [cx + 26, B - 176], [cx + 34, B - 132]], 'rgba(253,224,71,0.9)', '#fde047', 1.6);
+      // 电弧
+      g.strokeStyle = 'rgba(253,224,71,0.85)'; g.lineWidth = 2.4;
+      [[[-96, -110], [-72, -96], [-92, -78], [-66, -64]], [[70, -122], [92, -104], [74, -86], [96, -68]]].forEach(line => {
+        g.beginPath(); line.forEach(([dx, dy], i) => i ? g.lineTo(cx + dx, B + dy) : g.moveTo(cx + dx, B + dy)); g.stroke();
+      });
+      // 眼
+      v6Circ(g, cx - 64, B - 102, 9, '#fef9c3'); v6Circ(g, cx - 62, B - 102, 4.5, '#f59e0b'); v6Circ(g, cx - 61, B - 102, 2, '#1f2937');
+      // 胸鳍
+      v6Poly(g, [[cx - 44, B - 58], [cx - 104, B - 20], [cx - 46, B - 34]], '#312e81', '#a78bfa', 1.8);
+      g.strokeStyle = 'rgba(167,139,250,0.45)'; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, B - 92, 108, 30, 0, 0, Math.PI * 2); g.stroke();
+    } else if (id === 'abysslord') {
+      // 虚空海皇：深渊君主（着甲 + 金冠 + 虚空披风）
+      // 背后虚空光环
+      g.fillStyle = v6RG(g, cx, B - 120, 10, 130, [[0, 'rgba(168,85,247,0.42)'], [0.6, 'rgba(88,28,135,0.18)'], [1, 'rgba(0,0,0,0)']]);
+      g.beginPath(); g.ellipse(cx, B - 130, 128, 118, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(216,180,254,0.5)'; g.lineWidth = 2;
+      g.beginPath(); g.ellipse(cx, B - 118, 96, 26, -0.08, 0, Math.PI * 2); g.stroke();
+      // 双腿
+      g.fillStyle = '#1e1b4b'; g.fillRect(cx - 22, B - 62, 16, 58); g.fillRect(cx + 6, B - 62, 16, 58);
+      g.fillStyle = '#0b1020'; g.fillRect(cx - 26, B - 10, 24, 10); g.fillRect(cx + 2, B - 10, 24, 10);
+      // 披风（外侧）
+      v6Poly(g, [[cx - 74, B - 4], [cx - 52, B - 150], [cx - 24, B - 166], [cx + 24, B - 166], [cx + 52, B - 150], [cx + 74, B - 4], [cx + 34, B - 26], [cx, B - 8], [cx - 34, B - 26]],
+        v6LG(g, cx, B - 168, cx, B - 4, [[0, '#7c3aed'], [0.45, '#4c1d95'], [1, '#1e1b4b']]), '#fbbf24', 2.6);
+      // 披风内衬
+      v6Poly(g, [[cx - 34, B - 22], [cx - 26, B - 146], [cx + 26, B - 146], [cx + 34, B - 22], [cx, B - 10]],
+        v6LG(g, cx, B - 146, cx, B - 10, [[0, '#a855f7'], [1, '#5b21b6']]), '#c4b5fd', 1.4);
+      // 披风金色滚边
+      g.strokeStyle = 'rgba(253,224,71,0.85)'; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(cx - 74, B - 6); g.quadraticCurveTo(cx - 60, B - 90, cx - 52, B - 150); g.stroke();
+      g.beginPath(); g.moveTo(cx + 74, B - 6); g.quadraticCurveTo(cx + 60, B - 90, cx + 52, B - 150); g.stroke();
+      // 胸甲
+      v6Poly(g, [[cx - 30, B - 148], [cx - 24, B - 92], [cx - 12, B - 78], [cx + 12, B - 78], [cx + 24, B - 92], [cx + 30, B - 148], [cx, B - 158]],
+        v6LG(g, cx - 26, B - 156, cx + 26, B - 78, [[0, '#cbd5e1'], [0.45, '#64748b'], [1, '#1e293b']]), '#0f172a', 2);
+      // 金色胸饰 + 腰带
+      g.strokeStyle = '#fbbf24'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(cx - 20, B - 132); g.lineTo(cx, B - 118); g.lineTo(cx + 20, B - 132); g.stroke();
+      g.fillStyle = '#f59e0b'; g.fillRect(cx - 26, B - 98, 52, 7);
+      g.fillStyle = '#fde68a'; g.fillRect(cx - 5, B - 100, 10, 11);
+      // 胸核（虚空之心）
+      v6Circ(g, cx, B - 120, 11, v6RG(g, cx, B - 120, 2, 12, [[0, '#ffffff'], [0.4, '#e879f9'], [1, '#7e22ce']]));
+      v6Circ(g, cx, B - 120, 20, 'rgba(232,121,249,0.28)');
+      g.strokeStyle = 'rgba(253,224,71,0.9)'; g.lineWidth = 1.4;
+      g.beginPath(); g.arc(cx, B - 120, 16, 0, Math.PI * 2); g.stroke();
+      // 肩甲
+      [[-1, '#7c3aed'], [1, '#7c3aed']].forEach(([s]) => {
+        v6Poly(g, [[cx + s * 26, B - 152], [cx + s * 58, B - 164], [cx + s * 70, B - 142], [cx + s * 62, B - 120], [cx + s * 30, B - 128]],
+          v6LG(g, cx + s * 30, B - 164, cx + s * 66, B - 120, [[0, '#c4b5fd'], [0.5, '#7c3aed'], [1, '#3b0764']]), '#fbbf24', 2);
+        v6Poly(g, [[cx + s * 40, B - 154], [cx + s * 52, B - 160], [cx + s * 58, B - 148], [cx + s * 46, B - 142]], '#a855f7', '#e9d5ff', 1.2);
+      });
+      // 手臂 + 护手 + 爪
+      [[-1], [1]].forEach(([s]) => {
+        g.strokeStyle = '#4c1d95'; g.lineWidth = 12; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(cx + s * 58, B - 128); g.lineTo(cx + s * 74, B - 96); g.stroke();
+        g.strokeStyle = '#7c3aed'; g.lineWidth = 7;
+        g.beginPath(); g.moveTo(cx + s * 58, B - 128); g.lineTo(cx + s * 74, B - 96); g.stroke();
+        v6Circ(g, cx + s * 74, B - 94, 9, v6RG(g, cx + s * 74, B - 94, 1, 9, [[0, '#e9d5ff'], [1, '#6d28d9']]));
+        g.strokeStyle = '#e9d5ff'; g.lineWidth = 3;
+        for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(cx + s * 78, B - 86); g.lineTo(cx + s * (84 + k * 8), B - 70); g.stroke(); }
+      });
+      // 头部：苍白面具 + 兜帽
+      g.beginPath(); g.ellipse(cx, B - 178, 24, 24, 0, 0, Math.PI * 2);
+      g.fillStyle = v6LG(g, cx, B - 200, cx, B - 156, [[0, '#f5f3ff'], [1, '#c4b5fd']]); g.fill();
+      g.strokeStyle = '#8b5cf6'; g.lineWidth = 2; g.stroke();
+      // 兜帽
+      v6Poly(g, [[cx - 28, B - 172], [cx - 22, B - 196], [cx, B - 204], [cx + 22, B - 196], [cx + 28, B - 172], [cx + 16, B - 160], [cx - 16, B - 160]],
+        v6LG(g, cx, B - 204, cx, B - 160, [[0, '#6d28d9'], [1, '#2e1065']]), '#c084fc', 2);
+      // 眼（发光） + 面纹
+      v6Circ(g, cx - 10, B - 178, 4.6, '#f0abfc'); v6Circ(g, cx + 10, B - 178, 4.6, '#f0abfc');
+      v6Circ(g, cx - 10, B - 178, 2, '#a21caf'); v6Circ(g, cx + 10, B - 178, 2, '#a21caf');
+      g.strokeStyle = 'rgba(168,85,247,0.8)'; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(cx, B - 174); g.lineTo(cx, B - 164); g.stroke();
+      // 金冠
+      v6Poly(g, [[cx - 32, B - 198], [cx - 24, B - 224], [cx - 10, B - 208], [cx, B - 230], [cx + 10, B - 208], [cx + 24, B - 224], [cx + 32, B - 198], [cx, B - 190]],
+        v6LG(g, cx, B - 230, cx, B - 190, [[0, '#fef3c7'], [0.5, '#fbbf24'], [1, '#b45309']]), '#fde68a', 2);
+      [[-22, -216], [0, -224], [22, -216]].forEach(([dx, dy], i) => v6Circ(g, cx + dx, B + dy, 3.4, ['#fb7185', '#38bdf8', '#4ade80'][i]));
+      // 飘浮符文 & 碎片
+      [[-88, -206], [86, -196], [-100, -128], [102, -112], [0, -244]].forEach(([dx, dy], i) => {
+        g.save(); g.translate(cx + dx, B + dy); g.rotate(i * 0.7);
+        v6Poly(g, [[0, -8], [6, 0], [0, 8], [-6, 0]], 'rgba(216,180,254,0.85)', '#f0abfc', 1);
+        g.restore();
+      });
+    }
+  }
+  function v6GetBossArt(id) {
+    const key = 'boss_' + id;
+    let c = GFX.spr.get(key); if (c) return c;
+    c = v6ArtCanvas(420, 420, (g, w, h) => {
+      g.save(); g.scale(w / 300, h / 300);
+      v6DrawBossArt(g, id, 300, 300);
+      v6ArtPost(g, 300, 300, 1);
+      g.restore();
+    });
+    GFX.spr.set(key, c);
+    return c;
+  }
+// ==================================================================================
+  // v6.1 · 推荐阵容 / 推荐站位 / 百连祈愿 / BOSS 难度与爆率 / UR 全屏奥义
+  // ==================================================================================
+  const V6_TEAM_PRESETS = [
+    { id: 'iron', name: '铁壁反打', icon: '🛡️', formation: 'dodge', style: '续航·反击',
+      desc: '双坦双减伤 + 汐月治疗，靠奥义循环磨死对手；越难的关卡越稳。',
+      heroes: ['buck', 'odin', 'hawk', 'murphy', 'xiyue'],
+      positions: { buck: 'F2', odin: 'F1', hawk: 'F3', murphy: 'M2', xiyue: 'B2' } },
+    { id: 'shadow', name: '瞬影爆发', icon: '🗡️', formation: 'speed', style: '爆发·切后',
+      desc: '影刃与凯文双突进切后排，雷恩、露娜补足远程火力，追求开局速杀。',
+      heroes: ['blade', 'kevin', 'buck', 'raine', 'luna'],
+      positions: { buck: 'F2', blade: 'F3', kevin: 'F1', raine: 'B2', luna: 'B1' } },
+    { id: 'barrage', name: '弹幕洗地', icon: '💥', formation: 'energy', style: '远程·群伤',
+      desc: '单坦顶前，雷恩/露娜/阿岚/莉娜四远程覆盖全场，先手能量抢先开大。',
+      heroes: ['buck', 'raine', 'luna', 'alan', 'lina'],
+      positions: { buck: 'F2', lina: 'M3', alan: 'M2', raine: 'B1', luna: 'B3' } },
+    { id: 'frost', name: '冰潮控场', icon: '❄️', formation: 'dodge', style: '控制·消耗',
+      desc: '雪莉与莉娜双冻结、奥丁霍克扛线，让敌人几乎无法出手。',
+      heroes: ['odin', 'hawk', 'shelly', 'lina', 'xiyue'],
+      positions: { odin: 'F2', hawk: 'F1', shelly: 'M2', lina: 'M3', xiyue: 'B2' } },
+    { id: 'thunder', name: '雷火速攻', icon: '⚡', formation: 'speed', style: '攻速·连击',
+      desc: '凯文/影刃/阿岚三重快攻，露娜雷恩后排输出，靠高攻速堆叠奥义。',
+      heroes: ['kevin', 'blade', 'alan', 'luna', 'raine'],
+      positions: { blade: 'F1', kevin: 'F2', alan: 'M3', luna: 'B1', raine: 'B2' } }
+  ];
+  function v6HeroRole(id) { const d = HERO_CATALOG.find(h => h.id === id); return d ? d.role : 'back'; }
+  function v6OwnedIds() { return HERO_CATALOG.filter(h => state.heroes[h.id] && state.heroes[h.id].owned).map(h => h.id); }
+  function v6PresetStatus(preset) {
+    const owned = [], missing = [];
+    preset.heroes.forEach(id => (state.heroes[id] && state.heroes[id].owned ? owned : missing).push(id));
+    return { owned, missing, ratio: owned.length / preset.heroes.length };
+  }
+  function v6DefaultSlotFor(id, used) {
+    const role = v6HeroRole(id);
+    const melee = ['blade', 'kevin', 'hawk'].includes(id);
+    const pref = role === 'front'
+      ? ['F2', 'F1', 'F3', 'M2', 'M1', 'M3', 'B2', 'B1', 'B3']
+      : melee ? ['M2', 'F3', 'M1', 'B2', 'B1', 'B3', 'F1', 'F2', 'M3']
+        : ['B2', 'B1', 'B3', 'M3', 'M2', 'M1', 'F3', 'F2', 'F1'];
+    return pref.find(k => !used[k]) || V6_POS_KEYS.find(k => !used[k]) || 'M2';
+  }
+  function v6FillLineup(preferred) {
+    const owned = v6OwnedIds();
+    const chosen = preferred.filter(id => owned.includes(id));
+    const cap = Math.min(5, owned.length);
+    if (chosen.length < cap) {
+      const frontNeed = Math.max(0, Math.min(2, Math.ceil(cap / 2.5)) - chosen.filter(id => v6HeroRole(id) === 'front').length);
+      owned.filter(id => !chosen.includes(id) && v6HeroRole(id) === 'front').slice(0, frontNeed).forEach(id => chosen.push(id));
+      for (const id of owned) { if (chosen.length >= cap) break; if (!chosen.includes(id)) chosen.push(id); }
+    }
+    // 保底 1 名前排：避免推荐出全后排阵容
+    if (!chosen.some(id => v6HeroRole(id) === 'front')) {
+      const tank = owned.find(id => ['buck', 'odin'].includes(id)) || owned.find(id => v6HeroRole(id) === 'front');
+      if (tank && !chosen.includes(tank)) {
+        for (let i = chosen.length - 1; i >= 0; i--) { if (v6HeroRole(chosen[i]) !== 'front') { chosen[i] = tank; break; } }
+      }
+    }
+    return chosen.slice(0, 5);
+  }
+  function v6ApplyTeamPreset(preset) {
+    if (!preset) return false;
+    const lineup = v6FillLineup(preset.heroes);
+    if (!lineup.length) { showToast('还没有可用船员，先去祈愿招募！'); return false; }
+    state.lineup = lineup;
+    state.formation = preset.formation || 'speed';
+    const used = {};
+    state.positions = {};
+    lineup.forEach(id => {
+      const want = preset.positions && preset.positions[id];
+      if (want && V6_POS_KEYS.includes(want) && !used[want]) { state.positions[id] = want; used[want] = true; }
+    });
+    lineup.forEach(id => { if (!state.positions[id]) { const k = v6DefaultSlotFor(id, used); state.positions[id] = k; used[k] = true; } });
+    v6EnsurePositions(); v6InvalidatePreview();
+    if (typeof v6PosUI !== 'undefined') v6PosUI.selected = lineup[0];
+    if (typeof v6UI !== 'undefined' && lineup[0]) v6UI.gearHero = lineup[0];
+    saveState(); updateHUD(); renderPanel();
+    const missing = preset.heroes.filter(id => !lineup.includes(id));
+    showToast(`✅ 已应用「${preset.name}」${missing.length ? `（缺 ${missing.length} 名，已用同职业替补）` : '（全员就位）'}`);
+    SFX.win();
+    return true;
+  }
+  function v6ApplyRecommendedPositions() {
+    v6EnsurePositions();
+    const used = {};
+    const rank = id => {
+      if (['buck', 'odin'].includes(id)) return 0;
+      if (v6HeroRole(id) === 'front') return 1;
+      if (['xiyue', 'murphy'].includes(id)) return 3;
+      return 2;
+    };
+    const order = state.lineup.slice().sort((a, b) => rank(a) - rank(b));
+    state.positions = {};
+    order.forEach(id => { const k = v6DefaultSlotFor(id, used); state.positions[id] = k; used[k] = true; });
+    v6EnsurePositions(); v6InvalidatePreview(); saveState(); renderPanel();
+    showToast('🎯 已按职业推荐站位：坦克前排、输出后排、辅助中后');
+    SFX.uiClick();
+  }
+  function v6BestPreset() {
+    let best = null, bestScore = -1;
+    V6_TEAM_PRESETS.forEach(p => {
+      const st = v6PresetStatus(p);
+      let power = 0;
+      st.owned.forEach(id => { power += getHeroStats(id).power; });
+      const hasTank = st.owned.some(id => ['buck', 'odin'].includes(id));
+      const hasHeal = st.owned.some(id => ['xiyue', 'murphy'].includes(id));
+      const score = st.ratio * 1000 + Math.min(600, power / 45) + (st.missing.length === 0 ? 60 : 0) + (hasTank ? 60 : 0) + (hasHeal ? 40 : 0);
+      if (score > bestScore) { bestScore = score; best = p; }
+    });
+    return best;
+  }
+  function v6ApplyBestPreset() {
+    const p = v6BestPreset();
+    if (!p) { showToast('还没有推荐流派可用'); return; }
+    v6ApplyTeamPreset(p);
+  }
+  function v6OpenPresetModal() {
+    SFX.init(); SFX.uiClick();
+    const cards = V6_TEAM_PRESETS.map(p => {
+      const st = v6PresetStatus(p);
+      const heroes = p.heroes.map(id => {
+        const d = HERO_CATALOG.find(h => h.id === id); const owned = state.heroes[id] && state.heroes[id].owned;
+        return `<div class="flex flex-col items-center gap-0.5 ${owned ? '' : 'opacity-40 grayscale'}" title="${d.name}${owned ? '' : '（未拥有）'}">
+          <img src="${ART_URLS[id]}" class="w-8 h-8 rounded-lg object-cover border ${owned ? 'border-amber-300/70' : 'border-slate-600'}" />
+          <span class="text-[8px] text-sky-100/90 whitespace-nowrap">${d.name.replace(/^.*·/, '').slice(0, 4)}</span></div>`;
+      }).join('');
+      return `<div class="rounded-2xl p-2.5 border border-sky-400/30 bg-slate-900/75 space-y-1.5">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">${p.icon}</span>
+          <div class="min-w-0 flex-1"><div class="text-[12px] font-black text-amber-200">${p.name}<span class="ml-1.5 text-[9px] font-bold text-cyan-200">${p.style}</span></div>
+          <div class="text-[10px] text-sky-200/80 leading-snug">${p.desc}</div></div>
+          <button data-preset-apply="${p.id}" class="v6-btn-xs shrink-0 ${st.ratio === 1 ? 'bg-amber-400 text-slate-950 font-black' : 'bg-cyan-600 text-white font-black'}">应用</button>
+        </div>
+        <div class="flex items-center gap-1.5">${heroes}<span class="text-[9px] ml-auto ${st.missing.length ? 'text-rose-300' : 'text-emerald-300'}">${st.missing.length ? '缺 ' + st.missing.length + ' 名（自动替补）' : '全员就位'}</span></div>
+        <div class="text-[9px] text-sky-300/80">阵型：${FORMATIONS.find(f => f.id === p.formation) ? FORMATIONS.find(f => f.id === p.formation).name : p.formation} · 站位：${Object.keys(p.positions).length} 人已编排</div>
+      </div>`;
+    }).join('');
+    const best = v6BestPreset();
+    openModal('📋 推荐阵容 · 五流派', `<div class="space-y-2">
+      <p class="text-[11px] text-sky-200/85 leading-relaxed">根据你已拥有的船员推荐流派：点「应用」会同时套用<strong class="text-amber-200">阵容 + 阵型 + 站位</strong>；缺少的船员会用同职业替补补足，不会留空位。</p>
+      <div class="rounded-xl bg-amber-400/10 border border-amber-300/40 p-2 text-[11px] text-amber-100">当前最适配：<strong>${best ? best.icon + ' ' + best.name : '—'}</strong></div>
+      <div class="space-y-2">${cards}</div>
+    </div>`, [
+      { label: '关闭', primary: false },
+      { label: '⚡ 一键推荐阵容', primary: true, onClick: () => v6ApplyBestPreset() }
+    ]);
+    document.querySelectorAll('[data-preset-apply]').forEach(btn => btn.addEventListener('click', () => {
+      const p = V6_TEAM_PRESETS.find(x => x.id === btn.dataset.presetApply);
+      closeModal(); v6ApplyTeamPreset(p);
+      if (activeTab === 'battle') renderPanel();
+    }));
+  }
+
+  // ---------------- 百连祈愿 ----------------
+  const __v6OrigDoRecruit = doRecruit;
+  doRecruit = function (times) {
+    if (times !== 100) { __v6OrigDoRecruit(times); return; }
+    const costTkt = 100, costDia = 6800;
+    const useTickets = state.res.tickets >= costTkt;
+    if (!useTickets && state.res.diamond < costDia) { showToast(`百连祈愿需要 🎫${costTkt} 或 💎${costDia}（比十连×10 便宜 400💎）`); return; }
+    if (useTickets) state.res.tickets -= costTkt; else state.res.diamond -= costDia;
+    const results = [];
+    for (let i = 0; i < 100; i++) {
+      const isGuarantee = (i + 1) % 10 === 0;
+      const windowStart = Math.max(0, results.length - 9);
+      const gotHigh = results.slice(windowStart).some(r => r.hero.rarity === 'UR' || r.hero.rarity === 'SSR');
+      let pool;
+      if (isGuarantee && !gotHigh) pool = HERO_CATALOG.filter(h => h.rarity === 'UR' || h.rarity === 'SSR');
+      else {
+        const roll = Math.random();
+        pool = roll < 0.14 ? HERO_CATALOG.filter(h => h.rarity === 'UR')
+          : roll < 0.58 ? HERO_CATALOG.filter(h => h.rarity === 'SSR')
+            : HERO_CATALOG.filter(h => h.rarity === 'SR');
+      }
+      const hero = pool[Math.floor(Math.random() * pool.length)];
+      const h = state.heroes[hero.id];
+      const fullDrop = !h.owned || Math.random() < 0.45;
+      if (!h.owned && fullDrop) { h.owned = true; results.push({ hero, text: '整卡解锁！', isNew: true }); }
+      else { const frags = hero.rarity === 'UR' ? 12 : 10; h.frags += frags; results.push({ hero, text: `碎片 ×${frags}`, isNew: false }); }
+    }
+    saveState(); updateHUD(); renderPanel();
+    v6Show100Results(results);
+  };
+
+  function v6Show100Results(results) {
+    wishAnim.active = false; wishAnim.done = true; wishAnim.results = results;
+    wishAnim.maxRarity = results.some(r => r.hero.rarity === 'UR') ? 'UR' : results.some(r => r.hero.rarity === 'SSR') ? 'SSR' : 'SR';
+    cleanupWishWebGL();
+    const tally = { UR: 0, SSR: 0, SR: 0, newCount: 0 };
+    results.forEach(r => { tally[r.hero.rarity] = (tally[r.hero.rarity] || 0) + 1; if (r.isNew) tally.newCount++; });
+    const sky = document.getElementById('wishSkyBg'); if (sky) { sky.src = ART_URLS.bg_wish_sky; }
+    const ov = document.getElementById('wishOverlay'); if (ov) ov.classList.remove('hidden');
+    document.getElementById('wishSplashStage').classList.add('hidden');
+    document.getElementById('btnSkipWish').classList.add('hidden');
+    const title = document.getElementById('wishResultTitle');
+    if (title) title.innerHTML = `✨ 百连祈愿 · 沧海星愿 ✨<div class="text-[10px] sm:text-xs text-amber-100/90 font-bold mt-1">共 100 抽 · UR <span class="text-orange-300">${tally.UR}</span> · SSR <span class="text-amber-300">${tally.SSR}</span> · SR <span class="text-purple-300">${tally.SR}</span> · 新解锁 <span class="text-emerald-300">${tally.newCount}</span> 名</div>`;
+    const grid = document.getElementById('wishCardsGrid');
+    grid.className = 'w-full v6-wish-mini overflow-y-auto scroll-thin p-1.5';
+    grid.innerHTML = results.map((r, idx) => {
+      const rar = r.hero.rarity;
+      return `<div style="animation-delay:${Math.min(600, idx * 8)}ms" class="wish-card-pop rounded-lg border v6-rar-${rar} bg-slate-900/70 p-1 flex flex-col items-center relative">
+        ${r.isNew ? '<span class="absolute -top-1 -left-1 px-1 rounded bg-emerald-400 text-slate-950 font-black text-[8px]">NEW</span>' : ''}
+        <img src="${ART_URLS[r.hero.id]}" class="w-9 h-9 rounded object-cover" />
+        <span class="text-[8px] font-black ${rar === 'UR' ? 'text-orange-300' : rar === 'SSR' ? 'text-amber-300' : 'text-purple-300'}">${rar}</span>
+        <span class="text-[8px] text-sky-100/85 truncate w-full text-center">${r.hero.name.replace(/^.*·/, '')}</span>
+      </div>`;
+    }).join('');
+    document.getElementById('wishResultPanel').classList.remove('hidden');
+    SFX.gachaStart();
+    setTimeout(() => { if (tally.UR > 0) SFX.wishGold(); else SFX.gachaReveal(tally.SSR > 0 ? 'SSR' : 'SR'); }, 260);
+  }
+
+  // ---------------- 世界 BOSS：难度与爆率大幅提升 ----------------
+  const V6_BOSS_BALANCE = {
+    leviathan:    { hp: 47000,    atk: 715,   dia: 1100,  gold: 9000,   tkt: 3,  metal: 160,  relic: 2,  frags: 6 },
+    emberclaw:    { hp: 132000,   atk: 1180,  dia: 1700,  gold: 16000,  tkt: 4,  metal: 300,  relic: 2,  frags: 8 },
+    frostweaver:  { hp: 430000,   atk: 2900,  dia: 2700,  gold: 30000,  tkt: 6,  metal: 520,  relic: 3,  frags: 10 },
+    dreadnought:  { hp: 1600000,  atk: 5200,  dia: 4200,  gold: 60000,  tkt: 8,  metal: 900,  relic: 5,  frags: 13 },
+    thunderwhale: { hp: 5700000,  atk: 9000,  dia: 6800,  gold: 120000, tkt: 11, metal: 1500, relic: 7,  frags: 16 },
+    abysslord:    { hp: 9000000,  atk: 15000, dia: 11000, gold: 220000, tkt: 16, metal: 2400, relic: 10, frags: 22 }
+  };
+  WORLD_BOSSES.forEach(b => {
+    const k = V6_BOSS_BALANCE[b.id]; if (!k) return;
+    b.hpBase = k.hp; b.atkBase = k.atk;
+    b.reward = { dia: k.dia, gold: k.gold, tkt: k.tkt, metal: k.metal, relic: k.relic, frags: k.frags };
+    b.recPower = Math.round(k.hp / 22 + k.atk * 2);
+  });
+
+  v6FinishBossBattle = function () {
+    const bcfg = battle.bossCfg; const cfg = bcfg ? bcfg.cfg : WORLD_BOSSES[0];
+    const dmg = Math.floor(battle.bossDmgTotal);
+    const maxHp = battle.bossMaxHp || 1;
+    const ratio = dmg / maxHp;
+    const grade = ratio >= 1 ? 'S' : ratio >= 0.6 ? 'A' : ratio >= 0.3 ? 'B' : 'C';
+    const g = V6_BOSS_GRADE[grade];
+    const tier = cfg.tier;
+    const goldMult = 1 + v6PetActiveLv('koi') * 0.08;
+    const rw = {
+      diamond: Math.round(cfg.reward.dia * g.mult),
+      gold: Math.round(cfg.reward.gold * g.mult * goldMult + dmg * 0.004),
+      tickets: Math.max(0, Math.round(cfg.reward.tkt * g.mult + (grade === 'S' ? 2 : grade === 'A' ? 1 : 0))),
+      metal: Math.round(cfg.reward.metal * g.mult + dmg * 0.0012),
+      relics: grade === 'S' ? cfg.reward.relic : grade === 'A' ? Math.max(1, Math.round(cfg.reward.relic * 0.7)) : 0,
+      exp: Math.round((120 + tier * 55) * g.mult)
+    };
+    const drops = [];
+    const floor = grade === 'S' ? (tier >= 4 ? 'SSR' : 'SR') : grade === 'A' ? (tier >= 3 ? 'SSR' : 'SR') : grade === 'B' ? 'SR' : 'R';
+    const bonus = Math.floor(tier / 2) + (grade === 'S' ? 3 : grade === 'A' ? 2 : grade === 'B' ? 1 : 0);
+    const nDrops = grade === 'S' ? 4 : grade === 'A' ? 2 : grade === 'B' ? 1 : (Math.random() < 0.35 ? 1 : 0);
+    for (let i = 0; i < nDrops; i++) drops.push(v6MakeEquip(Math.max(1, state.stage), floor, bonus));
+    const frags = Math.max(1, Math.round(cfg.reward.frags * g.mult));
+    let firstClear = false;
+    if (grade === 'S' && !state.boss.firstClear[cfg.id]) {
+      firstClear = true; state.boss.firstClear[cfg.id] = true;
+      rw.diamond += Math.round(cfg.reward.dia * 1.2); rw.tickets += 3;
+      drops.push(v6MakeEquip(Math.max(1, state.stage), tier >= 4 ? 'UR' : 'SSR', bonus + 2));
+    }
+    state.boss.best[cfg.id] = Math.max(state.boss.best[cfg.id] || 0, dmg);
+    if (dmg > (state.bestBossDmg || 0)) state.bestBossDmg = dmg;
+    v6GrantRes(rw); addExp(rw.exp); drops.forEach(d => v6AddEquipToInventory(d)); v6GrantPetFrags(frags);
+    if (battle.bonusGold) state.res.gold += battle.bonusGold;
+    saveState(); updateHUD(); v6AfterBattleCleanup(); v6Track('boss');
+    if (grade === 'S' || grade === 'A') SFX.win(); else SFX.hurt();
+    const best = state.boss.best[cfg.id];
+    const html = `
+      <div class="space-y-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">${cfg.icon}</span>
+          <div class="min-w-0"><div class="font-black text-amber-200">${cfg.name}</div><div class="text-[10px] text-sky-300/80">${cfg.element} · T${tier} · 推荐战力 ${(cfg.recPower || 0).toLocaleString()}</div></div>
+          <span class="v6-grade v6-grade-${grade} ml-auto">${g.label}</span>
+        </div>
+        <div class="rounded-xl bg-slate-900/75 border border-sky-400/25 p-2 space-y-1">
+          <div class="flex justify-between"><span>本次总伤害</span><strong class="text-amber-300 text-base">${dmg.toLocaleString()}</strong></div>
+          <div class="flex justify-between text-[11px]"><span class="text-sky-300/80">BOSS 生命 ${maxHp.toLocaleString()} · 造成 ${(ratio * 100).toFixed(1)}%</span><span class="text-sky-300/80">历史最高 ${best.toLocaleString()}</span></div>
+          <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full" style="width:${Math.min(100, ratio * 100).toFixed(1)}%;background:linear-gradient(90deg,#38bdf8,#fbbf24,#fb7185)"></div></div>
+        </div>
+        ${firstClear ? `<div class="rounded-lg bg-amber-400/15 border border-amber-300/60 px-2 py-1 text-[11px] text-amber-200 font-bold">🏆 首次击杀：额外 💎${Math.round(cfg.reward.dia * 1.2)} 🎫3 + 保底 SSR/UR 装备 ×1</div>` : ''}
+        ${v6FormatRewardRows(rw)}
+        <div class="text-[11px] text-emerald-300 font-bold">🐾 宠物碎片 +${frags} · 🎁 装备 ${drops.length} 件（${grade} 级爆率：${nDrops} 件，保底 ${floor}）</div>
+        ${v6DropHtml(drops)}
+        <p class="text-[10px] text-sky-300/75">${grade === 'S' ? '完美击杀！' : '提示：S 级可获全额奖励 + 首通保底；提升装备/宠物后再来刷新伤害纪录。'}</p>
+      </div>`;
+    openModal('🐋 世界BOSS 结算', html, [
+      { label: '关闭', primary: false },
+      { label: `再次挑战 ${cfg.short}`, primary: true, onClick: () => { switchTab('battle'); startBattle('boss', null, { bossId: cfg.id }); } }
+    ]);
+    renderPanel();
+  };
+
+  openWorldBossSelect = function () {
+    SFX.init(); SFX.uiClick();
+    const cards = WORLD_BOSSES.map(b => {
+      const locked = state.stage < b.unlock;
+      const best = (state.boss.best && state.boss.best[b.id]) || 0;
+      const cleared = !!(state.boss.firstClear && state.boss.firstClear[b.id]);
+      const g = 1 + 0.10 * Math.max(0, state.stage - b.unlock);
+      const hp = Math.round(b.hpBase * g);
+      const floorS = b.tier >= 4 ? 'SSR' : 'SR';
+      return `<div class="v6-boss-card ${locked ? 'v6-locked' : ''}" style="--bc:${b.color}">
+        <div class="v6-boss-ico">${locked ? '🔒' : b.icon}</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 flex-wrap"><span class="text-[12px] font-black text-white">${b.name}</span><span class="v6-rar-tag" style="background:${b.color}33;color:${b.color}">T${b.tier} ${b.element}</span>${cleared ? '<span class="v6-rar-tag" style="background:rgba(16,185,129,.25);color:#6ee7b7">首通✓</span>' : ''}</div>
+          <div class="text-[10px] text-sky-200/80 leading-snug mt-0.5">${b.desc}</div>
+          <div class="text-[10px] text-amber-200/90 mt-0.5">${b.mechText}</div>
+          <div class="text-[10px] text-sky-300/85 mt-0.5">生命 ${hp >= 100000 ? Math.round(hp / 10000) + '万' : (hp / 10000).toFixed(1) + '万'} · 限时 ${b.time}s · 推荐战力 ${(b.recPower || 0).toLocaleString()} · 最高 ${best.toLocaleString()}</div>
+          <div class="text-[10px] text-emerald-300/90">爆率：S 级 4 件（保底 ${floorS}）/ A 级 2 件 · 💎${b.reward.dia} 🪙${b.reward.gold} 🎫${b.reward.tkt} 🐾${b.reward.frags}</div>
+        </div>
+        <button data-boss-go="${b.id}" class="v6-boss-btn ${locked ? 'v6-off' : ''}" ${locked ? 'disabled' : ''}>${locked ? `第${b.unlock}关解锁` : '挑战'}</button>
+      </div>`;
+    }).join('');
+    openModal('🐋 世界BOSS · 六大深海霸主', `<div class="space-y-2"><p class="text-[11px] text-sky-200/85 leading-relaxed">每位 BOSS 独立造型与机制；<strong class="text-amber-200">难度已大幅提升</strong>（生命/攻击上调，成长更快），同时<strong class="text-emerald-300">爆率显著提高</strong>：S 级 4 件装备并保底 ${'SR+'}，首通必出 SSR/UR。伤害评级：C 0.28x → B 0.48x → A 0.72x → S 1.0x + 首通。</p><div class="space-y-2">${cards}</div><div class="text-center text-[10px] text-amber-200/85 pt-1">▼ 可上下滑动查看全部 6 位 BOSS</div></div>`, [{ label: '关闭', primary: false }]);
+    document.querySelectorAll('[data-boss-go]').forEach(btn => btn.addEventListener('click', () => {
+      closeModal(); switchTab('battle'); startBattle('boss', null, { bossId: btn.dataset.bossGo });
+    }));
+  };
+
+  // ---------------- UR 角色全屏奥义 ----------------
+  const __v6OrigCastHeroUltimate2 = castHeroUltimate;
+  castHeroUltimate = function (u) {
+    const isUR = u && u.rarity === 'UR';
+    __v6OrigCastHeroUltimate2(u);
+    if (!isUR) return;
+    battle.urFx = {
+      id: u.id, name: u.name, color: u.color || '#fde047', skillName: u.skillName,
+      spKey: getUnitSpriteKey(u), life: 1.75, maxLife: 1.75
+    };
+    screenShake = 0.46; battle.hitStop = 0.09;
+    flashScreen(u.color || '#fde047', 0.72);
+    // UR 全屏奥义追加：对其余敌人也造成 160% 攻击的横扫
+    const alive = battle.enemies.filter(e => e.hp > 0);
+    if (u.id === 'blade') {
+      alive.forEach((e, i) => {
+        if (i === 0) return;
+        battle.slashes.push({ x: e.x, y: e.y, color: '#a855f7', life: 0.5, maxLife: 0.5, big: true });
+        damageUnit(e, Math.round(u.atk * 1.6), '#c084fc', true);
+      });
+    }
+    if (u.id === 'xiyue') {
+      alive.forEach(e => { battle.chains.push({ x1: u.x, y1: u.y - 10, x2: e.x, y2: e.y, color: '#67e8f9', life: 0.4 }); });
+    }
+  };
+  function v6DrawUrFx(dt) {
+    const fx = battle.urFx; if (!fx) return;
+    fx.life -= dt;
+    if (fx.life <= 0) { battle.urFx = null; return; }
+    const t = 1 - fx.life / fx.maxLife;
+    const alpha = Math.sin(Math.min(1, t * 1.12) * Math.PI);
+    ctx.save();
+    // 暗场
+    ctx.fillStyle = `rgba(2,6,23,${0.58 * alpha})`;
+    ctx.fillRect(0, 0, cw, ch);
+    // 放射光束
+    ctx.globalCompositeOperation = 'lighter';
+    const cx = cw * 0.5, cy = ch * 0.5;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.55);
+    const len = Math.max(cw, ch) * 0.95;
+    for (let i = 0; i < 16; i++) {
+      const a0 = (i / 16) * Math.PI * 2;
+      ctx.rotate(Math.PI * 2 / 16);
+      const grd = ctx.createLinearGradient(0, 0, len, 0);
+      grd.addColorStop(0, fx.color); grd.addColorStop(0.55, 'rgba(255,255,255,0.18)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grd; ctx.globalAlpha = 0.20 * alpha;
+      ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(len, 0); ctx.lineTo(0, 4); ctx.fill();
+    }
+    ctx.restore();
+    // 彩色光晕
+    ctx.globalAlpha = 0.5 * alpha;
+    const gl = gfxGlow(fx.color);
+    ctx.drawImage(gl, cx - ch * 0.7, cy - ch * 0.7, ch * 1.4, ch * 1.4);
+    // 电影黑边
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 0.9 * alpha;
+    ctx.fillStyle = '#02060f';
+    ctx.fillRect(0, 0, cw, ch * 0.085);
+    ctx.fillRect(0, ch * 0.915, cw, ch * 0.085);
+    ctx.globalCompositeOperation = 'lighter';
+    // 立绘横切（大尺寸、居中、镜像陪衬）
+    const sp = ART_IMGS[fx.spKey];
+    if (sp && sp.complete && sp.naturalWidth) {
+      const ph = ch * 1.04, pw = ph * (sp.naturalWidth / sp.naturalHeight);
+      const p = Math.min(1, t / 0.48), ease = 1 - Math.pow(1 - p, 3);
+      const px = -pw * 0.62 + ease * (cw * 0.5 + pw * 0.62) - pw * 0.5;
+      const a2 = Math.min(1, Math.min(t * 4, (1 - t) * 2.2));
+      ctx.globalAlpha = a2 * 0.98;
+      ctx.drawImage(sp, px, cy - ph * 0.52, pw, ph);
+      // 镜像虚影（衬托构图）
+      ctx.save();
+      ctx.globalAlpha = a2 * 0.18;
+      ctx.translate(cw * 1.02, 0); ctx.scale(-1, 1);
+      ctx.drawImage(sp, px * 0.55, cy - ph * 0.5, pw * 0.92, ph * 0.92);
+      ctx.restore();
+      // 边缘光
+      ctx.globalAlpha = a2 * 0.30;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(gl, px, cy - ph * 0.52, pw, ph);
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    // 横向能量带
+    const bandH = ch * 0.16;
+    const bandY = cy - bandH / 2 + Math.sin(t * 6) * ch * 0.04;
+    const bandG = ctx.createLinearGradient(0, bandY, cw, bandY + bandH);
+    bandG.addColorStop(0, 'rgba(255,255,255,0)'); bandG.addColorStop(0.35, fx.color); bandG.addColorStop(0.6, '#ffffff'); bandG.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 0.28 * alpha;
+    ctx.fillStyle = bandG; ctx.fillRect(0, bandY, cw, bandH);
+    // 斜切标题
+    ctx.globalAlpha = Math.min(1, alpha * 1.4);
+    ctx.save();
+    ctx.translate(cw * 0.52, ch * 0.34);
+    ctx.transform(1, 0, -0.18, 1, 0, 0);
+    ctx.textAlign = 'center';
+    ctx.font = `900 ${Math.round(Math.min(cw, ch) * 0.085)}px Inter, "Microsoft YaHei", sans-serif`;
+    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(2,6,23,0.85)';
+    ctx.strokeText('UR · ' + (fx.skillName || '奥义'), 0, 0);
+    ctx.fillStyle = '#ffffff'; ctx.fillText('UR · ' + (fx.skillName || '奥义'), 0, 0);
+    ctx.font = `900 ${Math.round(Math.min(cw, ch) * 0.046)}px Inter, "Microsoft YaHei", sans-serif`;
+    ctx.strokeStyle = 'rgba(2,6,23,0.85)'; ctx.lineWidth = 4;
+    ctx.strokeText(fx.name, 0, Math.min(cw, ch) * 0.075);
+    ctx.fillStyle = fx.color; ctx.fillText(fx.name, 0, Math.min(cw, ch) * 0.075);
+    ctx.restore();
+    // 边缘光晕
+    ctx.globalAlpha = 0.5 * alpha;
+    ctx.strokeStyle = fx.color; ctx.lineWidth = 6;
+    ctx.strokeRect(3, 3, cw - 6, ch - 6);
+    ctx.restore();
+  }
+  const __v6OrigDrawBattleScene2 = drawBattleScene;
+  drawBattleScene = function (dt) {
+    __v6OrigDrawBattleScene2(dt);
+    v6DrawUrFx(dt);
+  };
+﻿  // ==================== v6 · 面板 UI（装备工坊 / 宠物 / 站位编辑 / 主线 / 无尽）与交互 ====================
   const v6PosUI = { selected: null, dragging: false, dragId: null, px: 0, py: 0 };
   const v6UI = { gearHero: null, gearFilter: 'all', seg: 'gear' };
 
@@ -6548,6 +7546,11 @@
         <button id="v6OpenBossList" class="game-btn-gold py-2 rounded-xl font-black text-xs">🐋 世界BOSS图鉴 (6位)</button>
         <button id="v6GoGearFromBattle" class="game-btn-cyan py-2 rounded-xl font-black text-xs">🛡️ 装备与宠物</button>
       </div>`;
+      const presetRow = `<div class="grid grid-cols-3 gap-1.5">
+        <button id="v6RecLineup" class="game-btn-gold py-1.5 rounded-xl font-black text-[10px]">⚡ 推荐阵容</button>
+        <button id="v6RecPos" class="game-btn-cyan py-1.5 rounded-xl font-black text-[10px]">🎯 推荐站位</button>
+        <button id="v6OpenPresets" class="py-1.5 rounded-xl font-black text-[10px] bg-slate-800 border border-fuchsia-400/45 text-fuchsia-200">📋 五大流派</button>
+      </div>`;
 
       // ---- 站位 3×3 ----
       const cols = ['F', 'M', 'B'];
@@ -6589,11 +7592,14 @@
           <div class="text-right shrink-0"><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-950/75 text-amber-200">${def.skillName}</span><div class="text-[9px] text-sky-300/80 mt-0.5">${V6_POS_COLS[pos[0]].name}${pos[1]}号位</div></div></div>`;
       }).join('');
 
-      body.innerHTML = progressHtml + bossRow + posHtml + `<div class="space-y-1.5"><div class="text-xs font-black text-amber-300">战术阵型</div>${formHtml}</div>
+      body.innerHTML = progressHtml + bossRow + presetRow + posHtml + `<div class="space-y-1.5"><div class="text-xs font-black text-amber-300">战术阵型</div>${formHtml}</div>
         <div class="space-y-2 pt-2 border-t border-sky-400/20"><div class="text-xs font-black text-cyan-300">出战阵容 (${state.lineup.length}/5)</div>${squadHtml}</div>`;
 
       document.getElementById('v6OpenBossList').addEventListener('click', openWorldBossSelect);
       document.getElementById('v6GoGearFromBattle').addEventListener('click', () => switchTab('gear'));
+      document.getElementById('v6RecLineup').addEventListener('click', v6ApplyBestPreset);
+      document.getElementById('v6RecPos').addEventListener('click', v6ApplyRecommendedPositions);
+      document.getElementById('v6OpenPresets').addEventListener('click', v6OpenPresetModal);
       document.getElementById('v6ResetPos').addEventListener('click', () => { state.positions = {}; v6EnsurePositions(); v6InvalidatePreview(); saveState(); SFX.uiClick(); showToast('🎯 已按职业重置站位（前排→F，后排→B）'); renderPanel(); });
       body.querySelectorAll('[data-pos-cell]').forEach(btn => btn.addEventListener('click', () => {
         const key = btn.dataset.posCell; const hid = state.lineup.find(id => state.positions[id] === key);
@@ -6807,9 +7813,10 @@
               <img src="${ART_URLS.blade}" class="w-13 h-13 rounded-2xl object-cover portrait-ring-UR shadow-2xl" />
             </div>
           </div>
-          <div class="relative z-10 grid grid-cols-2 gap-2">
-            <button id="btnRecruit1" class="genshin-wish-btn py-2 rounded-full font-black text-xs">✦ 祈愿 1 次 (1券/80💎)</button>
-            <button id="btnRecruit10" class="genshin-wish-btn py-2 rounded-full font-black text-xs border-amber-400">✦ 祈愿 10 次 (10券/720💎)</button>
+          <div class="relative z-10 grid grid-cols-3 gap-1.5">
+            <button id="btnRecruit1" class="genshin-wish-btn py-2 rounded-full font-black text-[10px]">✦ 单抽<div class="text-[8px] font-bold opacity-85">1券 / 80💎</div></button>
+            <button id="btnRecruit10" class="genshin-wish-btn py-2 rounded-full font-black text-[10px] border-amber-400">✦ 十连<div class="text-[8px] font-bold opacity-85">10券 / 720💎</div></button>
+            <button id="btnRecruit100" class="genshin-wish-btn py-2 rounded-full font-black text-[10px] border-fuchsia-300">✦ 百连<div class="text-[8px] font-bold opacity-85">100券 / 6800💎</div></button>
           </div>
         </div>`;
 
@@ -6845,6 +7852,7 @@
 
       document.getElementById('btnRecruit1').addEventListener('click', () => doRecruit(1));
       document.getElementById('btnRecruit10').addEventListener('click', () => doRecruit(10));
+      document.getElementById('btnRecruit100').addEventListener('click', () => doRecruit(100));
       document.getElementById('v6HeroToPet').addEventListener('click', () => { v6UI.seg = 'pet'; switchTab('gear'); });
       body.querySelectorAll('[data-toggle-lineup]').forEach(btn => btn.addEventListener('click', () => {
         const id = btn.dataset.toggleLineup;
@@ -7074,6 +8082,14 @@
       if (unit && unit.hp > 0 && unit.energy >= unit.maxEnergy) castHeroUltimate(unit);
     });
 
+    // 祈愿结果面板：再抽 100 次
+    const w100 = document.getElementById('btnWishAgain100');
+    if (w100) w100.addEventListener('click', () => {
+      wishAnim.active = false;
+      if (wishAnim.rafId) cancelAnimationFrame(wishAnim.rafId);
+      doRecruit(100);
+    });
+
     const story = document.getElementById('v6Story');
     if (story) story.addEventListener('click', (e) => {
       if (e.target.closest && e.target.closest('#v6StorySkip')) { v6StoryClose(); return; }
@@ -7130,6 +8146,7 @@
     v6MakeEquip, v6AddEquipToInventory, v6EquipItem, v6EnhanceItem, v6AutoEquipBest, v6SalvageItem, v6UnequipSlot,
     v6SetHeroPosition, v6GetEquipBonus, v6EquipScore, v6EquipName, v6Track, v6CheckTutorial, v6RenderCoach, v6UpdateQuestTracker,
     getHeroStats, getEquipStats: v6GetEquipStats, petActiveLv: v6PetActiveLv, grantFrags: v6GrantPetFrags,
+    ENEMY_KINDS: V6_ENEMY_KINDS, TEAM_PRESETS: V6_TEAM_PRESETS, bossArtFor: v6GetBossArt, enemyArtFor: v6GetEnemyArt,
     WORLD_BOSSES, STORY_CHAPTERS, PET_CATALOG, V6_TUTORIAL_STEPS, V6_SETS, V6_SLOT_KEYS, V6_POS_KEYS
   };
 
