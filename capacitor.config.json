@@ -1,0 +1,9 @@
+{
+  "appId": "com.bluehorizon.floatingisles",
+  "appName": "蔚蓝浮岛",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#041d2f"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "blue-horizon-isles",
+  "version": "2.0.0",
+  "description": "蔚蓝浮岛：大航海纪元 — 原创海洋经营、深海探索与免费 P2P 联机 H5/安卓示例项目",
+  "private": true,
+  "scripts": {
+    "preview": "npx serve www",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
