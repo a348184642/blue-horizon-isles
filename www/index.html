@@ -5407,11 +5407,16 @@
     ctx.restore();
 
     if (u.invuln > 0) {
-      const a = 0.35 + Math.sin(waveTime * 6) * 0.12;
+      const a = 0.45 + Math.sin(waveTime * 6) * 0.15;
       ctx.strokeStyle = `rgba(253,224,71,${a})`; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.ellipse(0, -8, 30, 46, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = `rgba(253,224,71,${a * 0.18})`;
       ctx.beginPath(); ctx.ellipse(0, -8, 30, 46, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 34, 34, 12, waveTime * 2, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#fde047'; ctx.fillText('🛡️ 无敌', 0, 36 - spriteH - 22);
     }
     if (u.freeze > 0) {
       ctx.fillStyle = 'rgba(125, 211, 252, 0.30)';
