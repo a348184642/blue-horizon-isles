@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蔚蓝浮岛：大航海纪元 · v6.3 深海霸主版</title>
+  <title>蔚蓝浮岛：大航海纪元 · v6.4 深海霸主版</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon.png">
   <link rel="apple-touch-icon" href="./icon.png">
@@ -396,6 +396,39 @@
     #wishResultTitle { font-size: 18px; font-weight: 900; letter-spacing: 0.04em;
       background: linear-gradient(90deg, #fef3c7, #fbbf24 45%, #fb7185); -webkit-background-clip: text; background-clip: text; color: transparent; }
   </style>
+  <style id="bh-v64-ui">
+    /* ---------- v6.4 横屏布局 ---------- */
+    @media (orientation: landscape) and (max-height: 620px) {
+      main { flex-direction: row !important; }
+      #canvasSection { min-height: 0 !important; }
+      aside { width: 46% !important; height: 100% !important; border-top: 0 !important; border-left: 1px solid rgba(103,232,249,0.25) !important; }
+      header { padding-top: 4px !important; padding-bottom: 3px !important; }
+      #panelTitle { font-size: 11px; }
+      #panelSub { font-size: 9px; }
+      nav { padding-top: 2px; padding-bottom: 2px; }
+      .nav-btn { font-size: 10px !important; padding-top: 3px !important; padding-bottom: 3px !important; }
+      #v6Coach { bottom: 2px; }
+      #v6Quest { bottom: 2px; max-width: 210px; }
+      #battleSkillBar { gap: 4px; }
+      #battlePetHud { max-width: 60%; }
+      aside #panelBody { padding: 6px !important; }
+      aside .aaa-card { padding: 6px 8px !important; }
+      aside .space-y-2 > * + * { margin-top: 6px !important; }
+      #panelBody .text-xs { font-size: 11px; }
+    }
+    /* ---------- 旋转提示 ---------- */
+    #rotateHint { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 22px;
+      background: radial-gradient(circle at 50% 35%, #0b2d4d 0%, #041526 55%, #020b16 100%); }
+    #rotateHint.hidden { display: none; }
+    .rotate-phone { width: 74px; height: 44px; border: 3px solid #fbbf24; border-radius: 10px; position: relative; animation: v6Rotate 2.4s ease-in-out infinite; box-shadow: 0 0 24px -6px rgba(251,191,36,0.8); }
+    .rotate-phone::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 8px; height: 3px; margin-left: -4px; border-radius: 2px; background: #fbbf24; }
+    @keyframes v6Rotate { 0%, 30% { transform: rotate(0deg); } 60%, 100% { transform: rotate(90deg); } }
+    /* ---------- AI UI 材质 ---------- */
+    .glass-dark { background-image: linear-gradient(180deg, rgba(9,34,60,0.94) 0%, rgba(4,18,36,0.97) 100%), url('./assets/ui_panel.webp'); background-size: cover, cover; background-blend-mode: normal, overlay; }
+    .aaa-card { background-image: linear-gradient(150deg, rgba(12,44,78,0.86), rgba(5,20,40,0.92)), url('./assets/ui_panel.webp'); background-size: cover, cover; background-blend-mode: normal, overlay; }
+    .aaa-header { background-image: linear-gradient(180deg, rgba(7,26,46,0.95), rgba(3,14,28,0.92)), url('./assets/ui_panel.webp'); background-size: cover, cover; background-blend-mode: normal, overlay; }
+    .game-btn-gold { background-image: linear-gradient(135deg, rgba(255,255,255,0.30), rgba(120,60,0,0.18)), url('./assets/ui_brass.webp'); background-size: cover, 220%; background-position: center, center; }
+  </style>
 </head>
 <body class="flex flex-col w-screen overflow-hidden">
 
@@ -613,6 +646,17 @@
         <button id="btnWishAgain100" class="genshin-wish-btn px-4 py-2.5 rounded-full font-black text-xs sm:text-sm border border-fuchsia-300/70">✦ 再抽 100 次</button>
         <button id="btnCloseWish" class="px-6 py-2.5 rounded-full bg-slate-900/85 border border-amber-300/50 text-amber-100 font-black text-xs sm:text-sm hover:bg-slate-800">收入船舱</button>
       </div>
+    </div>
+  </div>
+
+  <!-- v6.4 Rotate hint -->
+  <div id="rotateHint" class="hidden">
+    <div class="rotate-phone"></div>
+    <div class="text-lg font-black text-amber-200">请横屏游玩</div>
+    <p class="text-xs text-sky-200/85 max-w-xs leading-relaxed">本作为横屏布局：横屏后视野更宽，世界BOSS的出场演出、技能栏与宠物栏都不会被压缩。</p>
+    <div class="flex gap-2 mt-1">
+      <button id="btnRotateLandscape" class="game-btn-gold px-4 py-2 rounded-xl font-black text-xs">全屏横屏</button>
+      <button id="btnRotateSkip" class="px-4 py-2 rounded-xl bg-slate-800 border border-sky-400/30 text-sky-200 font-bold text-xs">仍然竖屏</button>
     </div>
   </div>
 
@@ -5362,6 +5406,13 @@
     }
     ctx.restore();
 
+    if (u.invuln > 0) {
+      const a = 0.35 + Math.sin(waveTime * 6) * 0.12;
+      ctx.strokeStyle = `rgba(253,224,71,${a})`; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(0, -8, 30, 46, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = `rgba(253,224,71,${a * 0.18})`;
+      ctx.beginPath(); ctx.ellipse(0, -8, 30, 46, 0, 0, Math.PI * 2); ctx.fill();
+    }
     if (u.freeze > 0) {
       ctx.fillStyle = 'rgba(125, 211, 252, 0.30)';
       ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 1.8;
@@ -5482,6 +5533,7 @@
       const u = units[ui];
       if (u.hp <= 0) continue;
       if (u.taunt > 0) u.taunt -= simDt;
+      if (u.invuln > 0) u.invuln -= simDt;
       if (u.atkBuff > 0) u.atkBuff -= simDt;
       if (u.hitFlash > 0) u.hitFlash -= simDt;
       if (u.lunge > 0) u.lunge = Math.max(0, u.lunge - simDt * 48);
@@ -6033,7 +6085,7 @@
     battle.pets = []; battle.bossCfg = null; battle.bossMaxHp = 0; battle.enemyRegen = 0; battle.rewardMult = 1; battle.endlessLayer = 0; battle.affixes = [];
     battle.ultDim = 0; battle.hitStop = 0; battle.camZoom = 1; battle.combo = 0; battle.comboTimer = 0; battle.bonusGold = 0;
     battle._bossT = battle._bossHealT = battle._bossAoeT = battle._bossBurnT = battle._bossFreezeT = battle._bossSummonT = battle._bossEnrageT = 0;
-    battle._bossPh = 0; battle._bossEnrage = 0; battle._bossHalf = false; battle._enemyRegenT = 0; battle.urFx = null; battle.bossIntro = 0;
+    battle._bossPh = 0; battle._bossEnrage = 0; battle._bossHalf = false; battle._enemyRegenT = 0; battle.urFx = null; battle.bossIntro = 0; battle.bossPhase = 1; battle.bossCast = null; battle.bossSkillCd = 5; battle.bossSkillIdx = 0; battle.bossAnnihilateCd = 0; battle.bossSkillCdMax = 7;
     const chud = document.getElementById('comboHud'); if (chud) chud.classList.add('hidden');
   }
   function v6AfterBattleCleanup() {
@@ -6099,7 +6151,7 @@
       const bs = (typeof v6BossStats === 'function') ? v6BossStats(cfg) : { hp: Math.round(cfg.hpBase * (1 + 0.10 * Math.max(0, state.stage - cfg.unlock))), atk: Math.round(cfg.atkBase * (1 + 0.10 * Math.max(0, state.stage - cfg.unlock))) };
       const bossHp = bs.hp, bossAtk = bs.atk;
       battle.bossCfg = { cfg, unlock: cfg.unlock };
-      battle.bossMaxHp = bossHp; battle.bossDmgTotal = 0; battle.bossTimer = cfg.time;
+      battle.bossMaxHp = bossHp; battle.bossDmgTotal = 0; battle.bossTimer = (cfg.time || 30) + 8;
       battle.enemies.push({
         id: 'wb_' + cfg.id, artKey: 'corsair', name: cfg.name, color: cfg.color, tintColor: cfg.color, role: 'front', weapon: 'anchor', isBoss: true,
         x: cw * 0.69, y: ch * 0.72, maxHp: bossHp, hp: bossHp, atk: bossAtk, energy: 0, maxEnergy: 100, atkCd: 0.9, speed: 1.0, range: 118, dodge: 0,
@@ -6220,6 +6272,7 @@
 
   function damageUnit(target, amount, color = '#ffffff', isSkill = false) {
     if (!isSkill && Math.random() < (target.dodge || 0)) { addPopup(target.x, target.y - 26, '💨 闪避!', '#7dd3fc'); return; }
+    if (target.invuln > 0) { addPopup(target.x, target.y - 32, '🛡️ 无敌', '#fde047'); return; }
     let dmg = amount;
     if (target.isBoss && state.islandForm === 'fortress') dmg = Math.round(dmg * 1.2);
     if (target.team === 'ally' && target.dmgReduce) dmg = Math.round(dmg * (1 - target.dmgReduce));
@@ -7371,6 +7424,7 @@
           <div class="flex items-center gap-1.5 flex-wrap"><span class="text-[12px] font-black text-white">${b.name}</span><span class="v6-rar-tag" style="background:${b.color}33;color:${b.color}">T${b.tier} ${b.element}</span>${cleared ? '<span class="v6-rar-tag" style="background:rgba(16,185,129,.25);color:#6ee7b7">首通✓</span>' : ''}</div>
           <div class="text-[10px] text-sky-200/80 leading-snug mt-0.5">${b.desc}</div>
           <div class="text-[10px] text-amber-200/90 mt-0.5">${b.mechText}</div>
+          <div class="text-[10px] text-fuchsia-200/90 mt-0.5">招式：${(window.V6_BOSS_SKILLS_PREVIEW && V6_BOSS_SKILLS_PREVIEW[b.id]) ? V6_BOSS_SKILLS_PREVIEW[b.id].skills.map(x => x.name).join(' / ') : '—'} · 二阶段：${(window.V6_BOSS_SKILLS_PREVIEW && V6_BOSS_SKILLS_PREVIEW[b.id]) ? V6_BOSS_SKILLS_PREVIEW[b.id].p2 : ''}</div>
           <div class="text-[10px] text-sky-300/85 mt-0.5">生命 ${hp >= 100000 ? Math.round(hp / 10000) + '万' : (hp / 10000).toFixed(1) + '万'} · 限时 ${b.time}s · 推荐战力 ${(bs.recPower || 0).toLocaleString()} · 最高 ${best.toLocaleString()}</div>
           <div class="text-[10px] text-emerald-300/90">爆率：S 级 4 件（保底 ${floorS}）/ A 级 2 件 · 💎${b.reward.dia} 🪙${b.reward.gold} 🎫${b.reward.tkt} 🐾${b.reward.frags}</div>
         </div>
@@ -7513,7 +7567,7 @@
     // 全屏压暗
     ctx.fillStyle = `rgba(2,6,15,${0.38 * fade})`;
     ctx.fillRect(0, 0, cw, ch);
-    const barH = ch * 0.19 * fade;
+    const barH = ch * 0.16 * fade;
     ctx.fillStyle = `rgba(2,6,15,${0.94 * fade})`;
     ctx.fillRect(0, 0, cw, barH);
     ctx.fillRect(0, ch - barH, cw, barH);
@@ -8016,6 +8070,274 @@
     const size = Math.min(cw * 0.68, ch * 0.78) * Math.min(1.14, 0.92 + totalLv * 0.006);
     v6DrawIslandForm(cw * 0.5, ch * 0.5 + bob * 1.1, size);
   };
+// ==================================================================================
+  // v6.4 · 横屏模式 / 世界BOSS 十倍难度与独立招式 / 二阶段全屏秒杀 / 无敌与复活
+  // ==================================================================================
+  // ---------- 横屏 ----------
+  function v6IsTouch() {
+    const uaMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    const coarse = (window.matchMedia && matchMedia('(pointer: coarse)').matches);
+    return uaMobile || (coarse && (navigator.maxTouchPoints || 0) > 1);
+  }
+  function v6UpdateOrientation() {
+    const portrait = window.innerHeight > window.innerWidth;
+    const small = Math.min(window.innerWidth, window.innerHeight) < 820;
+    const hint = document.getElementById('rotateHint');
+    if (hint) {
+      const dismissed = sessionStorage.getItem('v6_rotate_dismissed') === '1';
+      hint.classList.toggle('hidden', !(portrait && small && v6IsTouch() && !dismissed));
+    }
+  }
+  async function v6TryLandscape() {
+    try {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+    } catch (e) {}
+    try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) {}
+    setTimeout(() => { try { resizeCanvas(); } catch (e) {} v6UpdateOrientation(); }, 260);
+  }
+
+  // ---------- 世界BOSS：独立招式表 ----------
+  const V6_BOSS_SKILLS = {
+    leviathan: {
+      p2: '万潮灭世',
+      skills: [
+        { name: '潮涌', kind: 'aoe', mult: 0.95, cast: 1.0, cd: 7, color: '#38bdf8' },
+        { name: '深渊漩涡', kind: 'pull', mult: 1.25, cast: 1.2, cd: 8, color: '#0ea5e9' },
+        { name: '吞噬之潮', kind: 'drain', mult: 0.9, cast: 1.1, cd: 9, color: '#22d3ee' }
+      ]
+    },
+    emberclaw: {
+      p2: '烬灭之环',
+      skills: [
+        { name: '熔岩喷发', kind: 'aoe', mult: 1.05, cast: 1.0, cd: 7, color: '#f97316' },
+        { name: '触腕横扫', kind: 'front', mult: 1.8, cast: 1.0, cd: 7, color: '#fb923c' },
+        { name: '岩浆护甲', kind: 'shield', cast: 0.8, cd: 10, color: '#f59e0b' }
+      ]
+    },
+    frostweaver: {
+      p2: '绝对零度',
+      skills: [
+        { name: '冰丝束缚', kind: 'freeze', mult: 0.7, cast: 1.0, cd: 6, color: '#7dd3fc' },
+        { name: '霜爆', kind: 'aoe', mult: 0.95, cast: 1.0, cd: 7, color: '#38bdf8' },
+        { name: '冰晶壁垒', kind: 'shield', cast: 0.8, cd: 10, color: '#a5f3fc' }
+      ]
+    },
+    dreadnought: {
+      p2: '湮灭炮击',
+      skills: [
+        { name: '主炮齐射', kind: 'aoe', mult: 1.25, cast: 1.2, cd: 8, color: '#94a3b8' },
+        { name: '磁轨炮', kind: 'beam', mult: 3.0, cast: 1.4, cd: 9, color: '#e2e8f0' },
+        { name: '装甲强化', kind: 'shield', cast: 0.8, cd: 10, color: '#cbd5e1' }
+      ]
+    },
+    thunderwhale: {
+      p2: '万雷天罚',
+      skills: [
+        { name: '连锁闪电', kind: 'chain', mult: 1.0, cast: 0.9, cd: 6, color: '#fde047' },
+        { name: '雷暴领域', kind: 'aoe', mult: 0.8, cast: 1.2, cd: 7, color: '#eab308' },
+        { name: '雷鸣狂暴', kind: 'enrage', cast: 0.6, cd: 10, color: '#facc15' }
+      ]
+    },
+    abysslord: {
+      p2: '归零审判',
+      skills: [
+        { name: '虚空审判', kind: 'aoe', mult: 1.3, cast: 1.2, cd: 8, color: '#c084fc' },
+        { name: '灵魂虹吸', kind: 'drain', mult: 1.05, cast: 1.1, cd: 8, color: '#a855f7' },
+        { name: '召唤眷属', kind: 'summon', cast: 0.9, cd: 10, color: '#8b5cf6' }
+      ]
+    }
+  };
+
+  window.V6_BOSS_SKILLS_PREVIEW = V6_BOSS_SKILLS;
+
+  // 血量 ×10、攻击 ×2.5，并保留原有随关卡指数成长
+  v6BossStats = function (cfg, stage) {
+    const st = Math.max(1, stage || state.stage);
+    const scale = Math.pow(1.22, st - 1);
+    const tm = V6_BOSS_TIER_MULT[cfg.tier] || 1;
+    const hp = Math.round(135000 * scale * tm);
+    const atk = Math.round(225 * scale * (0.9 + (cfg.tier || 1) * 0.12));
+    return { hp, atk, recPower: Math.round(hp / 16 + atk * 2.4) };
+  };
+
+  function v6BossAdds(boss, n) {
+    const base = battle.enemies.filter(e => e.isBoss).length;
+    for (let k = 0; k < n; k++) {
+      const hp = Math.round(boss.maxHp * 0.03);
+      const idx = battle.enemies.length;
+      battle.enemies.push({
+        id: 'add_' + idx + '_' + Math.random().toString(36).slice(2, 5), artKey: 'corsair', name: '深渊眷属', color: '#a855f7',
+        role: 'front', weapon: 'spear', isBoss: false, x: cw * 0.74 + (k ? 28 : -8), y: ch * (0.36 + (idx % 3) * 0.13),
+        maxHp: hp, hp, atk: Math.round(boss.atk * 0.28), energy: 0, maxEnergy: 100, atkCd: 0.7, speed: 1.0, range: 66,
+        dodge: 0.03, crit: 0.15, critDmg: 1.5, dmgReduce: 0, shield: 0, taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0,
+        lunge: 0, team: 'enemy', kbX: 0, enemyKind: 'cultist', enemyArt: v6GetEnemyArt('cultist')
+      });
+    }
+  }
+
+  function v6ExecuteBossSkill(skill, boss, allies) {
+    const color = skill.color || (battle.bossCfg && battle.bossCfg.cfg.color) || '#fb7185';
+    const atk = boss.atk;
+    const alive = allies.filter(a => a.hp > 0);
+    addPopup(boss.x, boss.y - 86, skill.name + '！', color, true);
+    const hit = (a, dmg) => { if (a && a.hp > 0) damageUnit(a, Math.round(dmg), color, false); };
+    if (skill.kind === 'aoe') {
+      alive.forEach(a => hit(a, atk * skill.mult));
+      battle.vfx.push({ type: 'meteor_rain', life: 0.8, maxLife: 0.8, color });
+      screenShake = 0.3;
+    } else if (skill.kind === 'front') {
+      alive.slice(0, 2).forEach(a => hit(a, atk * skill.mult));
+      battle.slashes.push({ x: boss.x - 40, y: boss.y, color, life: 0.4, maxLife: 0.4, big: true });
+    } else if (skill.kind === 'pull') {
+      alive.forEach(a => { hit(a, atk * (Math.random() < 0.5 ? skill.mult : skill.mult * 0.6)); if (Math.random() < 0.5) a.freeze = Math.max(a.freeze || 0, 0.6); });
+      battle.vfx.push({ type: 'tsunami', life: 0.7, maxLife: 0.7, color });
+    } else if (skill.kind === 'freeze') {
+      alive.slice().sort(() => Math.random() - 0.5).slice(0, 2).forEach(a => { hit(a, atk * skill.mult); a.freeze = Math.max(a.freeze || 0, 1.6); });
+    } else if (skill.kind === 'beam') {
+      const t = alive.reduce((p, c) => (c.atk > p.atk ? c : p), alive[0]);
+      if (t) { battle.chains.push({ x1: boss.x, y1: boss.y - 20, x2: t.x, y2: t.y, color, life: 0.45 }); hit(t, atk * skill.mult); }
+    } else if (skill.kind === 'chain') {
+      alive.slice(0, 3).forEach(a => { battle.chains.push({ x1: boss.x, y1: boss.y - 24, x2: a.x, y2: a.y, color, life: 0.36 }); hit(a, atk * skill.mult); });
+    } else if (skill.kind === 'drain') {
+      let total = 0;
+      alive.forEach(a => { const b = a.hp; hit(a, atk * skill.mult); total += Math.max(0, b - a.hp); });
+      const heal = Math.round(total * 0.4);
+      boss.hp = Math.min(boss.maxHp, boss.hp + heal);
+      addPopup(boss.x, boss.y - 80, `🩸 +${heal}`, '#f87171', true);
+    } else if (skill.kind === 'shield') {
+      boss.shield += Math.round(boss.maxHp * 0.10);
+      boss.hp = Math.min(boss.maxHp, boss.hp + Math.round(boss.maxHp * 0.04));
+      addPopup(boss.x, boss.y - 80, '🛡️ 护盾展开', '#94a3b8', true);
+    } else if (skill.kind === 'summon') {
+      v6BossAdds(boss, 2);
+      addPopup(boss.x, boss.y - 80, '👑 召唤眷属', '#c084fc', true);
+    } else if (skill.kind === 'enrage') {
+      boss.atk = Math.round(boss.atk * 1.15);
+      addPopup(boss.x, boss.y - 80, '⚡ 狂暴 +15% 攻击', '#fde047', true);
+    } else if (skill.kind === 'annihilate') {
+      flashScreen('#fb7185', 0.95); screenShake = 0.7;
+      battle.vfx.push({ type: 'frost_domain', x: cw * 0.5, y: ch * 0.5, life: 1.0, maxLife: 1.0, color: '#fb7185' });
+      alive.forEach(a => {
+        if ((a.invuln || 0) > 0) { addPopup(a.x, a.y - 44, '🛡️ 无敌免疫!', '#fde047', true); return; }
+        a.hp = 0; a.shield = 0;
+        addPopup(a.x, a.y - 44, '💀 秒杀!', '#fb7185', true);
+      });
+    }
+  }
+
+  v6TickBoss = function (simDt, aliveAllies) {
+    const b = battle.bossCfg; const boss = battle.enemies.find(e => e.isBoss && e.hp > 0);
+    if (!b || !boss) return;
+    const cfg = b.cfg;
+    if (!battle.bossPhase) { battle.bossPhase = 1; battle.bossSkillCd = 5.0; battle.bossSkillIdx = 0; battle.bossCast = null; battle.bossAnnihilateCd = 0; battle.bossSkillCdMax = 7; }
+    // 二阶段
+    if (battle.bossPhase === 1 && boss.hp / boss.maxHp <= 0.55) {
+      battle.bossPhase = 2;
+      boss.atk = Math.round(boss.atk * 1.35); boss.speed *= 1.15;
+      addPopup(boss.x, boss.y - 96, '⚠️ 第二阶段 · 全屏秒杀将至!', '#fb7185', true);
+      flashScreen('#fb7185', 0.55); screenShake = 0.45; SFX.bossRoar();
+    }
+    if (battle.bossAnnihilateCd > 0) battle.bossAnnihilateCd -= simDt;
+    if (battle.bossCast) {
+      battle.bossCast.t += simDt;
+      if (battle.bossCast.t >= battle.bossCast.total) {
+        v6ExecuteBossSkill(battle.bossCast.skill, boss, aliveAllies);
+        if (battle.bossCast.skill.kind === 'annihilate') battle.bossAnnihilateCd = 20;
+        battle.bossCast = null;
+        battle.bossSkillCd = battle.bossSkillCdMax || 7;
+      }
+      return;
+    }
+    battle.bossSkillCd -= simDt;
+    if (battle.bossSkillCd > 0) return;
+    const set = V6_BOSS_SKILLS[cfg.id] || V6_BOSS_SKILLS.leviathan;
+    let skill;
+    if (battle.bossPhase === 2 && battle.bossAnnihilateCd <= 0 && Math.random() < 0.45) {
+      skill = { name: '全屏灭杀 · ' + set.p2, kind: 'annihilate', cast: 2.0, cd: 8, color: '#fb7185' };
+    } else {
+      skill = set.skills[battle.bossSkillIdx % set.skills.length];
+      battle.bossSkillIdx++;
+    }
+    battle.bossSkillCdMax = skill.cd || 8;
+    battle.bossCast = { skill, t: 0, total: skill.cast, name: skill.name };
+    addPopup(boss.x, boss.y - 100, `⚡ ${skill.name}`, skill.color || '#fb7185', true);
+    SFX.bossRoar();
+  };
+
+  // ---------- 我方：无敌 / 复活 ----------
+  function v6ReviveAllies(ratio) {
+    let n = 0;
+    battle.allies.forEach(a => {
+      if (a.hp <= 0) {
+        a.hp = Math.round(a.maxHp * ratio); a.shield = 0; a.freeze = 0; a.stun = 0; a.invuln = 1.2;
+        addPopup(a.x, a.y - 34, '✨ 复活!', '#86efac', true);
+        battle.effects.push({ x: a.x, y: a.y, r: 8, maxR: 60, color: '#86efac', life: 0.5 });
+        n++;
+      }
+    });
+    if (n) { SFX.win(); addPopup(cw * 0.4, ch * 0.4, `✨ 复活 ${n} 名队友`, '#86efac', true); }
+    return n;
+  }
+  const __v64OrigCast = castHeroUltimate;
+  castHeroUltimate = function (u) {
+    __v64OrigCast(u);
+    if (!u) return;
+    if (u.id === 'buck') {
+      u.invuln = Math.max(u.invuln || 0, 3.0);
+      battle.allies.forEach(a => { if (a.hp > 0) a.shield += Math.round(a.maxHp * 0.28); });
+      addPopup(u.x, u.y - 50, '🛡️ 铁壁无敌 3s', '#fbbf24', true);
+    } else if (u.id === 'odin') {
+      battle.allies.forEach(a => { if (a.hp > 0) { a.invuln = Math.max(a.invuln || 0, 2.2); a.shield += Math.round(a.maxHp * 0.20); } });
+      addPopup(u.x, u.y - 50, '✨ 圣光无敌 2.2s', '#fde047', true);
+    } else if (u.id === 'xiyue') {
+      v6ReviveAllies(0.5);
+    } else if (u.id === 'murphy') {
+      v6ReviveAllies(0.38);
+    }
+  };
+  function v6DrawBossCast(dt) {
+    const cast = battle.bossCast; if (!cast) return;
+    const p = Math.min(1, cast.t / cast.total);
+    const y = ch * 0.13;
+    const wBand = Math.min(cw * 0.78, 360);
+    ctx.save();
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = 'rgba(120,10,25,0.78)';
+    ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(cw / 2 - wBand / 2, y - 16, wBand, 32, 10); ctx.fill(); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '900 12px Inter, "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = '#ffffff';
+    const left = Math.max(0, cast.total - cast.t);
+    ctx.fillText(`⚠ ${cast.name}  ${left.toFixed(1)}s`, cw / 2, y);
+    ctx.fillStyle = 'rgba(251,113,133,0.95)';
+    ctx.fillRect(cw / 2 - wBand / 2 + 4, y + 11, (wBand - 8) * p, 3);
+    ctx.restore();
+  }
+  const __v64OrigDrawScene = drawBattleScene;
+  drawBattleScene = function (dt) {
+    __v64OrigDrawScene(dt);
+    v6DrawBossCast(dt);
+  };
+
+  // 初始化横屏监听
+  function v6InitOrientation() {
+    v6UpdateOrientation();
+    window.addEventListener('resize', v6UpdateOrientation);
+    window.addEventListener('orientationchange', () => setTimeout(v6UpdateOrientation, 300));
+    const btn = document.getElementById('btnRotateLandscape');
+    if (btn) btn.addEventListener('click', (e) => { e.stopPropagation(); v6TryLandscape(); });
+    const skip = document.getElementById('btnRotateSkip');
+    if (skip) skip.addEventListener('click', (e) => { e.stopPropagation(); sessionStorage.setItem('v6_rotate_dismissed', '1'); v6UpdateOrientation(); });
+    // 首次触摸尝试锁定横屏（仅在移动端与全屏可用时静默生效）
+    const once = () => {
+      window.removeEventListener('pointerdown', once);
+      if (v6IsTouch() && window.innerHeight > window.innerWidth) {
+        try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
+      }
+    };
+    window.addEventListener('pointerdown', once, { once: true });
+  }
 ﻿  // ==================== v6 · 面板 UI（装备工坊 / 宠物 / 站位编辑 / 主线 / 无尽）与交互 ====================
   const v6PosUI = { selected: null, dragging: false, dragId: null, px: 0, py: 0 };
   const v6UI = { gearHero: null, gearFilter: 'all', seg: 'gear' };
@@ -8745,6 +9067,7 @@
     document.addEventListener('visibilitychange', () => { lastFrameTime = performance.now(); });
 
     v6UpdateQuestTracker(); v6RenderCoach(); v6UpdateStartBtn();
+    if (typeof v6InitOrientation === 'function') v6InitOrientation();
     if (state.tutorial && !state.tutorial.done && state.prologueSeen) setTimeout(v6CheckTutorial, 1000);
   }
 
@@ -8763,7 +9086,8 @@
     getHeroStats, getEquipStats: v6GetEquipStats, petActiveLv: v6PetActiveLv, grantFrags: v6GrantPetFrags,
     ENEMY_KINDS: V6_ENEMY_KINDS, TEAM_PRESETS: V6_TEAM_PRESETS, bossArtFor: v6GetBossArt, enemyArtFor: v6GetEnemyArt,
     v6BossStats, v6BossRewardScale, v6EquipFit, v6FitGrade, v6EquipScoreFor, v6EquipEnhCap, v6LevelUpMax, v6LevelUpAll,
-    v6SubLootScale, v6SubRemaining, v6IslandEffects, v6IslandEligible, v6OpenIslandChoice, startSubRun, finishSubRun, artStatus: () => { const o = {}; Object.keys(V6_ART_FILES).forEach(k => { const im = V6_ART_IMG[k]; o[k] = !!(im && im.complete && im.naturalWidth); }); return o; },
+    v6SubLootScale, v6SubRemaining, v6IslandEffects, v6IslandEligible, v6OpenIslandChoice, startSubRun, finishSubRun,
+    castHeroUltimate, v6ExecuteBossSkill, v6ReviveAllies, V6_BOSS_SKILLS: (typeof V6_BOSS_SKILLS !== 'undefined' ? V6_BOSS_SKILLS : null), artStatus: () => { const o = {}; Object.keys(V6_ART_FILES).forEach(k => { const im = V6_ART_IMG[k]; o[k] = !!(im && im.complete && im.naturalWidth); }); return o; },
     WORLD_BOSSES, STORY_CHAPTERS, PET_CATALOG, V6_TUTORIAL_STEPS, V6_SETS, V6_SLOT_KEYS, V6_POS_KEYS
   };
 

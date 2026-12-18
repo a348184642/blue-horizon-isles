@@ -30,6 +30,7 @@ jobs:
           npx cap add android
           npx cap sync android
           node scripts/apply-android-icons.mjs
+          node scripts/set-android-orientation.mjs
       - name: Build Debug APK
         run: |
           cd android
