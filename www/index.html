@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蔚蓝浮岛：大航海纪元 · v6.1 无尽之海版</title>
+  <title>蔚蓝浮岛：大航海纪元 · v6.2 深海霸主版</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon.png">
   <link rel="apple-touch-icon" href="./icon.png">
@@ -4587,6 +4587,8 @@
     });
   }
 
+  // 立即归一化一次：慢网络下产出 interval 可能早于 window.onload 触发
+  try { v6NormalizeState(); } catch (e) { console.error(e); }
   const __v6OrigLoadState = loadState;
   loadState = function () {
     let legacy = null;
@@ -4610,9 +4612,9 @@
   };
 
   // ---------- 装备加成汇总 ----------
-  function v6FindEquip(uid) { return state.inventory.find(i => i.uid === uid); }
+  function v6FindEquip(uid) { return (state.inventory || []).find(i => i.uid === uid); }
   function v6EquipOwner(uid) {
-    for (const hid in state.equipped) {
+    for (const hid in (state.equipped || {})) {
       const eq = state.equipped[hid]; if (!eq) continue;
       for (const slot of V6_SLOT_KEYS) if (eq[slot] === uid) return hid;
     }
@@ -4620,7 +4622,7 @@
   }
   function v6GetEquipBonus(heroId) {
     const out = { atkFlat: 0, hpFlat: 0, atkPct: 0, hpPct: 0, crit: 0, dmgReduce: 0, spd: 0, critDmg: 0, regen: 0, freezeChance: 0, startShield: 0, startEnergy: 0, setCounts: {}, score: 0, count: 0 };
-    const eq = state.equipped[heroId]; if (!eq) return out;
+    const eq = state.equipped && state.equipped[heroId]; if (!eq) return out;
     for (const slot of V6_SLOT_KEYS) {
       const uid = eq[slot]; if (!uid) continue;
       const item = v6FindEquip(uid); if (!item) continue;
