@@ -1,0 +1,25 @@
+﻿蔚蓝浮岛：大航海纪元 —— www/vendor 与离线化第三方组件许可说明
+================================================================
+
+本目录（以及同级的 www/tailwind.css）中的文件为原项目所依赖的第三方开源组件，
+为摆脱境外 CDN、实现「零外链」离线运行而本地化打包，均遵循 MIT License：
+
+1. three.min.js
+   - 组件：three.js r160（npm 包 three@0.160.0，build/three.min.js）
+   - 许可：MIT License，Copyright (c) 2010-2023 three.js authors
+   - 主页：https://threejs.org
+   - 用途：祈愿页 3D 流星特效（WebGL 不可用或脚本缺失时代码会自动降级）
+
+2. peerjs.min.js
+   - 组件：PeerJS v1.5.4（dist/peerjs.min.js）
+   - 许可：MIT License，Copyright (c) 2015 Michelle Bu and Eric Zhang
+   - 主页：https://peerjs.com
+   - 用途：好友联机（WebRTC P2P，公共信令服务器）
+
+3. ../tailwind.css
+   - 组件：Tailwind CSS v3.4.17 预编译产物（CLI 扫描 www/index.html 生成，仅保留实际用到的工具类）
+   - 许可：MIT License，Copyright (c) Tailwind Labs, Inc.
+   - 主页：https://tailwindcss.com
+
+上述第三方组件仅受其各自 MIT 许可约束；本项目其余代码、角色设定、美术与文案仍为原创，
+仅用于个人学习与非商业交流，详见仓库根目录 README.md 中的法律与免责声明。
