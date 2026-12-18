@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蔚蓝浮岛：大航海纪元 · v6.2 深海霸主版</title>
+  <title>蔚蓝浮岛：大航海纪元 · v6.3 深海霸主版</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon.png">
   <link rel="apple-touch-icon" href="./icon.png">
@@ -528,6 +528,7 @@
           <span class="text-lg sm:text-2xl font-black italic text-white drop-shadow" id="comboCount">0</span>
           <span class="text-[11px] font-black text-yellow-100 tracking-wider ml-1">COMBO HIT!</span>
         </div>
+        <div id="battlePetHud" class="hidden pointer-events-none self-start ml-1 mt-1 flex flex-wrap gap-1.5 max-w-[75%]"></div>
         <div id="battleSkillBar" class="pointer-events-auto self-center flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center"></div>
       </div>
 
@@ -4550,6 +4551,8 @@
     if (!state.boss.best) state.boss.best = {};
     if (!state.boss.firstClear) state.boss.firstClear = {};
     if (typeof state.autoSalvageR !== 'boolean') state.autoSalvageR = false;
+    if (!state.subDives || typeof state.subDives !== 'object') state.subDives = { date: '', used: 0 };
+    if (!state.islandForm) state.islandForm = 'none';
     if (!state.petFrags || typeof state.petFrags !== 'object') state.petFrags = {};
     // 迁移旧「海兽」到宠物系统
     if (!state.pets || typeof state.pets !== 'object' || !state.pets.owned) {
@@ -5227,6 +5230,7 @@
       }
       if (r.dead !== dead) { r.dead = dead; r.btn.style.opacity = dead ? '0.4' : ''; r.btn.style.filter = dead ? 'grayscale(1)' : ''; }
     }
+    if (typeof v6SyncPetHud === 'function') v6SyncPetHud();
   }
   // 兼容旧调用：外部（v5 原函数）仍可能调用 renderBattleSkillBar
   renderBattleSkillBar = function () { v6SyncSkillBar(); };
@@ -5463,6 +5467,7 @@
     // 我方单位
     const list = v6GetPreviewAllies();
     for (let i = 0; i < list.length; i++) draw25DFighter(list[i]);
+    if (typeof v6DrawPreviewPets === 'function') v6DrawPreviewPets();
     // 拖动虚影
     if (v6PosUI.dragging) {
       const d = list.find(u => u.id === v6PosUI.dragId);
@@ -5799,9 +5804,6 @@
       }
     }
 
-    // 宠物（我方）
-    if (battle.pets && battle.pets.length) for (const p of battle.pets) v6DrawBattlePet(p);
-
     // 单位按 Y 排序（复用数组，避免每帧展开拷贝）
     const drawList = battle._drawList || (battle._drawList = []);
     drawList.length = 0;
@@ -5809,6 +5811,9 @@
     for (const e of battle.enemies) drawList.push(e);
     drawList.sort((a, b) => a.y - b.y);
     for (let i = 0; i < drawList.length; i++) draw25DFighter(drawList[i]);
+
+    // 宠物（我方）画在单位之后，确保始终可见
+    if (battle.pets && battle.pets.length) for (const p of battle.pets) v6DrawBattlePet(p);
 
     if (battle.mode === 'boss' && battle.running) {
       v6SetBattleInfo(`⏱️ ${Math.max(0, Math.ceil(battle.bossTimer))}s · 伤害 ${Math.floor(battle.bossDmgTotal).toLocaleString()} / ${Math.floor(battle.bossMaxHp).toLocaleString()}`);
@@ -6083,15 +6088,16 @@
     // ---------- 出战宠物（最多 2 只） ----------
     (state.pets.active || []).forEach((pid, i) => {
       const def = PET_MAP[pid], own = state.pets.owned[pid]; if (!def || !own) return;
-      battle.pets.push({ id: pid, def, lv: own.lv || 1, star: own.star || 1, x: cw * (0.215 + i * 0.07), y: ch * (0.24 + i * 0.15), ph: Math.random() * 6, cd: Math.max(1.5, def.cd * 0.55), cdMax: def.cd });
+      const cdMul = (state.islandForm === 'sanctuary') ? 0.8 : 1;
+      battle.pets.push({ id: pid, def, lv: own.lv || 1, star: own.star || 1, x: cw * 0.115, y: ch * (0.30 + i * 0.16), ph: Math.random() * 6, cd: Math.max(1.5, def.cd * 0.55 * cdMul), cdMax: def.cd * cdMul });
     });
 
     const biome = BIOMES[getBiomeIndex()];
     if (mode === 'boss') {
       const cfg = WORLD_BOSS_MAP[opts.bossId || 'leviathan'] || WORLD_BOSSES[0];
       if (state.stage < cfg.unlock) { battle.running = false; showToast(`该 BOSS 需通关第 ${cfg.unlock} 关后解锁`); return; }
-      const g = 1 + 0.10 * Math.max(0, state.stage - cfg.unlock);
-      const bossHp = Math.round(cfg.hpBase * g), bossAtk = Math.round(cfg.atkBase * g);
+      const bs = (typeof v6BossStats === 'function') ? v6BossStats(cfg) : { hp: Math.round(cfg.hpBase * (1 + 0.10 * Math.max(0, state.stage - cfg.unlock))), atk: Math.round(cfg.atkBase * (1 + 0.10 * Math.max(0, state.stage - cfg.unlock))) };
+      const bossHp = bs.hp, bossAtk = bs.atk;
       battle.bossCfg = { cfg, unlock: cfg.unlock };
       battle.bossMaxHp = bossHp; battle.bossDmgTotal = 0; battle.bossTimer = cfg.time;
       battle.enemies.push({
@@ -6200,6 +6206,7 @@
       }
     }
     v6BuildSkillBar();
+    if (typeof v6SyncPetHud === 'function') v6SyncPetHud(true);
     if (typeof v6RenderCoach === 'function') v6RenderCoach();
     SFX.battleStart(mode);
   }
@@ -6214,6 +6221,7 @@
   function damageUnit(target, amount, color = '#ffffff', isSkill = false) {
     if (!isSkill && Math.random() < (target.dodge || 0)) { addPopup(target.x, target.y - 26, '💨 闪避!', '#7dd3fc'); return; }
     let dmg = amount;
+    if (target.isBoss && state.islandForm === 'fortress') dmg = Math.round(dmg * 1.2);
     if (target.team === 'ally' && target.dmgReduce) dmg = Math.round(dmg * (1 - target.dmgReduce));
     if (target.team === 'enemy' && target.dmgReduce) dmg = Math.round(dmg * (1 - target.dmgReduce));
     if (battle.mode === 'boss' && target.team === 'enemy') battle.bossDmgTotal += dmg;
@@ -7293,12 +7301,17 @@
       relics: grade === 'S' ? cfg.reward.relic : grade === 'A' ? Math.max(1, Math.round(cfg.reward.relic * 0.7)) : 0,
       exp: Math.round((120 + tier * 55) * g.mult)
     };
+    const rwScale = v6BossRewardScale(cfg);
+    rw.diamond = Math.round(rw.diamond * rwScale);
+    rw.gold = Math.round(rw.gold * rwScale);
+    rw.tickets = Math.round(rw.tickets * rwScale);
+    rw.metal = Math.round(rw.metal * rwScale);
     const drops = [];
     const floor = grade === 'S' ? (tier >= 4 ? 'SSR' : 'SR') : grade === 'A' ? (tier >= 3 ? 'SSR' : 'SR') : grade === 'B' ? 'SR' : 'R';
     const bonus = Math.floor(tier / 2) + (grade === 'S' ? 3 : grade === 'A' ? 2 : grade === 'B' ? 1 : 0);
     const nDrops = grade === 'S' ? 4 : grade === 'A' ? 2 : grade === 'B' ? 1 : (Math.random() < 0.35 ? 1 : 0);
     for (let i = 0; i < nDrops; i++) drops.push(v6MakeEquip(Math.max(1, state.stage), floor, bonus));
-    const frags = Math.max(1, Math.round(cfg.reward.frags * g.mult));
+    const frags = Math.max(1, Math.round(cfg.reward.frags * g.mult * Math.min(2.4, rwScale)));
     let firstClear = false;
     if (grade === 'S' && !state.boss.firstClear[cfg.id]) {
       firstClear = true; state.boss.firstClear[cfg.id] = true;
@@ -7349,8 +7362,8 @@
       const locked = state.stage < b.unlock;
       const best = (state.boss.best && state.boss.best[b.id]) || 0;
       const cleared = !!(state.boss.firstClear && state.boss.firstClear[b.id]);
-      const g = 1 + 0.10 * Math.max(0, state.stage - b.unlock);
-      const hp = Math.round(b.hpBase * g);
+      const bs = v6BossStats(b);
+      const hp = bs.hp;
       const floorS = b.tier >= 4 ? 'SSR' : 'SR';
       return `<div class="v6-boss-card ${locked ? 'v6-locked' : ''}" style="--bc:${b.color}">
         <div class="v6-boss-ico">${locked ? '🔒' : `<img src="./assets/boss_${b.id}.webp" alt="${b.short}" />`}</div>
@@ -7358,7 +7371,7 @@
           <div class="flex items-center gap-1.5 flex-wrap"><span class="text-[12px] font-black text-white">${b.name}</span><span class="v6-rar-tag" style="background:${b.color}33;color:${b.color}">T${b.tier} ${b.element}</span>${cleared ? '<span class="v6-rar-tag" style="background:rgba(16,185,129,.25);color:#6ee7b7">首通✓</span>' : ''}</div>
           <div class="text-[10px] text-sky-200/80 leading-snug mt-0.5">${b.desc}</div>
           <div class="text-[10px] text-amber-200/90 mt-0.5">${b.mechText}</div>
-          <div class="text-[10px] text-sky-300/85 mt-0.5">生命 ${hp >= 100000 ? Math.round(hp / 10000) + '万' : (hp / 10000).toFixed(1) + '万'} · 限时 ${b.time}s · 推荐战力 ${(b.recPower || 0).toLocaleString()} · 最高 ${best.toLocaleString()}</div>
+          <div class="text-[10px] text-sky-300/85 mt-0.5">生命 ${hp >= 100000 ? Math.round(hp / 10000) + '万' : (hp / 10000).toFixed(1) + '万'} · 限时 ${b.time}s · 推荐战力 ${(bs.recPower || 0).toLocaleString()} · 最高 ${best.toLocaleString()}</div>
           <div class="text-[10px] text-emerald-300/90">爆率：S 级 4 件（保底 ${floorS}）/ A 级 2 件 · 💎${b.reward.dia} 🪙${b.reward.gold} 🎫${b.reward.tkt} 🐾${b.reward.frags}</div>
         </div>
         <button data-boss-go="${b.id}" class="v6-boss-btn ${locked ? 'v6-off' : ''}" ${locked ? 'disabled' : ''}>${locked ? `第${b.unlock}关解锁` : '挑战'}</button>
@@ -7550,6 +7563,459 @@
     v6DrawBossIntro(dt);
     v6DrawUrFx(dt);
   };
+// ==================================================================================
+  // v6.3 · 一键升级 / 装备契合度与强化上限 / BOSS 难度 / 宠物上阵 / 深潜日常 / 浮岛终局
+  // ==================================================================================
+  const V6_ENH_MAX = { R: 5, SR: 10, SSR: 15, UR: 20 };
+  const V6_ROLE_TYPE = {
+    buck: 'tank', odin: 'tank', hawk: 'tank',
+    blade: 'dps', kevin: 'dps', raine: 'dps', luna: 'dps', alan: 'dps', shelly: 'dps', lina: 'dps',
+    xiyue: 'support', murphy: 'support'
+  };
+  const V6_FIT_W = {
+    tank: { hp: 1.0, hpPct: 1.0, dmgReduce: 1.2, atk: 0.25, atkPct: 0.3, crit: 0.2, critDmg: 0.2, spd: 0.3 },
+    dps: { atk: 1.0, atkPct: 1.0, crit: 1.0, critDmg: 0.9, spd: 0.7, hp: 0.25, hpPct: 0.25, dmgReduce: 0.25 },
+    support: { hp: 0.7, hpPct: 0.8, atk: 0.6, atkPct: 0.6, spd: 0.6, crit: 0.35, dmgReduce: 0.5 }
+  };
+  function v6HeroType(id) { return V6_ROLE_TYPE[id] || (v6HeroRole(id) === 'front' ? 'tank' : 'dps'); }
+  function v6EquipFit(heroId, item) {
+    const type = v6HeroType(heroId);
+    const s = v6GetEquipStats(item);
+    const pts = {
+      atk: s.atk * 3.8, hp: s.hp * 0.45, atkPct: s.atkPct * 28, hpPct: s.hpPct * 14,
+      crit: s.crit * 55, dmgReduce: s.dmgReduce * 40, spd: s.spd * 26, critDmg: s.critDmg * 22
+    };
+    const total = Object.keys(pts).reduce((a, k) => a + pts[k], 0) || 1;
+    const w = V6_FIT_W[type];
+    let fit = 0;
+    Object.keys(pts).forEach(k => { fit += (pts[k] / total) * (w[k] || 0); });
+    // 与已穿戴同套装的契合加成
+    const eq = state.equipped[heroId] || {};
+    let sameSet = 0;
+    V6_SLOT_KEYS.forEach(sl => { const uid = eq[sl]; if (!uid) return; const it = v6FindEquip(uid); if (it && it.setId === item.setId) sameSet++; });
+    return Math.max(0, Math.min(1, fit * 1.12 + sameSet * 0.04));
+  }
+  function v6FitGrade(fit) { return fit >= 0.75 ? 'S' : fit >= 0.6 ? 'A' : fit >= 0.45 ? 'B' : 'C'; }
+  // 品级权重最高，其次契合度，最后才是强化等级
+  v6EquipScoreFor = function (heroId, item) {
+    const rar = V6_RARITY[item.rarity].idx + 1;
+    return Math.round(rar * 1000 + v6EquipFit(heroId, item) * 600 + (item.enh || 0) * 8);
+  };
+
+  // ---------- 一键升级 ----------
+  function v6LevelUpMax(heroId) {
+    const h = state.heroes[heroId];
+    if (!h || !h.owned) return { levels: 0, spent: 0 };
+    let levels = 0, spent = 0;
+    while (levels < 500) {
+      const cost = 60 + h.lv * 45;
+      if (state.res.gold < cost) break;
+      state.res.gold -= cost; h.spentGold = (h.spentGold || 0) + cost; h.lv += 1; levels++; spent += cost;
+    }
+    return { levels, spent };
+  }
+  function v6LevelUpAll() {
+    let total = 0, spent = 0;
+    v6OwnedIds().forEach(id => {
+      const h = state.heroes[id]; if (!h) return;
+      while (h.lv < 500) {
+        const cost = 60 + h.lv * 45;
+        if (state.res.gold < cost) break;
+        state.res.gold -= cost; h.spentGold = (h.spentGold || 0) + cost; h.lv += 1; total++; spent += cost;
+      }
+    });
+    if (total > 0) {
+      SFX.win(); showToast(`⚡ 一键升级完成：共提升 ${total} 级，消耗 🪙${spent.toLocaleString()}`);
+    } else showToast('金币不足，无法继续升级');
+    saveState(); updateHUD(); renderPanel();
+    return total;
+  }
+
+  // ---------- 强化上限按品质 ----------
+  function v6EquipEnhCap(item) { return V6_ENH_MAX[item.rarity] || 10; }
+  v6EnhanceItem = function (heroId, slot) {
+    const uid = state.equipped[heroId] && state.equipped[heroId][slot];
+    if (!uid) { showToast('该槽位没有装备'); return; }
+    const item = v6FindEquip(uid); if (!item) return;
+    const cap = v6EquipEnhCap(item);
+    if ((item.enh || 0) >= cap) { showToast(`${V6_RARITY[item.rarity].name}装备强化上限为 +${cap}`); return; }
+    const cost = v6EquipEnhCost(item);
+    if (state.res.gold < cost.gold || state.res.metal < cost.metal) { showToast(`强化需要 🪙${cost.gold} 与 🔩${cost.metal}`); return; }
+    state.res.gold -= cost.gold; state.res.metal -= cost.metal; item.enh = (item.enh || 0) + 1;
+    SFX.build(); showToast(`⚒️ ${v6EquipName(item)} 强化至 +${item.enh}/${cap}！`);
+    saveState(); updateHUD();
+  };
+  // 一键最优装备：品级 > 契合度 > 强化
+  v6AutoEquipBest = function (heroId) {
+    let changed = 0;
+    if (!state.equipped[heroId]) state.equipped[heroId] = {};
+    for (const slot of V6_SLOT_KEYS) {
+      const curUid = state.equipped[heroId][slot];
+      const cur = curUid ? v6FindEquip(curUid) : null;
+      let best = cur, bestScore = cur ? v6EquipScoreFor(heroId, cur) : -1;
+      for (const it of state.inventory) {
+        if (it.slot !== slot) continue;
+        const owner = v6EquipOwner(it.uid);
+        if (owner && owner !== heroId) continue;
+        const sc = v6EquipScoreFor(heroId, it);
+        if (sc > bestScore) { best = it; bestScore = sc; }
+      }
+      if (best && (!cur || best.uid !== cur.uid)) { state.equipped[heroId][slot] = best.uid; changed++; }
+    }
+    return changed;
+  };
+
+  // ---------- 世界 BOSS：随关卡指数成长 ----------
+  const V6_BOSS_TIER_MULT = { 1: 1.0, 2: 1.55, 3: 2.3, 4: 3.4, 5: 4.8, 6: 6.5 };
+  function v6BossStats(cfg, stage) {
+    const st = Math.max(1, stage || state.stage);
+    const scale = Math.pow(1.22, st - 1);
+    const tm = V6_BOSS_TIER_MULT[cfg.tier] || 1;
+    const hp = Math.round(13500 * scale * tm);
+    const atk = Math.round(90 * scale * (0.9 + (cfg.tier || 1) * 0.12));
+    return { hp, atk, recPower: Math.round(hp / 16 + atk * 2.4) };
+  }
+  function v6BossRewardScale(cfg) { return 1 + Math.max(0, state.stage - cfg.unlock) * 0.15; }
+
+  // ---------- 宠物战斗显示（放大 + 名字/等级/冷却） ----------
+  v6DrawBattlePet = function (p) {
+    const def = p.def; if (!def) return;
+    const bob = Math.sin(waveTime * 3 + p.ph) * 4;
+    const x = p.x, y = p.y + bob;
+    const gl = gfxGlow(def.color);
+    ctx.save();
+    ctx.globalAlpha = 0.55; ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(gl, x - 38, y - 38, 76, 76);
+    ctx.restore();
+    // 光环
+    ctx.strokeStyle = def.color; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(x, p.y + 30, 22, 8, 0, 0, Math.PI * 2); ctx.stroke();
+    // 冷却环
+    const pct = 1 - Math.max(0, p.cd) / p.cdMax;
+    ctx.strokeStyle = 'rgba(2,6,23,0.75)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(x, y - 2, 26, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = def.color; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(x, y - 2, 26, -Math.PI / 2, -Math.PI / 2 + pct * Math.PI * 2); ctx.stroke();
+    // 图标
+    ctx.font = '34px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(def.icon, x, y);
+    // 名字 & 等级
+    ctx.font = 'bold 9px Inter, sans-serif';
+    ctx.fillStyle = 'rgba(3,15,30,0.85)';
+    ctx.beginPath(); ctx.roundRect(x - 26, p.y + 34, 52, 13, 6); ctx.fill();
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fillText(`${def.name.slice(0, 3)} Lv.${p.lv}`, x, p.y + 41);
+    // 技能就绪提示
+    if (p.cd <= 0.15) {
+      ctx.fillStyle = def.color; ctx.font = 'bold 9px Inter, sans-serif';
+      ctx.fillText('就绪!', x, p.y - 34);
+    }
+  };
+  function v6DrawPreviewPets() {
+    const active = state.pets.active || [];
+    active.forEach((pid, i) => {
+      const def = PET_MAP[pid], own = state.pets.owned[pid];
+      if (!def || !own) return;
+      v6DrawBattlePet({ def, lv: own.lv || 1, star: own.star || 1, x: cw * 0.115, y: ch * (0.30 + i * 0.16), ph: i, cd: 0, cdMax: 1 });
+    });
+  }
+  // 战斗 HUD 宠物条
+  let v6PetHudLast = 0;
+  function v6SyncPetHud(force) {
+    const box = document.getElementById('battlePetHud'); if (!box) return;
+    const now = performance.now();
+    if (!force && now - v6PetHudLast < 220) return;
+    v6PetHudLast = now;
+    if (!battle.running || !battle.pets || !battle.pets.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    box.innerHTML = battle.pets.map(p => {
+      const pct = Math.round((1 - Math.max(0, p.cd) / p.cdMax) * 100);
+      return `<div class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-950/80 border border-teal-300/50">
+        <span class="text-base leading-none">${p.def.icon}</span>
+        <div class="leading-tight">
+          <div class="text-[9px] font-black text-teal-100">${p.def.name.slice(0, 3)} Lv.${p.lv}</div>
+          <div class="w-16 h-1 rounded-full bg-slate-800 overflow-hidden mt-0.5"><div class="h-full" style="width:${pct}%;background:${p.def.color}"></div></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // ---------- 深潜：每日限次 + 随进度放大 ----------
+  const V6_SUB_LIMIT = 3;
+  function v6TodayKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function v6EnsureSubDives() {
+    const today = v6TodayKey();
+    if (!state.subDives || state.subDives.date !== today) state.subDives = { date: today, used: 0 };
+  }
+  function v6SubRemaining() { v6EnsureSubDives(); return Math.max(0, V6_SUB_LIMIT - state.subDives.used); }
+  function v6SubLootScale() {
+    const base = 1 + Math.max(0, state.stage - 1) * 0.55 + state.level * 0.08;
+    return base * (state.islandForm === 'sanctuary' ? 1.3 : 1);
+  }
+  const __v63OrigStartSubRun = startSubRun;
+  startSubRun = function () {
+    v6EnsureSubDives();
+    if (v6SubRemaining() <= 0) {
+      showToast(`今日深潜次数已用完（${V6_SUB_LIMIT}/${V6_SUB_LIMIT}），明日 0 点重置`);
+      return;
+    }
+    state.subDives.used += 1;
+    saveState();
+    __v63OrigStartSubRun();
+    // 宝藏价值随主线/等级放大
+    const scale = v6SubLootScale();
+    subGame.treasures.forEach(t => { if (typeof t.val === 'number') t.val = Math.round(t.val * scale); });
+    v6UpdateSubUI();
+  };
+  const __v63OrigSpawnSubTreasure = spawnSubTreasure;
+  spawnSubTreasure = function () {
+    __v63OrigSpawnSubTreasure();
+    const t = subGame.treasures[subGame.treasures.length - 1];
+    if (t && typeof t.val === 'number') t.val = Math.round(t.val * v6SubLootScale());
+  };
+  function v6UpdateSubUI() {
+    const btn = document.getElementById('btnStartSub');
+    const info = document.getElementById('subDiveInfo');
+    const left = v6SubRemaining();
+    if (info) info.textContent = `今日深潜 ${V6_SUB_LIMIT - left}/${V6_SUB_LIMIT} 次 · 剩余 ${left} 次 · 产出倍率 ×${v6SubLootScale().toFixed(1)}`;
+    if (btn) {
+      btn.disabled = left <= 0;
+      btn.textContent = left > 0 ? `启动声纳下潜！（剩余 ${left} 次）` : '今日次数已用完，明日再来';
+      btn.classList.toggle('opacity-50', left <= 0);
+    }
+  }
+
+  // ---------- 浮岛终局：海上堡垒 / 大型庇护所 ----------
+  const V6_ISLAND_FORMS = {
+    fortress: {
+      name: '海上堡垒', icon: '🏰', color: '#f97316',
+      desc: '以炮台与装甲塔把浮岛变成要塞：全队生命与减伤大幅提升，对世界BOSS伤害加成。',
+      effects: ['全队生命 +25%', '全队减伤 +10%', '对世界BOSS伤害 +20%', '远征/世界BOSS向']
+    },
+    sanctuary: {
+      name: '海上大型庇护所', icon: '⛩️', color: '#38bdf8',
+      desc: '以穹顶、灯塔与浮空庭院庇护船员：产出、挂机与宠物、深潜收益全面提升。',
+      effects: ['全局产速 +40%', '挂机金币 +60%', '宠物技能冷却 -20%', '深潜产出 +30%']
+    }
+  };
+  function v6IslandEligible() { return BUILDINGS.every(b => (state.buildings[b.id] || 0) >= 8); }
+  function v6IslandProgress() {
+    const total = BUILDINGS.reduce((s, b) => s + Math.min(8, state.buildings[b.id] || 0), 0);
+    return { total, need: BUILDINGS.length * 8 };
+  }
+  function v6OpenIslandChoice() {
+    const cards = Object.keys(V6_ISLAND_FORMS).map(k => {
+      const f = V6_ISLAND_FORMS[k];
+      return `<div class="rounded-2xl p-3 border-2" style="border-color:${f.color}88;background:linear-gradient(150deg,${f.color}18,rgba(4,16,34,.9))">
+        <div class="flex items-center gap-2"><span class="text-2xl">${f.icon}</span><div><div class="text-sm font-black" style="color:${f.color}">${f.name}</div><div class="text-[10px] text-sky-200/85">${descShort(f.desc)}</div></div></div>
+        <div class="mt-2 space-y-0.5">${f.effects.map(e => `<div class="text-[11px] text-sky-100/90">· ${e}</div>`).join('')}</div>
+        <button data-island-form="${k}" class="mt-2 w-full py-1.5 rounded-xl font-black text-xs" style="background:${f.color};color:#06121f">选择${f.name}</button>
+      </div>`;
+    }).join('');
+    function descShort(d) { return d.length > 26 ? d.slice(0, 26) + '…' : d; }
+    openModal('🏝️ 浮岛终局形态', `<div class="space-y-2">
+      <p class="text-[11px] text-sky-200/85 leading-relaxed">六座设施全部达到 Lv.8 后，浮岛可以定型为两种终局形态之一，<strong class="text-amber-200">选定后不可更改</strong>，请按你的玩法选择。</p>
+      <div class="space-y-2">${cards}</div></div>`, [{ label: '再想想', primary: false }]);
+    document.querySelectorAll('[data-island-form]').forEach(btn => btn.addEventListener('click', () => {
+      const k = btn.dataset.islandForm;
+      state.islandForm = k; saveState(); closeModal(); updateHUD(); renderPanel(); SFX.wishGold();
+      showToast(`🏝️ 浮岛已定型为「${V6_ISLAND_FORMS[k].name}」！`);
+    }));
+  }
+  function v6IslandEffects() {
+    if (state.islandForm === 'fortress') return { hpPct: 0.25, dmgReduce: 0.10, bossDmg: 1.20 };
+    if (state.islandForm === 'sanctuary') return { prod: 1.40, idle: 1.60, petCd: 0.80, sub: 1.30 };
+    return {};
+  }
+  const __v63OrigGetHeroStats = getHeroStats;
+  getHeroStats = function (heroId, customState = state) {
+    const st = __v63OrigGetHeroStats(heroId, customState);
+    const fx = v6IslandEffects();
+    if (!fx.hpPct && !fx.dmgReduce) return st;
+    const hp = Math.round(st.hp * (1 + (fx.hpPct || 0)));
+    return Object.assign({}, st, {
+      hp,
+      power: Math.round(st.power * (1 + (fx.hpPct || 0) * 0.5 + (fx.dmgReduce || 0) * 1.2)),
+      dmgReduce: Math.min(0.75, (st.dmgReduce || 0) + (fx.dmgReduce || 0))
+    });
+  };
+  // 庇护所：补足额外产出（不修改原 interval）
+  setInterval(() => {
+    const fx = v6IslandEffects();
+    if (!fx.prod) return;
+    const purMult = 1 + (state.buildings.purifier || 0) * 0.2 + (state.assignments.purifier ? 0.25 : 0);
+    const colLv = state.buildings.collector || 0, fishLv = state.buildings.fishing || 0, facLv = state.buildings.fishFactory || 0;
+    const extra = fx.prod - 1;
+    if (colLv > 0) {
+      state.res.wood += Math.round(colLv * 0.65 * purMult * extra);
+      state.res.plastic += Math.round(colLv * 0.5 * purMult * extra);
+      state.res.metal += Math.max(0, Math.round(colLv * 0.4 * purMult * extra));
+    }
+    if (fishLv > 0) state.res.fish += Math.max(0, Math.round(fishLv * 0.7 * purMult * extra));
+    if (facLv > 0) state.res.gold += Math.round(facLv * 14 * purMult * extra);
+    state.idleGold += Math.round((1.6 + state.stage * 1.25) * purMult * (fx.idle - 1));
+  }, 1500);
+
+  // ---------- 建筑分级外观（越来越豪华） ----------
+  drawEvolvingFacility = function (s, lv, b, assigned) {
+    const tier = lv >= 9 ? 4 : lv >= 6 ? 3 : lv >= 3 ? 2 : lv > 0 ? 1 : 0;
+    const palette = [
+      null,
+      { a: '#8a6a44', b: '#4a3520', c: '#c8a06a', glow: 'rgba(200,160,106,0.15)' },
+      { a: '#7c8b9a', b: '#33414f', c: '#cbd5e1', glow: 'rgba(148,197,255,0.18)' },
+      { a: '#3b82c4', b: '#0e3a5f', c: '#7dd3fc', glow: 'rgba(56,189,248,0.28)' },
+      { a: '#c9962c', b: '#6b4310', c: '#fde68a', glow: 'rgba(253,224,71,0.32)' }
+    ][tier] || { a: '#64748b', b: '#1e293b', c: '#94a3b8', glow: 'rgba(148,163,184,0.12)' };
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    // 光晕
+    const pulse = 22 + tier * 6 + Math.sin(waveTime * 3 + s.x) * 2;
+    const aura = ctx.createRadialGradient(0, -2, 2, 0, -2, pulse);
+    aura.addColorStop(0, palette.glow); aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0, -2, pulse, 0, Math.PI * 2); ctx.fill();
+
+    const scale = 0.75 + tier * 0.12;
+    ctx.save(); ctx.scale(scale, scale);
+    // 底座平台
+    ctx.fillStyle = palette.b;
+    ctx.beginPath(); ctx.ellipse(0, 18, 34, 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = palette.c; ctx.lineWidth = 1.6; ctx.stroke();
+    if (tier === 0) {
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(148,163,184,0.65)';
+      ctx.beginPath(); ctx.roundRect(-24, -6, 48, 22, 6); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(203,213,225,0.7)'; ctx.font = 'bold 8px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('待建', 0, 8);
+    } else if (tier === 1) {
+      // 木筏：木桩 + 木箱 + 草棚
+      ctx.fillStyle = palette.a;
+      for (let i = -1; i <= 1; i++) { ctx.fillRect(i * 12 - 2, 8, 4, 12); }
+      ctx.fillStyle = '#b0895a'; ctx.fillRect(-16, -2, 14, 12); ctx.strokeStyle = '#6b4a26'; ctx.strokeRect(-16, -2, 14, 12);
+      ctx.beginPath(); ctx.moveTo(2, -12); ctx.lineTo(20, -12); ctx.lineTo(11, -24); ctx.closePath(); ctx.fillStyle = '#8a6a44'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#5b3f22'; ctx.fillRect(4, -10, 3, 10); ctx.fillRect(14, -10, 3, 10);
+    } else if (tier === 2) {
+      // 工业：金属台 + 管道 + 烟囱 + 齿轮
+      ctx.fillStyle = palette.a; ctx.fillRect(-20, -8, 40, 16);
+      ctx.strokeStyle = palette.c; ctx.strokeRect(-20, -8, 40, 16);
+      ctx.fillStyle = palette.b; ctx.fillRect(-6, -22, 10, 16);
+      ctx.fillStyle = 'rgba(203,213,225,0.6)';
+      ctx.beginPath(); ctx.arc(-1, -14, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = palette.c; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(10, 6); ctx.lineTo(10, -10); ctx.lineTo(20, -10); ctx.stroke();
+      ctx.fillStyle = palette.b; ctx.fillRect(-26, -4, 6, 12);
+    } else if (tier === 3) {
+      // 晶能：穹顶 + 晶簇 + 浮空环
+      ctx.fillStyle = palette.a; ctx.beginPath(); ctx.arc(0, 0, 17, Math.PI, 0); ctx.fill();
+      ctx.strokeStyle = palette.c; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = palette.b; ctx.fillRect(-18, 0, 36, 10);
+      for (const dx of [-26, 24]) {
+        ctx.fillStyle = palette.c; ctx.globalAlpha = 0.85;
+        ctx.beginPath(); ctx.moveTo(dx, 10); ctx.lineTo(dx + 4, -12); ctx.lineTo(dx + 8, 10); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.strokeStyle = 'rgba(125,211,252,0.75)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(0, -4, 22, 7, waveTime * 0.8, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(224,242,254,0.9)'; ctx.beginPath(); ctx.arc(0, -18, 2.2, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // 黄金：多层塔楼 + 尖顶 + 旗帜 + 强光环
+      ctx.fillStyle = palette.b; ctx.fillRect(-24, -4, 48, 12);
+      ctx.fillStyle = palette.a; ctx.fillRect(-16, -20, 32, 18);
+      ctx.fillStyle = palette.c; ctx.fillRect(-16, -20, 32, 2); ctx.fillRect(-16, -10, 32, 2);
+      ctx.fillStyle = palette.a; ctx.fillRect(-8, -34, 16, 16);
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.moveTo(-10, -34); ctx.lineTo(0, -48); ctx.lineTo(10, -34); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(0, -30, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(253,224,71,0.8)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, -48); ctx.lineTo(0, -56); ctx.stroke();
+      ctx.fillStyle = '#b91c1c'; ctx.beginPath(); ctx.moveTo(0, -56); ctx.lineTo(12, -52); ctx.lineTo(0, -48); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+
+    // 名牌
+    const wPill = 84, hPill = 26;
+    ctx.fillStyle = 'rgba(3,15,30,0.86)';
+    ctx.strokeStyle = tier >= 4 ? '#fde047' : tier >= 3 ? '#38bdf8' : tier >= 2 ? '#94a3b8' : 'rgba(251,191,36,0.6)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(-wPill / 2, -6, wPill, hPill, 13); ctx.fill(); ctx.stroke();
+    ctx.font = '13px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(b.icon, -wPill / 2 + 7, 7);
+    ctx.font = 'bold 10px Inter, sans-serif';
+    ctx.fillStyle = tier >= 4 ? '#fef08a' : '#e0f2fe';
+    ctx.fillText(lv > 0 ? `Lv.${lv}` : '待建', -wPill / 2 + 26, 6);
+    const stars = tier >= 4 ? '★★★★' : tier >= 3 ? '★★★' : tier >= 2 ? '★★' : tier >= 1 ? '★' : '';
+    if (stars) { ctx.font = '7px sans-serif'; ctx.fillStyle = '#fde047'; ctx.fillText(stars, -wPill / 2 + 26, 14); }
+    if (assigned && ART_IMGS[assigned] && ART_IMGS[assigned].complete) {
+      ctx.save(); ctx.beginPath(); ctx.arc(wPill / 2 - 11, 7, 9, 0, Math.PI * 2); ctx.clip();
+      ctx.drawImage(ART_IMGS[assigned], wPill / 2 - 20, -2, 18, 18); ctx.restore();
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(wPill / 2 - 11, 7, 9, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  // ---------- 浮岛终局外观 ----------
+  function v6DrawIslandForm(cx, cy, size) {
+    const form = state.islandForm;
+    if (!form) return;
+    const t = waveTime;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (form === 'fortress') {
+      // 环形要塞墙 + 四角炮塔
+      ctx.strokeStyle = 'rgba(148,163,184,0.85)'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.ellipse(0, size * 0.10, size * 0.46, size * 0.15, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(251,191,36,0.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, size * 0.10, size * 0.46, size * 0.15, 0, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 4; i++) {
+        const ang = i * Math.PI / 2 + Math.PI / 4;
+        const x = Math.cos(ang) * size * 0.44, y = size * 0.10 + Math.sin(ang) * size * 0.145;
+        ctx.fillStyle = '#475569'; ctx.fillRect(x - 9, y - 26, 18, 28);
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(x - 11, y - 30, 22, 5);
+        ctx.fillStyle = '#f87171'; ctx.fillRect(x - 2, y - 22, 4, 4);
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, y - 30); ctx.lineTo(x, y - 44); ctx.stroke();
+        ctx.fillStyle = '#b91c1c'; ctx.beginPath(); ctx.moveTo(x, y - 44); ctx.lineTo(x + 12, y - 40); ctx.lineTo(x, y - 36); ctx.closePath(); ctx.fill();
+      }
+      // 护盾光罩
+      ctx.strokeStyle = `rgba(56,189,248,${0.25 + Math.sin(t * 2) * 0.08})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(0, size * 0.06, size * 0.52, size * 0.30, 0, 0, Math.PI * 2); ctx.stroke();
+    } else if (form === 'sanctuary') {
+      // 白色阶梯 + 穹顶 + 灯塔光束
+      for (let i = 0; i < 3; i++) {
+        ctx.strokeStyle = `rgba(224,242,254,${0.8 - i * 0.18})`; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(0, size * (0.14 + i * 0.045), size * (0.44 + i * 0.03), size * (0.14 + i * 0.01), 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      // 穹顶
+      ctx.fillStyle = 'rgba(186,230,253,0.9)';
+      ctx.beginPath(); ctx.arc(0, -size * 0.30, size * 0.11, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(0, -size * 0.41, 4, 0, Math.PI * 2); ctx.fill();
+      // 灯塔光束
+      const beam = ctx.createLinearGradient(0, -size * 0.42, size * 0.5, -size * 0.7);
+      beam.addColorStop(0, 'rgba(224,242,254,0.35)'); beam.addColorStop(1, 'rgba(224,242,254,0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath(); ctx.moveTo(0, -size * 0.41); ctx.lineTo(size * 0.52, -size * 0.62); ctx.lineTo(size * 0.52, -size * 0.78); ctx.closePath(); ctx.fill();
+      // 浮空灯
+      for (let i = 0; i < 5; i++) {
+        const a = t * 0.5 + i * (Math.PI * 2 / 5);
+        const x = Math.cos(a) * size * 0.40, y = -size * 0.10 + Math.sin(a * 1.3) * size * 0.12;
+        ctx.fillStyle = 'rgba(253,230,138,0.95)'; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(253,230,138,0.22)'; ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  const __v63OrigDrawBaseScene = drawBaseScene;
+  drawBaseScene = function (dt) {
+    __v63OrigDrawBaseScene(dt);
+    if (!state.islandForm) return;
+    const bob = Math.sin(waveTime * 1.5) * 3;
+    const totalLv = Object.values(state.buildings).reduce((a, b) => a + b, 0);
+    const size = Math.min(cw * 0.68, ch * 0.78) * Math.min(1.14, 0.92 + totalLv * 0.006);
+    v6DrawIslandForm(cw * 0.5, ch * 0.5 + bob * 1.1, size);
+  };
 ﻿  // ==================== v6 · 面板 UI（装备工坊 / 宠物 / 站位编辑 / 主线 / 无尽）与交互 ====================
   const v6PosUI = { selected: null, dragging: false, dragId: null, px: 0, py: 0 };
   const v6UI = { gearHero: null, gearFilter: 'all', seg: 'gear' };
@@ -7598,8 +8064,19 @@
           <div class="text-[11px] text-emerald-300 font-semibold">奖励: 🪙${o.reward.gold} 💎${o.reward.diamond}</div></div>
           <button data-order="${o.id}" class="px-3 py-1.5 rounded-xl text-xs font-black shrink-0 ${canAfford(o.req) ? 'game-btn-gold' : 'bg-slate-800 text-slate-400'}">交付</button>
         </div>`).join('');
-      body.innerHTML = `<div class="space-y-2">${bHtml}</div><div class="space-y-2 pt-2 border-t border-sky-400/20"><div class="text-xs font-black text-amber-300">港口订单</div>${oHtml}</div>`;
+      const eligible = v6IslandEligible();
+      const ip = v6IslandProgress();
+      const formDef = state.islandForm && state.islandForm !== 'none' ? V6_ISLAND_FORMS[state.islandForm] : null;
+      const islandHtml = `<div class="rounded-2xl bg-slate-900/80 border border-amber-300/40 p-2.5 space-y-1.5">
+        <div class="flex items-center justify-between gap-2"><span class="text-xs font-black text-amber-200">🏝️ 浮岛终局形态</span>
+        <span class="text-[10px] ${formDef ? 'text-amber-300' : eligible ? 'text-emerald-300' : 'text-sky-300/80'}">${formDef ? formDef.icon + ' ' + formDef.name : eligible ? '可定型' : `设施进度 ${ip.total}/${ip.need}`}</span></div>
+        ${formDef ? `<div class="text-[10px] text-sky-200/85">${formDef.effects.join(' · ')}</div>` : `<div class="text-[10px] text-sky-200/80 leading-snug">六座设施全部达到 Lv.8 后，可定型为「海上堡垒」或「海上大型庇护所」，两者效果不同且不可更改。</div>
+        <button id="v6IslandBtn" class="${eligible ? 'game-btn-gold' : 'bg-slate-800 text-slate-400'} w-full py-1.5 rounded-xl font-black text-[11px]">${eligible ? '选择终局形态' : '尚未满足条件'}</button>`}
+      </div>`;
+      body.innerHTML = `<div class="space-y-2">${bHtml}</div><div class="space-y-2 pt-2 border-t border-sky-400/20"><div class="text-xs font-black text-amber-300">港口订单</div>${oHtml}</div>${islandHtml}`;
 
+      const islandBtn = document.getElementById('v6IslandBtn');
+      if (islandBtn) islandBtn.addEventListener('click', () => { if (v6IslandEligible()) v6OpenIslandChoice(); else showToast('需要六座设施全部达到 Lv.8'); });
       body.querySelectorAll('[data-build]').forEach(btn => btn.addEventListener('click', () => {
         const b = BUILDINGS.find(x => x.id === btn.dataset.build), cost = getBuildingCost(b);
         if (!canAfford(cost)) { showToast('物资不足！可开启右上角「自动打捞」或去深海探索'); return; }
@@ -7634,8 +8111,10 @@
         <div class="flex justify-between"><span>下潜氧气</span><strong class="text-cyan-300">${45 + state.buildings.subDock * 2} 秒</strong></div>
         <div class="flex justify-between"><span>声纳吸附范围</span><strong class="text-emerald-300">${40 + state.buildings.subDock * 5} 米</strong></div>
         <div class="flex justify-between"><span>古海藏品全队加成</span><strong class="text-amber-300">+${state.res.relics * 3}% 攻防</strong></div>
+        <div id="subDiveInfo" class="text-[11px] text-amber-200/95 font-bold"></div>
         <p class="text-[11px] text-sky-200/80 pt-1">潜艇配备自动声纳脉冲与双束探照灯，打捞 🏺古海藏品 或 💎钻石 后可随时点击「安全上浮」锁定收益。</p>
         <p class="text-[11px] text-emerald-300/90">提示：安全上浮会推进新手教程「深海」进度；深海藏品还可提升全队属性。</p></div>`;
+      if (typeof v6UpdateSubUI === 'function') v6UpdateSubUI();
     }
 
     else if (activeTab === 'battle') {
@@ -7768,7 +8247,7 @@
           const r = V6_RARITY[item.rarity];
           return `<div class="v6-slot-box v6-rar-${item.rarity} ${filtOn ? 'on' : ''}">
             <button data-gear-slot="${slot}" class="w-full text-left"><div class="text-[10px] font-black text-slate-300">${sd.icon} ${sd.name}</div><div class="text-[11px] font-black leading-tight" style="color:${r.color}">${v6EquipName(item)}${item.enh ? ' +' + item.enh : ''}</div><div class="text-[9px] text-sky-200/80 leading-snug mt-0.5">${v6EquipStatLine(item)}</div></button>
-            <div class="flex gap-1 mt-1"><button data-gear-enh="${slot}" class="v6-btn-xs bg-amber-500/90 text-slate-950 font-black">强化+${(item.enh || 0) + 1}</button><button data-gear-unequip="${slot}" class="v6-btn-xs bg-slate-800 text-sky-200 border border-sky-400/25">卸下</button></div>
+            <div class="flex gap-1 mt-1"><button data-gear-enh="${slot}" class="v6-btn-xs bg-amber-500/90 text-slate-950 font-black">强化 ${item.enh || 0}/${v6EquipEnhCap(item)}</button><button data-gear-unequip="${slot}" class="v6-btn-xs bg-slate-800 text-sky-200 border border-sky-400/25">卸下</button></div>
           </div>`;
         }).join('');
         const setRows = Object.keys(eqb.setCounts).map(k => {
@@ -7776,18 +8255,18 @@
           return `<div class="flex justify-between gap-2 text-[10px]"><span style="color:${s.color}">${s.icon} ${s.name} ×${n}</span><span class="${n >= 4 ? 'text-emerald-300' : n >= 2 ? 'text-sky-200' : 'text-slate-500'} text-right">${n >= 4 ? s.two + ' + ' + s.four : n >= 2 ? s.two + '（4件：' + s.four + '）' : '2件：' + s.two + ' · 4件：' + s.four}</span></div>`;
         }).join('') || '<div class="text-[10px] text-slate-500">穿戴同套装 2 件 / 4 件可激活套装效果</div>';
 
-        const curScore = {}; V6_SLOT_KEYS.forEach(s => { const it = eq[s] ? v6FindEquip(eq[s]) : null; curScore[s] = it ? v6EquipScore(it) : 0; });
+        const curScore = {}; V6_SLOT_KEYS.forEach(s => { const it = eq[s] ? v6FindEquip(eq[s]) : null; curScore[s] = it ? v6EquipScoreFor(hid, it) : 0; });
         const invSorted = state.inventory.slice().sort((a, b) => V6_RARITY[b.rarity].idx - V6_RARITY[a.rarity].idx || v6EquipScore(b) - v6EquipScore(a));
         const invFiltered = invSorted.filter(it => v6UI.gearFilter === 'all' || it.slot === v6UI.gearFilter);
         const invHtml = invFiltered.length ? invFiltered.slice(0, 36).map(it => {
-          const r = V6_RARITY[it.rarity], owner = v6EquipOwner(it.uid), sc = v6EquipScore(it), onThis = owner === hid;
-          const diff = sc - (curScore[it.slot] || 0), set = V6_SETS[it.setId];
+          const r = V6_RARITY[it.rarity], owner = v6EquipOwner(it.uid), sc = v6EquipScoreFor(hid, it), onThis = owner === hid;
+          const fit = v6EquipFit(hid, it), diff = sc - (curScore[it.slot] || 0), set = V6_SETS[it.setId];
           const ownName = owner ? ((HERO_CATALOG.find(h => h.id === owner) || {}).name || '') : null;
           return `<div class="rounded-xl p-2 border v6-rar-${it.rarity} bg-slate-900/70 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-[11px] font-black flex items-center gap-1 flex-wrap"><span style="color:${r.color}">${v6EquipName(it)}${it.enh ? ' +' + it.enh : ''}</span><span class="v6-rar-tag v6-rt-${it.rarity}">${r.name}</span><span class="text-[9px] text-slate-400">${V6_SLOTS[it.slot].icon}${V6_SLOTS[it.slot].name} · ${set.name}</span></div>
               <div class="text-[10px] text-sky-200/85">${v6EquipStatLine(it)}</div>
-              <div class="text-[9px] text-slate-400">评分 ${sc}${onThis ? ' · <span class="text-amber-300">当前穿戴</span>' : owner ? ` · <span class="text-rose-300">${ownName} 穿戴中</span>` : diff > 0 ? ` · <span class="text-emerald-300">较当前 +${diff}</span>` : ` · <span class="text-slate-500">${diff === 0 ? '与当前持平' : '低于当前'}</span>`}</div>
+              <div class="text-[9px] text-slate-400">契合 <span class="${fit >= 0.75 ? 'text-emerald-300' : fit >= 0.6 ? 'text-amber-300' : 'text-slate-400'}">${v6FitGrade(fit)}</span> · 评分 ${sc}${onThis ? ' · <span class="text-amber-300">当前穿戴</span>' : owner ? ` · <span class="text-rose-300">${ownName} 穿戴中</span>` : diff > 0 ? ` · <span class="text-emerald-300">较当前 +${diff}</span>` : ` · <span class="text-slate-500">${diff === 0 ? '与当前持平' : '低于当前'}</span>`}</div>
             </div>
             <div class="flex flex-col gap-1 shrink-0">
               <button data-eq-equip="${it.uid}" class="v6-btn-xs ${onThis ? 'bg-slate-800 text-slate-500' : 'bg-cyan-500 text-slate-950 font-black'}">${onThis ? '已穿' : '装备'}</button>
@@ -7969,13 +8448,14 @@
           </div>
           ${h.owned ? `<div class="mt-1.5 pt-1.5 border-t border-white/10 flex items-center gap-1.5 flex-wrap">
             <button data-lvup="${def.id}" class="px-2.5 py-1 rounded-lg bg-sky-600/90 text-white text-[10px] font-bold">升级 (🪙${upGold})</button>
+            <button data-lvmax="${def.id}" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">一键满级</button>
             <button data-starup="${def.id}" class="px-2.5 py-1 rounded-lg ${h.frags >= starNeed ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} text-[10px] font-bold">升星 (${h.frags}/${starNeed})</button>
             ${h.lv > 1 ? `<button data-reset="${def.id}" class="px-2 py-1 rounded-lg bg-rose-900/80 text-rose-200 text-[10px] font-bold ml-auto">无损重生</button>` : ''}
           </div>` : ''}
         </div>`;
       }).join('');
 
-      body.innerHTML = gachaBar + petLink + `<div class="space-y-2"><div class="text-xs font-black text-amber-300">🦸 12名原创船员（战力已含装备 / 宠物 / 藏品加成）</div>${listHtml}</div>`;
+      body.innerHTML = gachaBar + petLink + `<div class="space-y-2"><div class="flex items-center justify-between gap-2"><div class="text-xs font-black text-amber-300">🦸 12名原创船员</div><button id="v6LevelAll" class="v6-btn-xs bg-amber-400 text-slate-950 font-black">⚡ 一键全队升级</button></div>${listHtml}</div>`;
 
       document.getElementById('btnRecruit1').addEventListener('click', () => doRecruit(1));
       document.getElementById('btnRecruit10').addEventListener('click', () => doRecruit(10));
@@ -7991,6 +8471,14 @@
         const h = state.heroes[btn.dataset.unlock]; if (h.frags < 10) { showToast('需要10碎片'); return; }
         h.frags -= 10; h.owned = true; SFX.win(); saveState(); updateHUD(); renderPanel();
       }));
+      body.querySelectorAll('[data-lvmax]').forEach(btn => btn.addEventListener('click', () => {
+        const r = v6LevelUpMax(btn.dataset.lvmax);
+        if (!r.levels) { showToast('金币不足，无法继续升级'); return; }
+        SFX.coin(); showToast(`⚡ 提升 ${r.levels} 级，消耗 🪙${r.spent.toLocaleString()}`);
+        saveState(); updateHUD(); renderPanel();
+      }));
+      const v6LvAllBtn = document.getElementById('v6LevelAll');
+      if (v6LvAllBtn) v6LvAllBtn.addEventListener('click', v6LevelUpAll);
       body.querySelectorAll('[data-lvup]').forEach(btn => btn.addEventListener('click', () => {
         const h = state.heroes[btn.dataset.lvup], cost = 60 + h.lv * 45;
         if (state.res.gold < cost) { showToast('金币不足！'); return; }
@@ -8273,7 +8761,9 @@
     v6MakeEquip, v6AddEquipToInventory, v6EquipItem, v6EnhanceItem, v6AutoEquipBest, v6SalvageItem, v6UnequipSlot,
     v6SetHeroPosition, v6GetEquipBonus, v6EquipScore, v6EquipName, v6Track, v6CheckTutorial, v6RenderCoach, v6UpdateQuestTracker,
     getHeroStats, getEquipStats: v6GetEquipStats, petActiveLv: v6PetActiveLv, grantFrags: v6GrantPetFrags,
-    ENEMY_KINDS: V6_ENEMY_KINDS, TEAM_PRESETS: V6_TEAM_PRESETS, bossArtFor: v6GetBossArt, enemyArtFor: v6GetEnemyArt, artStatus: () => { const o = {}; Object.keys(V6_ART_FILES).forEach(k => { const im = V6_ART_IMG[k]; o[k] = !!(im && im.complete && im.naturalWidth); }); return o; },
+    ENEMY_KINDS: V6_ENEMY_KINDS, TEAM_PRESETS: V6_TEAM_PRESETS, bossArtFor: v6GetBossArt, enemyArtFor: v6GetEnemyArt,
+    v6BossStats, v6BossRewardScale, v6EquipFit, v6FitGrade, v6EquipScoreFor, v6EquipEnhCap, v6LevelUpMax, v6LevelUpAll,
+    v6SubLootScale, v6SubRemaining, v6IslandEffects, v6IslandEligible, v6OpenIslandChoice, startSubRun, finishSubRun, artStatus: () => { const o = {}; Object.keys(V6_ART_FILES).forEach(k => { const im = V6_ART_IMG[k]; o[k] = !!(im && im.complete && im.naturalWidth); }); return o; },
     WORLD_BOSSES, STORY_CHAPTERS, PET_CATALOG, V6_TUTORIAL_STEPS, V6_SETS, V6_SLOT_KEYS, V6_POS_KEYS
   };
 

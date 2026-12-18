@@ -1,7 +1,7 @@
 {
   "name": "blue-horizon-isles",
-  "version": "6.2.0",
-  "description": "蔚蓝浮岛：大航海纪元 v6.2 无尽之海版 — AI 立绘 BOSS/敌人、装备/宠物/推荐阵容、百连祈愿、6大世界BOSS、主线与无尽之路 H5/安卓示例项目",
+  "version": "6.3.0",
+  "description": "蔚蓝浮岛：大航海纪元 v6.3 无尽之海版 — AI 立绘 BOSS/敌人、装备契合度、一键升级、世界BOSS高难、宠物上阵、深潜日常与浮岛终局 H5/安卓示例项目",
   "private": true,
   "scripts": {
     "preview": "npx serve www",
