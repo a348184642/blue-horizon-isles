@@ -328,6 +328,7 @@
     .v6-boss-card { position: relative; display: flex; gap: 10px; align-items: center; border-radius: 16px; padding: 9px 10px; overflow: hidden;
       background: linear-gradient(120deg, rgba(15,40,72,0.9), rgba(5,18,36,0.95)); border: 1px solid rgba(100,116,139,0.4); }
     .v6-boss-card.v6-locked { opacity: 0.55; filter: grayscale(0.5); }
+    .v6-boss-ico img { width: 100%; height: 100%; object-fit: contain; }
     .v6-boss-ico { flex: none; width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 28px;
       background: radial-gradient(circle at 50% 35%, var(--bc, #0ea5e9) 0%, rgba(2,6,23,0.9) 78%); border: 1.5px solid var(--bc, #0ea5e9); box-shadow: 0 0 18px -4px var(--bc, #0ea5e9); }
     .v6-boss-btn { flex: none; font-size: 11px; font-weight: 900; padding: 7px 12px; border-radius: 11px; color: #06121f; background: linear-gradient(135deg, #fde68a, #f59e0b); box-shadow: 0 4px 12px rgba(245,158,11,0.4); }
@@ -5130,6 +5131,15 @@
     g.fillStyle = gr; g.globalAlpha = 0.85; g.fillRect(0, 0, 48, 48);
     GFX.glow.set(color, c); return c;
   }
+  function gfxShadow() {
+    let c = GFX.glow.get('__shadow'); if (c) return c;
+    c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(2,6,20,0.72)'); gr.addColorStop(0.55, 'rgba(2,6,20,0.34)'); gr.addColorStop(1, 'rgba(2,6,20,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    GFX.glow.set('__shadow', c); return c;
+  }
   function gfxPortrait(artKey) {
     let c = GFX.port.get(artKey); if (c) return c;
     const img = ART_IMGS[artKey];
@@ -5271,10 +5281,11 @@
     ctx.translate(drawX, drawY);
     ctx.scale(scale, scale);
 
-    // 地面阴影
+    // 地面柔和接触阴影（预渲染径向渐变，避免每帧新建）
     const shadowScale = Math.max(0.55, 1 + (offsetY + atkOffsetY) * 0.012);
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.5)';
-    ctx.beginPath(); ctx.ellipse(0, 34, 30 * shadowScale, 10 * shadowScale, 0, 0, Math.PI * 2); ctx.fill();
+    const shW = (isBoss ? 86 : 42) * shadowScale;
+    const shH = (isBoss ? 30 : 16) * shadowScale;
+    ctx.drawImage(gfxShadow(), -shW, 40 - shH * 0.5, shW * 2, shH);
 
     // 脚底光环
     if (moveType === 'fly') {
@@ -5282,9 +5293,9 @@
       ctx.beginPath(); ctx.ellipse(0, 34, 32 + Math.sin(waveTime * 5) * 3, 10, 0, 0, Math.PI * 2); ctx.stroke();
     } else if (isBoss) {
       ctx.strokeStyle = u.color || 'rgba(244, 63, 94, 0.8)';
-      ctx.globalAlpha = 0.85; ctx.lineWidth = 3;
+      ctx.globalAlpha = 0.6; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.ellipse(0, 34, 62, 20, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.globalAlpha = 0.35; ctx.lineWidth = 8;
+      ctx.globalAlpha = 0.18; ctx.lineWidth = 7;
       ctx.beginPath(); ctx.ellipse(0, 34, 62 + Math.sin(waveTime * 3) * 6, 20, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.globalAlpha = 1;
     } else {
@@ -5305,8 +5316,8 @@
 
     // 精灵绘制（世界BOSS/新敌人使用独立程序化美术；其余使用缓存变体）
     const spKey = u._spKey || (u._spKey = getUnitSpriteKey(u));
-    const artCanvas = u.bossArt || u.enemyArt;
-    const spriteH = artCanvas ? (isBoss ? 182 : 104) : (isBoss ? 104 : 88);
+    const aiArt = u.bossId ? v6BossImage(u.bossId) : (u.enemyKind ? v6EnemyImage(u.enemyKind) : null);
+    const artCanvas = aiArt || u.bossArt || u.enemyArt;
     let mode = '';
     if (!artCanvas) {
       if (u.hitFlash > 0) mode = 'white';
@@ -5314,7 +5325,12 @@
       else if (isBoss && u.tintColor) mode = 'tint:' + u.tintColor;
     }
     let sp = artCanvas || gfxSprite(spKey, mode) || ART_IMGS[spKey];
-    const spriteW = sp && (sp.naturalHeight || sp.height) ? spriteH * ((sp.naturalWidth || sp.width) / (sp.naturalHeight || sp.height)) : spriteH;
+    const iw = sp ? (sp.naturalWidth || sp.width || 1) : 1;
+    const ih = sp ? (sp.naturalHeight || sp.height || 1) : 1;
+    let spriteH = artCanvas ? (isBoss ? 128 : 104) : (isBoss ? 104 : 88);
+    let spriteW = spriteH * (iw / ih);
+    const maxW = isBoss ? cw * 0.40 : cw * 0.26;
+    if (spriteW > maxW) { spriteW = maxW; spriteH = spriteW * (ih / iw); }
 
     ctx.save();
     ctx.translate(0, 36 + offsetY + atkOffsetY);
@@ -5326,7 +5342,7 @@
         const gl = gfxGlow(u.color || '#38bdf8');
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.26;
+        ctx.globalAlpha = 0.16;
         ctx.drawImage(gl, -spriteW * 0.9, -spriteH * 1.42, spriteW * 1.8, spriteH * 1.8);
         ctx.restore();
       }
@@ -6010,7 +6026,7 @@
     battle.pets = []; battle.bossCfg = null; battle.bossMaxHp = 0; battle.enemyRegen = 0; battle.rewardMult = 1; battle.endlessLayer = 0; battle.affixes = [];
     battle.ultDim = 0; battle.hitStop = 0; battle.camZoom = 1; battle.combo = 0; battle.comboTimer = 0; battle.bonusGold = 0;
     battle._bossT = battle._bossHealT = battle._bossAoeT = battle._bossBurnT = battle._bossFreezeT = battle._bossSummonT = battle._bossEnrageT = 0;
-    battle._bossPh = 0; battle._bossEnrage = 0; battle._bossHalf = false; battle._enemyRegenT = 0; battle.urFx = null;
+    battle._bossPh = 0; battle._bossEnrage = 0; battle._bossHalf = false; battle._enemyRegenT = 0; battle.urFx = null; battle.bossIntro = 0;
     const chud = document.getElementById('comboHud'); if (chud) chud.classList.add('hidden');
   }
   function v6AfterBattleCleanup() {
@@ -6078,10 +6094,13 @@
       battle.bossMaxHp = bossHp; battle.bossDmgTotal = 0; battle.bossTimer = cfg.time;
       battle.enemies.push({
         id: 'wb_' + cfg.id, artKey: 'corsair', name: cfg.name, color: cfg.color, tintColor: cfg.color, role: 'front', weapon: 'anchor', isBoss: true,
-        x: cw * 0.72, y: ch / 2 + 6, maxHp: bossHp, hp: bossHp, atk: bossAtk, energy: 0, maxEnergy: 100, atkCd: 0.9, speed: 1.0, range: 118, dodge: 0,
+        x: cw * 0.69, y: ch * 0.72, maxHp: bossHp, hp: bossHp, atk: bossAtk, energy: 0, maxEnergy: 100, atkCd: 0.9, speed: 1.0, range: 118, dodge: 0,
         crit: 0.12, critDmg: 1.6, dmgReduce: 0, shield: 0, taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'enemy', kbX: 0,
         _spKey: 'sp_boss', bossArt: v6GetBossArt(cfg.id), bossId: cfg.id
       });
+      // 出场演出：慢动作 + 立绘压入（不额外消耗计时）
+      battle.bossIntro = 1.9;
+      battle.hitStop = Math.max(battle.hitStop || 0, 0.9);
       document.getElementById('battleStageTitle').textContent = `${cfg.icon} 世界BOSS · ${cfg.name}`;
       v6SetBattleInfo(`⏱️ ${cfg.time}s · 伤害 0 / ${bossHp.toLocaleString()}`);
     } else if (mode === 'pvp' && pvpFleet) {
@@ -6152,7 +6171,7 @@
             x: xBase, y: yPos, maxHp: Math.round(tpl.hp * scale), hp: Math.round(tpl.hp * scale), atk: Math.round(tpl.atk * scale * eAtk),
             energy: 0, maxEnergy: 100, atkCd: 0.6 + Math.random() * 0.5, speed: 0.9 * eSpd, range: tpl.range, dodge: 0.03,
             crit: 0.18, critDmg: 1.5, dmgReduce: eReduce, lifesteal: eLife, moveMult: eMove, shield: 0, taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'enemy', kbX: 0,
-            enemyArt: tpl.kind ? v6GetEnemyArt(tpl.kind) : null
+            enemyArt: tpl.kind ? v6GetEnemyArt(tpl.kind) : null, enemyKind: tpl.kind || null
           });
         }
         document.getElementById('battleStageTitle').textContent = `♾️ 无尽之路 · 第 ${layer} 层${bossLayer ? ' · 领主层' : ''}`;
@@ -6171,7 +6190,7 @@
             x: xBase, y: yPos, maxHp: Math.round(tpl.hp * scale), hp: Math.round(tpl.hp * scale), atk: Math.round(tpl.atk * scale),
             energy: 0, maxEnergy: 100, atkCd: 0.6 + Math.random() * 0.5, speed: 0.9, range: tpl.range, dodge: 0.03,
             crit: 0.18, critDmg: 1.5, dmgReduce: 0, lifesteal: 0, moveMult: 1, shield: 0, taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'enemy', kbX: 0,
-            enemyArt: tpl.kind ? v6GetEnemyArt(tpl.kind) : null
+            enemyArt: tpl.kind ? v6GetEnemyArt(tpl.kind) : null, enemyKind: tpl.kind || null
           });
         }
         document.getElementById('battleStageTitle').textContent = `第 ${stg} 关${isBoss ? ' · BOSS' : ''} · ${biome.name}`;
@@ -6462,6 +6481,38 @@
   }
 
 ﻿// ==================================================================================
+  // ---- v6.2 AI 绘制立绘资源（本地 webp，零外链） ----
+  const V6_ART_FILES = {
+    boss_leviathan: './assets/boss_leviathan.webp',
+    boss_emberclaw: './assets/boss_emberclaw.webp',
+    boss_frostweaver: './assets/boss_frostweaver.webp',
+    boss_dreadnought: './assets/boss_dreadnought.webp',
+    boss_thunderwhale: './assets/boss_thunderwhale.webp',
+    boss_abysslord: './assets/boss_abysslord.webp',
+    enemy_raider: './assets/enemy_raider.webp',
+    enemy_gunner: './assets/enemy_gunner.webp',
+    enemy_sniper: './assets/enemy_sniper.webp',
+    enemy_brute: './assets/enemy_brute.webp',
+    enemy_shark: './assets/enemy_shark.webp',
+    enemy_jelly: './assets/enemy_jelly.webp',
+    enemy_frostknight: './assets/enemy_frostknight.webp',
+    enemy_bomber: './assets/enemy_bomber.webp',
+    enemy_cultist: './assets/enemy_cultist.webp',
+    enemy_drone: './assets/enemy_drone.webp'
+  };
+  const V6_ART_IMG = {};
+  (function preloadV6Art() {
+    Object.keys(V6_ART_FILES).forEach(k => {
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = V6_ART_FILES[k];
+      V6_ART_IMG[k] = im;
+    });
+  })();
+  function v6ArtImg(key) { const im = V6_ART_IMG[key]; return (im && im.complete && im.naturalWidth) ? im : null; }
+  function v6BossImage(id) { return v6ArtImg('boss_' + id); }
+  function v6EnemyImage(kind) { return v6ArtImg('enemy_' + kind); }
+
   // v6.1 · 原创程序化敌人 / BOSS 美术（Canvas 绘制并缓存，零外链、零版权风险）
   // ==================================================================================
   const V6_ENEMY_KINDS = {
@@ -6687,6 +6738,7 @@
     g.restore();
   }
   function v6GetEnemyArt(kind) {
+    const ai = v6EnemyImage(kind); if (ai) return ai;
     const key = 'enemy_' + kind;
     let c = GFX.spr.get(key); if (c) return c;
     c = v6ArtCanvas(168, 204, (g, w, h) => {
@@ -6983,6 +7035,7 @@
     }
   }
   function v6GetBossArt(id) {
+    const ai = v6BossImage(id); if (ai) return ai;
     const key = 'boss_' + id;
     let c = GFX.spr.get(key); if (c) return c;
     c = v6ArtCanvas(420, 420, (g, w, h) => {
@@ -7252,6 +7305,12 @@
     }
     state.boss.best[cfg.id] = Math.max(state.boss.best[cfg.id] || 0, dmg);
     if (dmg > (state.bestBossDmg || 0)) state.bestBossDmg = dmg;
+    const bossUnit = battle.enemies.find(e => e.isBoss);
+    if (bossUnit) {
+      flashScreen(grade === 'S' ? '#fde047' : '#fb7185', grade === 'S' ? 0.88 : 0.55);
+      screenShake = 0.55;
+      for (let i = 0; i < (grade === 'S' ? 3 : 2); i++) spawnParticles(bossUnit.x + (Math.random() - 0.5) * 70, bossUnit.y - 40 + (Math.random() - 0.5) * 70, cfg.color, 16, 200);
+    }
     v6GrantRes(rw); addExp(rw.exp); drops.forEach(d => v6AddEquipToInventory(d)); v6GrantPetFrags(frags);
     if (battle.bonusGold) state.res.gold += battle.bonusGold;
     saveState(); updateHUD(); v6AfterBattleCleanup(); v6Track('boss');
@@ -7292,7 +7351,7 @@
       const hp = Math.round(b.hpBase * g);
       const floorS = b.tier >= 4 ? 'SSR' : 'SR';
       return `<div class="v6-boss-card ${locked ? 'v6-locked' : ''}" style="--bc:${b.color}">
-        <div class="v6-boss-ico">${locked ? '🔒' : b.icon}</div>
+        <div class="v6-boss-ico">${locked ? '🔒' : `<img src="./assets/boss_${b.id}.webp" alt="${b.short}" />`}</div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 flex-wrap"><span class="text-[12px] font-black text-white">${b.name}</span><span class="v6-rar-tag" style="background:${b.color}33;color:${b.color}">T${b.tier} ${b.element}</span>${cleared ? '<span class="v6-rar-tag" style="background:rgba(16,185,129,.25);color:#6ee7b7">首通✓</span>' : ''}</div>
           <div class="text-[10px] text-sky-200/80 leading-snug mt-0.5">${b.desc}</div>
@@ -7418,9 +7477,63 @@
     ctx.strokeRect(3, 3, cw - 6, ch - 6);
     ctx.restore();
   }
+  function v6DrawBossIntro(dt) {
+    if (!battle.bossIntro || battle.bossIntro <= 0) return;
+    const total = 1.9;
+    battle.bossIntro -= dt;
+    const cfg = battle.bossCfg && battle.bossCfg.cfg;
+    if (!cfg) { battle.bossIntro = 0; return; }
+    const p = Math.min(1, 1 - battle.bossIntro / total);
+    const fade = Math.min(1, Math.sin(Math.min(1, p * 1.02) * Math.PI) * 1.35);
+    ctx.save();
+    const barH = ch * 0.12 * fade;
+    ctx.fillStyle = `rgba(2,6,15,${0.9 * fade})`;
+    ctx.fillRect(0, 0, cw, barH);
+    ctx.fillRect(0, ch - barH, cw, barH);
+    // 斜向能量带
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.3 * fade;
+    const bandW = cw * 0.34;
+    const bx = cw * (0.12 + p * 0.55);
+    const grd = ctx.createLinearGradient(bx - bandW / 2, 0, bx + bandW / 2, ch);
+    grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(0.5, cfg.color); grd.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.moveTo(bx - bandW * 0.5, 0); ctx.lineTo(bx + bandW * 0.2, 0); ctx.lineTo(bx + bandW * 0.7, ch); ctx.lineTo(bx, ch); ctx.closePath(); ctx.fill();
+    // BOSS 立绘从右侧压入
+    const art = v6BossImage(cfg.id) || v6GetBossArt(cfg.id);
+    if (art && (art.complete === undefined || art.complete) && (art.naturalWidth || art.width)) {
+      const iw = art.naturalWidth || art.width, ih = art.naturalHeight || art.height;
+      const ph = ch * 0.9, pw = ph * (iw / ih);
+      const ease = 1 - Math.pow(1 - Math.min(1, p * 1.55), 3);
+      const rightEdge = cw * 0.98 - (cw * 0.55) * (1 - ease);
+      const px = rightEdge - pw, py = ch * 0.5 - ph * 0.52;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = Math.min(1, fade * 1.1);
+      ctx.drawImage(art, px, py, pw, ph);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.28 * fade;
+      ctx.drawImage(gfxGlow(cfg.color), cw * 0.7 - ch * 0.6, ch * 0.5 - ch * 0.6, ch * 1.2, ch * 1.2);
+    }
+    // 标题
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = fade;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.font = '900 11px Inter, sans-serif';
+    ctx.fillStyle = cfg.color;
+    ctx.fillText('WORLD BOSS · ' + cfg.element + ' T' + cfg.tier, 18, ch * 0.32);
+    ctx.font = '900 ' + Math.round(Math.min(cw, ch) * 0.062) + 'px Inter, "Microsoft YaHei", sans-serif';
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(2,6,23,0.9)';
+    ctx.strokeText(cfg.name, 18, ch * 0.395);
+    ctx.fillStyle = '#ffffff'; ctx.fillText(cfg.name, 18, ch * 0.395);
+    ctx.font = '700 11px Inter, "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = 'rgba(226,232,240,0.92)';
+    ctx.fillText('推荐战力 ' + (cfg.recPower || 0).toLocaleString() + ' · 限时 ' + cfg.time + 's', 18, ch * 0.44);
+    ctx.restore();
+  }
   const __v6OrigDrawBattleScene2 = drawBattleScene;
   drawBattleScene = function (dt) {
     __v6OrigDrawBattleScene2(dt);
+    v6DrawBossIntro(dt);
     v6DrawUrFx(dt);
   };
 ﻿  // ==================== v6 · 面板 UI（装备工坊 / 宠物 / 站位编辑 / 主线 / 无尽）与交互 ====================
@@ -8146,7 +8259,7 @@
     v6MakeEquip, v6AddEquipToInventory, v6EquipItem, v6EnhanceItem, v6AutoEquipBest, v6SalvageItem, v6UnequipSlot,
     v6SetHeroPosition, v6GetEquipBonus, v6EquipScore, v6EquipName, v6Track, v6CheckTutorial, v6RenderCoach, v6UpdateQuestTracker,
     getHeroStats, getEquipStats: v6GetEquipStats, petActiveLv: v6PetActiveLv, grantFrags: v6GrantPetFrags,
-    ENEMY_KINDS: V6_ENEMY_KINDS, TEAM_PRESETS: V6_TEAM_PRESETS, bossArtFor: v6GetBossArt, enemyArtFor: v6GetEnemyArt,
+    ENEMY_KINDS: V6_ENEMY_KINDS, TEAM_PRESETS: V6_TEAM_PRESETS, bossArtFor: v6GetBossArt, enemyArtFor: v6GetEnemyArt, artStatus: () => { const o = {}; Object.keys(V6_ART_FILES).forEach(k => { const im = V6_ART_IMG[k]; o[k] = !!(im && im.complete && im.naturalWidth); }); return o; },
     WORLD_BOSSES, STORY_CHAPTERS, PET_CATALOG, V6_TUTORIAL_STEPS, V6_SETS, V6_SLOT_KEYS, V6_POS_KEYS
   };
 
