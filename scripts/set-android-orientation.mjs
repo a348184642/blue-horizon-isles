@@ -28,9 +28,9 @@ if (!manifest.includes('android:resizeableActivity=')) {
   );
 }
 fs.writeFileSync(manifestPath, manifest, 'utf8');
-console.log('[v7.0] AndroidManifest.xml updated (fullUser + seamless orientation configChanges)');
+console.log('[v7.1] AndroidManifest.xml updated (fullUser + seamless orientation configChanges)');
 
-// 2. Update styles.xml + values-v28 + values-v30 for TRUE edge-to-edge fullscreen & punch-hole cutout (OPPO Find X9 Pro / ColorOS / HyperOS / OneUI)
+// 2. Update styles.xml + values-v28 + values-v30 for TRUE edge-to-edge fullscreen & punch-hole cutout
 const resDir = 'android/app/src/main/res';
 const stylesPath = path.join(resDir, 'values', 'styles.xml');
 if (fs.existsSync(stylesPath)) {
@@ -90,9 +90,9 @@ fs.writeFileSync(
 `,
   'utf8'
 );
-console.log('[v7.0] styles.xml + values-v28/v30 cutout fullscreen styles written');
+console.log('[v7.1] styles.xml + values-v28/v30 cutout fullscreen styles written');
 
-// 3. Upgrade MainActivity.java: immersive sticky fullscreen + cutout always + JS bridge for orientation switching
+// 3. Upgrade MainActivity.java: immersive sticky fullscreen + DisplayCutout CSS inset injection + orientation bridge
 const mainActivityPath = 'android/app/src/main/java/com/bluehorizon/floatingisles/MainActivity.java';
 if (fs.existsSync(mainActivityPath)) {
   const javaCode = `package com.bluehorizon.floatingisles;
@@ -106,12 +106,15 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import androidx.core.view.DisplayCutoutCompat;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    private float lastSafeTop = 0f, lastSafeBottom = 0f, lastSafeLeft = 0f, lastSafeRight = 0f;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -122,6 +125,22 @@ public class MainActivity extends BridgeActivity {
             webView.setBackgroundColor(Color.parseColor("#041226"));
             webView.addJavascriptInterface(new AndroidNativeBridge(), "AndroidNative");
         }
+        View decorView = getWindow().getDecorView();
+        ViewCompat.setOnApplyWindowInsetsListener(decorView, (v, insets) -> {
+            float density = getResources().getDisplayMetrics().density;
+            if (density <= 0f) density = 1f;
+            DisplayCutoutCompat cutout = insets.getDisplayCutout();
+            if (cutout != null) {
+                lastSafeTop = cutout.getSafeInsetTop() / density;
+                lastSafeBottom = cutout.getSafeInsetBottom() / density;
+                lastSafeLeft = cutout.getSafeInsetLeft() / density;
+                lastSafeRight = cutout.getSafeInsetRight() / density;
+            } else {
+                lastSafeTop = 0f; lastSafeBottom = 0f; lastSafeLeft = 0f; lastSafeRight = 0f;
+            }
+            pushSafeInsetsToWebView();
+            return insets;
+        });
     }
 
     @Override
@@ -129,7 +148,22 @@ public class MainActivity extends BridgeActivity {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
             applyImmersiveFullscreen();
+            pushSafeInsetsToWebView();
         }
+    }
+
+    private void pushSafeInsetsToWebView() {
+        if (this.bridge == null || this.bridge.getWebView() == null) return;
+        final String js = String.format(
+            java.util.Locale.US,
+            "(function(){var r=document.documentElement.style;r.setProperty('--safe-top','%.1fpx');r.setProperty('--safe-bottom','%.1fpx');r.setProperty('--safe-left','%.1fpx');r.setProperty('--safe-right','%.1fpx');if(window.resizeCanvas)try{window.resizeCanvas();}catch(e){}})();",
+            lastSafeTop, lastSafeBottom, lastSafeLeft, lastSafeRight
+        );
+        runOnUiThread(() -> {
+            if (this.bridge != null && this.bridge.getWebView() != null) {
+                this.bridge.getWebView().evaluateJavascript(js, null);
+            }
+        });
     }
 
     private void applyImmersiveFullscreen() {
@@ -165,7 +199,15 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public void applyFullscreen() {
-            runOnUiThread(() -> applyImmersiveFullscreen());
+            runOnUiThread(() -> {
+                applyImmersiveFullscreen();
+                pushSafeInsetsToWebView();
+            });
+        }
+
+        @JavascriptInterface
+        public String getSafeInsets() {
+            return String.format(java.util.Locale.US, "%.1f,%.1f,%.1f,%.1f", lastSafeTop, lastSafeBottom, lastSafeLeft, lastSafeRight);
         }
 
         @JavascriptInterface
@@ -179,13 +221,14 @@ public class MainActivity extends BridgeActivity {
                     setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
                 }
                 applyImmersiveFullscreen();
+                pushSafeInsetsToWebView();
             });
         }
     }
 }
 `;
   fs.writeFileSync(mainActivityPath, javaCode, 'utf8');
-  console.log('[v7.0] MainActivity.java upgraded with edge-to-edge cutout fullscreen & AndroidNative orientation bridge');
+  console.log('[v7.1] MainActivity.java upgraded with DisplayCutout CSS inset injection');
 } else {
-  console.warn('[v7.0] MainActivity.java not found at', mainActivityPath);
+  console.warn('[v7.1] MainActivity.java not found at', mainActivityPath);
 }

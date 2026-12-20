@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>蔚蓝浮岛：大航海纪元 · v7.0 终局巨构·阵容排序版</title>
+  <title>蔚蓝浮岛：大航海纪元 · v7.1 终局巨构·阵容排序版</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon.png">
   <link rel="apple-touch-icon" href="./icon.png">
@@ -181,7 +181,7 @@
     .genshin-wish-btn:active { transform: scale(0.97); }
 
     /* =========================================================================
-       v7.0 主流全面屏/挖孔屏全屏适配（OPPO Find X9 Pro / 20:9 / 21:9）+ 竖屏沉浸支持
+       v7.1 主流全面屏/挖孔屏全屏适配（OPPO Find X9 Pro / 20:9 / 21:9）+ 竖屏沉浸支持
        ========================================================================= */
     html, body {
       background-color: #041226 !important;
@@ -257,6 +257,55 @@
       right: max(8px, env(safe-area-inset-right)) !important;
       flex-wrap: wrap !important;
       max-width: 92vw !important;
+    }
+
+    /* v7.1 顶部打孔屏精准像素避让（原生 DisplayCutout --safe-top + env 兜底）& 竖屏顶栏防换行防挤出 */
+    :root { --safe-top: 0px; --safe-bottom: 0px; --safe-left: 0px; --safe-right: 0px; }
+    html[data-device="phone"][data-orient="portrait"] header {
+      padding-top: max(6px, var(--safe-top, 0px), env(safe-area-inset-top, 0px)) !important;
+      padding-left: max(8px, var(--safe-left, 0px), env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(8px, var(--safe-right, 0px), env(safe-area-inset-right, 0px)) !important;
+      padding-bottom: 5px !important;
+      gap: 6px !important;
+    }
+    /* 竖屏顶栏隐藏冗长游戏名与关卡文字，只保留紧凑等级+格式化战力，绝不换行或挤出齿轮按钮 */
+    html[data-device="phone"][data-orient="portrait"] header .leading-tight > div:first-child,
+    html[data-device="phone"][data-orient="portrait"] header .leading-tight .opacity-40,
+    html[data-device="phone"][data-orient="portrait"] header .leading-tight > div:last-child > span:nth-child(3) {
+      display: none !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] #hudLevelBadge {
+      width: 30px !important; height: 30px !important; font-size: 10px !important; border-radius: 9px !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] header .leading-tight > div:last-child {
+      font-size: 10.5px !important; white-space: nowrap !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] header > div:nth-child(2) {
+      flex: 1 1 auto !important; min-width: 0 !important;
+      overflow-x: auto !important; scrollbar-width: none !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] header > div:nth-child(2)::-webkit-scrollbar { display: none; }
+    html[data-device="phone"][data-orient="portrait"] #headerToolsGroup {
+      top: calc(max(6px, var(--safe-top, 0px), env(safe-area-inset-top, 0px)) + 42px) !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] nav {
+      padding-bottom: max(6px, var(--safe-bottom, 0px), env(safe-area-inset-bottom, 0px)) !important;
+    }
+    html[data-device="phone"][data-orient="landscape"] header {
+      padding-left: max(10px, var(--safe-left, 0px), env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(10px, var(--safe-right, 0px), env(safe-area-inset-right, 0px)) !important;
+      padding-top: max(2px, var(--safe-top, 0px), env(safe-area-inset-top, 0px)) !important;
+    }
+    html[data-device="phone"][data-orient="landscape"] nav {
+      padding-left: max(8px, var(--safe-left, 0px), env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(8px, var(--safe-right, 0px), env(safe-area-inset-right, 0px)) !important;
+      padding-bottom: max(2px, var(--safe-bottom, 0px), env(safe-area-inset-bottom, 0px)) !important;
+    }
+    html[data-device="phone"][data-orient="landscape"] #baseOverlay,
+    html[data-device="phone"][data-orient="landscape"] #deepseaOverlay,
+    html[data-device="phone"][data-orient="landscape"] #battleOverlay {
+      padding-left: max(10px, var(--safe-left, 0px), env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(10px, var(--safe-right, 0px), env(safe-area-inset-right, 0px)) !important;
     }
   </style>
   <!-- 本地预编译的 Tailwind CSS（原 cdn.tailwindcss.com 运行时生成，已离线化；放在自定义样式之后以保持原有层叠顺序） -->
@@ -923,6 +972,8 @@
       <div class="res-pill px-2 py-1 rounded-full border border-cyan-400/60 text-[11px] sm:text-xs flex items-center gap-1 shrink-0" title="钻石">
         <span>💎</span><span id="resDiamond" class="font-extrabold text-cyan-300">0</span>
       </div>
+    </div>
+    <div class="flex items-center gap-1 shrink-0">
       <div id="headerToolsGroup">
         <button id="btnBgm" class="w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-amber-400/40 flex items-center justify-center text-xs shrink-0 transition" title="动态音乐开关">🎵</button>
         <button id="btnVoice" class="w-8 h-8 rounded-full bg-cyan-600/40 hover:bg-cyan-500/50 border border-cyan-300/60 flex items-center justify-center text-xs shrink-0 transition" title="技能中文语音开关">🗣️</button>
@@ -932,8 +983,8 @@
         <button id="btnOrientSwitch" class="w-8 h-8 rounded-full bg-indigo-900/90 hover:bg-indigo-700 border border-cyan-300/60 flex items-center justify-center text-xs shrink-0 transition" title="横屏 / 竖屏 / 自动旋转切换">📐</button>
         <button id="btnFullscreen" class="w-8 h-8 rounded-full bg-amber-900/80 hover:bg-amber-700 border border-amber-300/65 flex items-center justify-center text-xs shrink-0 transition" title="强制全屏沉浸">⛶</button>
       </div>
-      <button id="btnHeaderMore" class="w-7 h-7 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-amber-300/55 items-center justify-center text-xs shrink-0 transition" title="音效与图鉴">⚙️</button>
-      <button id="btnTogglePanel" class="px-2.5 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-amber-300/55 text-amber-200 font-extrabold text-[11px] items-center justify-center gap-1 shrink-0 transition" title="切换沉浸画布 / 侧边栏 (快捷键 H)">⛶ 沉浸</button>
+      <button id="btnHeaderMore" class="w-7 h-7 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-amber-300/55 items-center justify-center text-xs shrink-0 transition" title="设置/横竖屏/全屏">⚙️</button>
+      <button id="btnTogglePanel" class="px-2 h-7 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-amber-300/55 text-amber-200 font-extrabold text-[10.5px] items-center justify-center gap-1 shrink-0 transition" title="切换沉浸画布 / 侧边栏 (快捷键 H)">⛶ 沉浸</button>
     </div>
   </header>
 
@@ -2953,7 +3004,7 @@
     ctx.restore();
   }
 
-  // --- Deep Sea Armed Submarine Mode (v7.0 Combat & Mega-Loot Overhaul) ---
+  // --- Deep Sea Armed Submarine Mode (v7.1 Combat & Mega-Loot Overhaul) ---
   const subGame = {
     running: false, hp: 3, maxHp: 3, timer: 50, sonarPing: 0,
     sub: { x: 200, y: 200, vx: 0, vy: 0, angle: 0, invuln: 0, boostCd: 0, boostTime: 0 },
@@ -4758,16 +4809,22 @@
     }
   }
 
+  function v71FmtNum(n) {
+    n = Math.floor(Number(n) || 0);
+    if (n >= 1e8) return (n / 1e8).toFixed(2).replace(/\.00$/, '') + '亿';
+    if (n >= 1e5) return (n / 1e4).toFixed(1).replace(/\.0$/, '') + '万';
+    return n.toLocaleString();
+  }
   function updateHUD() {
     document.getElementById('hudLevelBadge').textContent = `Lv.${state.level}`;
-    document.getElementById('hudPower').textContent = getTotalPower().toLocaleString();
+    document.getElementById('hudPower').textContent = v71FmtNum(getTotalPower());
     document.getElementById('hudStage').textContent = state.stage;
-    document.getElementById('resWood').textContent = Math.floor(state.res.wood);
-    document.getElementById('resPlastic').textContent = Math.floor(state.res.plastic);
-    document.getElementById('resMetal').textContent = Math.floor(state.res.metal);
-    document.getElementById('resFish').textContent = Math.floor(state.res.fish);
-    document.getElementById('resGold').textContent = Math.floor(state.res.gold);
-    document.getElementById('resDiamond').textContent = Math.floor(state.res.diamond);
+    document.getElementById('resWood').textContent = v71FmtNum(state.res.wood);
+    document.getElementById('resPlastic').textContent = v71FmtNum(state.res.plastic);
+    document.getElementById('resMetal').textContent = v71FmtNum(state.res.metal);
+    document.getElementById('resFish').textContent = v71FmtNum(state.res.fish);
+    document.getElementById('resGold').textContent = v71FmtNum(state.res.gold);
+    document.getElementById('resDiamond').textContent = v71FmtNum(state.res.diamond);
     document.getElementById('fishClickPower').textContent = 2 + state.buildings.fishing;
     document.getElementById('idleGoldPreview').textContent = Math.floor(state.idleGold);
     updateAutoButtons();
@@ -5300,24 +5357,36 @@
   const V6_SET_KEYS = ['tide', 'blaze', 'frost', 'crown'];
 
   function v6GetEquipStats(item) {
-    const rm = V6_RARITY[item.rarity].mult * (1 + (item.enh || 0) * 0.12);
-    const ri = V6_RARITY[item.rarity].idx, lv = item.lv || 1, enh = item.enh || 0;
-    const s = { atk: 0, hp: 0, atkPct: 0, hpPct: 0, crit: 0, dmgReduce: 0, spd: 0, critDmg: 0 };
+    const enh = item.enh || 0;
+    const rm = V6_RARITY[item.rarity].mult * (1 + enh * 0.28);
+    const ri = V6_RARITY[item.rarity].idx, lv = item.lv || 1;
+    const s = { atk: 0, hp: 0, atkPct: 0, hpPct: 0, crit: 0, dmgReduce: 0, spd: 0, critDmg: 0, pctHpDmg: 0 };
     if (item.slot === 'weapon') {
-      s.atk = Math.round((26 + lv * 4.2) * rm); s.crit = +(1.5 + ri * 1.8 + enh * 0.15).toFixed(1);
+      s.atk = Math.round((42 + lv * 8.5) * rm);
+      s.atkPct = +(3 + ri * 3 + enh * 2.5).toFixed(1);
+      s.crit = +(2 + ri * 2.0 + enh * 0.4).toFixed(1);
+      s.pctHpDmg = +(0.6 + ri * 0.6 + enh * 0.35).toFixed(2);
     } else if (item.slot === 'armor') {
-      s.hp = Math.round((220 + lv * 38) * rm); s.dmgReduce = +(2 + ri * 1.6 + enh * 0.15).toFixed(1);
+      s.hp = Math.round((360 + lv * 68) * rm);
+      s.hpPct = +(4 + ri * 3 + enh * 2.6).toFixed(1);
+      s.dmgReduce = +(2.5 + ri * 2.0 + enh * 0.35).toFixed(1);
     } else if (item.slot === 'trinket') {
-      s.atkPct = +(4 + ri * 3).toFixed(1); s.crit = +(2 + ri * 1.6 + enh * 0.1).toFixed(1); s.spd = +(3 + ri * 2).toFixed(1);
+      s.atkPct = +(6 + ri * 4 + enh * 2.5).toFixed(1);
+      s.crit = +(2.5 + ri * 2.0 + enh * 0.4).toFixed(1);
+      s.spd = +(4 + ri * 2.5 + enh * 0.6).toFixed(1);
+      s.pctHpDmg = +(0.4 + ri * 0.4 + enh * 0.25).toFixed(2);
     } else if (item.slot === 'core') {
-      s.hpPct = +(6 + ri * 4).toFixed(1); s.atkPct = +(4 + ri * 3).toFixed(1); s.critDmg = +(6 + ri * 5).toFixed(1);
+      s.hpPct = +(8 + ri * 5 + enh * 2.8).toFixed(1);
+      s.atkPct = +(6 + ri * 4 + enh * 2.5).toFixed(1);
+      s.critDmg = +(10 + ri * 7 + enh * 3.5).toFixed(1);
+      s.pctHpDmg = +(0.5 + ri * 0.5 + enh * 0.30).toFixed(2);
     }
     return s;
   }
 
   function v6EquipScore(item) {
     const s = v6GetEquipStats(item);
-    return Math.round(s.atk * 3.8 + s.hp * 0.45 + s.crit * 55 + s.dmgReduce * 40 + s.atkPct * 28 + s.hpPct * 14 + s.spd * 26 + s.critDmg * 22);
+    return Math.round(s.atk * 3.8 + s.hp * 0.45 + s.crit * 55 + s.dmgReduce * 40 + s.atkPct * 32 + s.hpPct * 16 + s.spd * 26 + s.critDmg * 24 + (s.pctHpDmg || 0) * 180);
   }
 
   function v6EquipStatLine(item) {
@@ -5326,6 +5395,7 @@
     if (s.hp) out.push(`生命+${s.hp}`);
     if (s.atkPct) out.push(`攻击+${s.atkPct}%`);
     if (s.hpPct) out.push(`生命+${s.hpPct}%`);
+    if (s.pctHpDmg) out.push(`真伤+${s.pctHpDmg}%最大生命`);
     if (s.crit) out.push(`暴击+${s.crit}%`);
     if (s.dmgReduce) out.push(`减伤+${s.dmgReduce}%`);
     if (s.spd) out.push(`攻速+${s.spd}%`);
@@ -5713,7 +5783,7 @@
     return null;
   }
   function v6GetEquipBonus(heroId) {
-    const out = { atkFlat: 0, hpFlat: 0, atkPct: 0, hpPct: 0, crit: 0, dmgReduce: 0, spd: 0, critDmg: 0, regen: 0, freezeChance: 0, startShield: 0, startEnergy: 0, setCounts: {}, score: 0, count: 0 };
+    const out = { atkFlat: 0, hpFlat: 0, atkPct: 0, hpPct: 0, crit: 0, dmgReduce: 0, spd: 0, critDmg: 0, pctHpDmg: 0, regen: 0, freezeChance: 0, startShield: 0, startEnergy: 0, setCounts: {}, score: 0, count: 0 };
     const eq = state.equipped && state.equipped[heroId]; if (!eq) return out;
     for (const slot of V6_SLOT_KEYS) {
       const uid = eq[slot]; if (!uid) continue;
@@ -5721,6 +5791,7 @@
       const s = v6GetEquipStats(item);
       out.atkFlat += s.atk; out.hpFlat += s.hp; out.atkPct += s.atkPct; out.hpPct += s.hpPct;
       out.crit += s.crit; out.dmgReduce += s.dmgReduce; out.spd += s.spd; out.critDmg += s.critDmg;
+      out.pctHpDmg += (s.pctHpDmg || 0);
       out.setCounts[item.setId] = (out.setCounts[item.setId] || 0) + 1; out.count++; out.score += v6EquipScore(item);
     }
     for (const k in out.setCounts) {
@@ -5779,6 +5850,7 @@
       freezeChance: eq.freezeChance / 100,
       startShield: eq.startShield / 100,
       startEnergy: eq.startEnergy + pets.startEnergy,
+      pctHpDmg: (eq.pctHpDmg || 0) / 100,
       gearScore: eq.score, gearCount: eq.count
     };
   };
@@ -6628,7 +6700,12 @@
         if (u.atkCd <= 0) {
           u.atkCd = 1.02 / u.speed; u.lunge = 15;
           const isCrit = Math.random() < (u.crit === undefined ? 0.22 : u.crit);
-          const dmg = Math.round(u.atk * (u.atkBuff > 0 ? 1.35 : 1) * (u.dmgBonus ? (1 + u.dmgBonus) : 1) * (isCrit ? (u.critDmg || 1.55) : (0.92 + Math.random() * 0.16)));
+          let pctBonus = 0;
+          if (u.team === 'ally' && u.pctHpDmg > 0 && target && target.maxHp > 0) {
+            const cap = target.isBoss ? 0.025 : 0.14;
+            pctBonus = Math.round(target.maxHp * Math.min(cap, u.pctHpDmg));
+          }
+          const dmg = Math.round(u.atk * (u.atkBuff > 0 ? 1.35 : 1) * (u.dmgBonus ? (1 + u.dmgBonus) : 1) * (isCrit ? (u.critDmg || 1.55) : (0.92 + Math.random() * 0.16))) + pctBonus;
           if (u.range > 100) {
             spawnParticles(u.x + (u.team === 'ally' ? 24 : -24), u.y - 12, u.color, 5, 90);
             battle.projectiles.push({ x: u.x + (u.team === 'ally' ? 20 : -20), y: u.y - 12, tx: target.x, ty: target.y - 12, target, dmg, isCrit, color: u.color, t: 0, src: u });
@@ -7182,7 +7259,7 @@
         atkCd: 0.35 + Math.random() * 0.35, speed: def.speed * speedMult * (st.speedMult || 1), range: def.range,
         dodge: dodgeFormation, crit: st.crit, critDmg: st.critDmg,
         dmgReduce: Math.min(0.62, (st.dmgReduce || 0) + pb.dmgReduce + (state.formation === 'dodge' ? 0.12 : 0)),
-        dmgBonus: pb.dmgBonus, spdMult: pb.spd, regen: st.regen || 0, freezeChance: st.freezeChance || 0,
+        dmgBonus: pb.dmgBonus, spdMult: pb.spd, regen: st.regen || 0, freezeChance: st.freezeChance || 0, pctHpDmg: st.pctHpDmg || 0,
         shield: Math.round(st.hp * ((st.startShield || 0) + (pets.startShield || 0) / 100)),
         taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'ally', kbX: 0
       });
@@ -7250,7 +7327,8 @@
         const affixes = v6EndlessAffixes(layer);
         battle.affixes = affixes;
         const bossLayer = layer % 5 === 0;
-        const scale = Math.pow(1.22, 29) * Math.pow(1.30, layer - 1);
+        // v7.1 平滑后期无尽曲线（告别指数断崖，配合百分比真伤与UR奥义可畅爽推进至 50~100+ 层）
+        const scale = Math.pow(1.16, 29) * Math.pow(1.10, layer - 1);
         const count = 5;
         let rewardMult = 1, eSpd = 1, eReduce = 0, eLife = 0, eAtk = 1, eMove = 1, eRegen = 0;
         affixes.forEach(a => {
@@ -7278,7 +7356,7 @@
           const yPos = 122 + ((i + 0.5) / count) * Math.max(120, ch - 240);
           battle.enemies.push({
             id: 'en_' + i, artKey: 'corsair', name: tpl.name, color: tpl.color, role: tpl.role, weapon: tpl.weapon, isBoss: !!tpl.isBoss,
-            x: xBase, y: yPos, maxHp: Math.round(tpl.hp * scale), hp: Math.round(tpl.hp * scale), atk: Math.round(tpl.atk * scale * eAtk),
+            x: xBase, y: yPos, maxHp: Math.round(tpl.hp * scale), hp: Math.round(tpl.hp * scale), atk: Math.round(tpl.atk * scale * 0.58 * eAtk),
             energy: 0, maxEnergy: 100, atkCd: 0.6 + Math.random() * 0.5, speed: 0.9 * eSpd, range: tpl.range, dodge: 0.03,
             crit: 0.18, critDmg: 1.5, dmgReduce: eReduce, lifesteal: eLife, moveMult: eMove, shield: 0, taunt: 0, atkBuff: 0, freeze: 0, stun: 0, hitFlash: 0, lunge: 0, team: 'enemy', kbX: 0,
             enemyArt: tpl.kind ? v6GetEnemyArt(tpl.kind) : null, enemyKind: tpl.kind || null
@@ -8789,11 +8867,14 @@
   const V6_BOSS_TIER_MULT = { 1: 1.0, 2: 1.55, 3: 2.3, 4: 3.4, 5: 4.8, 6: 6.5 };
   function v6BossStats(cfg, stage) {
     const st = Math.max(1, stage || state.stage);
-    const scale = Math.pow(1.22, st - 1);
+    // v7.1 修复无尽层数倒挂世界BOSS血量暴涨的Bug：主线30关内平滑成长，无尽期改为温和线性成长
+    const effSt = Math.min(30, st);
+    const endlessExtra = Math.max(0, st - 30);
+    const scale = Math.pow(1.15, effSt - 1) * (1 + endlessExtra * 0.08);
     const tm = V6_BOSS_TIER_MULT[cfg.tier] || 1;
-    const hp = Math.round(13500 * scale * tm);
-    const atk = Math.round(90 * scale * (0.9 + (cfg.tier || 1) * 0.12));
-    return { hp, atk, recPower: Math.round(hp / 16 + atk * 2.4) };
+    const hp = Math.round(12000 * scale * tm);
+    const atk = Math.round(62 * scale * (0.85 + (cfg.tier || 1) * 0.10));
+    return { hp, atk, recPower: Math.round(hp / 18 + atk * 2.2) };
   }
   function v6BossRewardScale(cfg) { return 1 + Math.max(0, state.stage - cfg.unlock) * 0.15; }
 
@@ -8885,7 +8966,7 @@
     state.subDives.used += 1;
     saveState();
     __v63OrigStartSubRun();
-    // v7.0 已在 spawnSubTreasure 内置主线倍率 × 深度倍率，避免重复放大
+    // v7.1 已在 spawnSubTreasure 内置主线倍率 × 深度倍率，避免重复放大
     v6UpdateSubUI();
   };
   function v6UpdateSubUI() {
@@ -10377,7 +10458,7 @@
       });
     }
 
-    // v7.0 原生全屏与横竖屏自由切换控制器（适配 OPPO Find X9 Pro 等主流挖孔全面屏）
+    // v7.1 原生全屏与横竖屏自由切换控制器（适配 OPPO Find X9 Pro 等主流挖孔全面屏）
     function v70ApplyFullscreen() {
       try {
         if (window.AndroidNative && typeof window.AndroidNative.applyFullscreen === 'function') {
@@ -10445,8 +10526,18 @@
     const fsHeaderBtn = document.getElementById('btnFullscreen');
     if (fsHeaderBtn) fsHeaderBtn.addEventListener('click', () => { SFX.uiClick(); if (toolsGrp) toolsGrp.classList.remove('v65-open'); v70ApplyFullscreen(); showToast('⛶ 已切换沉浸全屏！'); });
 
-    // 启动时自动应用安卓原生沉浸全屏与上次保存的屏幕方向偏好
+    // 启动时自动应用安卓原生沉浸全屏、读取精确挖孔安全区并恢复上次屏幕方向偏好
     try {
+      if (window.AndroidNative && typeof window.AndroidNative.getSafeInsets === 'function') {
+        const parts = String(window.AndroidNative.getSafeInsets() || '').split(',').map(Number);
+        if (parts.length === 4 && parts.every(n => !isNaN(n))) {
+          const rs = document.documentElement.style;
+          rs.setProperty('--safe-top', parts[0] + 'px');
+          rs.setProperty('--safe-bottom', parts[1] + 'px');
+          rs.setProperty('--safe-left', parts[2] + 'px');
+          rs.setProperty('--safe-right', parts[3] + 'px');
+        }
+      }
       const savedOrient = localStorage.getItem('bhi_orient_pref');
       if (savedOrient && savedOrient !== 'auto') v70SetOrientation(savedOrient, true);
       else if (window.AndroidNative && typeof window.AndroidNative.applyFullscreen === 'function') window.AndroidNative.applyFullscreen();
@@ -11168,37 +11259,58 @@
     if (!u) return;
     const enemies = battle.enemies.filter(e => e.hp > 0);
     const allies = battle.allies.filter(a => a.hp > 0);
-    if (u.id === 'poseidon') {
-      u.shield += Math.round(u.maxHp * 0.40);
-      u.invuln = Math.max(u.invuln || 0, 2.0);
-      enemies.forEach(e => damageUnit(e, Math.round(u.atk * 2.1), '#0ea5e9', true));
-      battle.vfx.push({ type: 'tsunami', life: 0.85, maxLife: 0.85, color: '#0ea5e9' });
-      addPopup(u.x, u.y - 52, '🔱 沧溟海神盾 2s!', '#38bdf8', true);
+    // v7.1 全UR终极奥义大幅强化 + 百分比最大生命值真实伤害（破局后期高血量无尽层与世界BOSS！）
+    const pctHit = (e, baseAtkMul, pctNormal, pctBoss, col) => {
+      const gearPct = Math.min(e.isBoss ? 0.04 : 0.16, (u.pctHpDmg || 0) * 1.5);
+      const pct = (e.isBoss ? pctBoss : pctNormal) + gearPct;
+      const total = Math.round(u.atk * baseAtkMul + e.maxHp * pct);
+      damageUnit(e, total, col, true);
+    };
+    if (u.id === 'blade') {
+      // UR 影刃追加毁灭级百分比真伤斩杀
+      enemies.forEach(e => pctHit(e, 3.2, 0.10, 0.055, '#c084fc'));
+      addPopup(u.x, u.y - 56, '⚔️ 影刃破界真伤!', '#e879f9', true);
+    } else if (u.id === 'xiyue') {
+      // UR 汐月追加神潮破甲真伤
+      enemies.forEach(e => pctHit(e, 2.6, 0.07, 0.04, '#38bdf8'));
+      addPopup(u.x, u.y - 56, '🌊 神潮圣光真伤!', '#7dd3fc', true);
+    } else if (u.id === 'poseidon') {
+      u.shield += Math.round(u.maxHp * 0.50);
+      u.invuln = Math.max(u.invuln || 0, 2.5);
+      enemies.forEach(e => pctHit(e, 4.8, 0.09, 0.05, '#0ea5e9'));
+      battle.vfx.push({ type: 'tsunami', life: 0.9, maxLife: 0.9, color: '#0ea5e9' });
+      addPopup(u.x, u.y - 54, '🔱 海神怒涛 · 9%真伤+2.5s无敌!', '#38bdf8', true);
     } else if (u.id === 'valkyrie') {
-      enemies.forEach(e => damageUnit(e, Math.round(u.atk * 2.35), '#facc15', true));
-      allies.forEach(a => { a.atkBuff = Math.max(a.atkBuff || 0, 6); a.crit = Math.min(0.85, (a.crit || 0.15) + 0.12); });
-      battle.vfx.push({ type: 'meteor_rain', life: 0.8, maxLife: 0.8, color: '#facc15' });
-      addPopup(u.x, u.y - 52, '⚡ 天穹裁决 · 全队狂暴!', '#fde047', true);
+      enemies.forEach(e => pctHit(e, 5.5, 0.10, 0.055, '#facc15'));
+      allies.forEach(a => { a.atkBuff = Math.max(a.atkBuff || 0, 7); a.crit = Math.min(0.95, (a.crit || 0.20) + 0.20); });
+      battle.vfx.push({ type: 'meteor_rain', life: 0.85, maxLife: 0.85, color: '#facc15' });
+      addPopup(u.x, u.y - 54, '⚡ 天穹裁决 · 10%真伤+全队狂暴!', '#fde047', true);
     } else if (u.id === 'kuro') {
       if (enemies.length) {
         const low = enemies.reduce((p, c) => (c.hp / c.maxHp < p.hp / p.maxHp ? c : p), enemies[0]);
-        damageUnit(low, Math.round(u.atk * 3.4), '#06b6d4', true);
+        pctHit(low, 5.2, 0.14, 0.06, '#06b6d4');
         battle.slashes.push({ x: low.x, y: low.y, color: '#22d3ee', life: 0.45, maxLife: 0.45, big: true });
       }
     } else if (u.id === 'coral') {
       allies.forEach(a => {
-        const heal = Math.round(a.maxHp * 0.30);
+        const heal = Math.round(a.maxHp * 0.36);
         a.hp = Math.min(a.maxHp, a.hp + heal);
         addPopup(a.x, a.y - 34, `🎵 +${heal}`, '#f472b6');
       });
-      if (typeof v6ReviveAllies === 'function') v6ReviveAllies(0.45);
+      if (typeof v6ReviveAllies === 'function') v6ReviveAllies(0.55);
     } else if (u.id === 'drake') {
-      enemies.forEach(e => damageUnit(e, Math.round(u.atk * 2.6), '#f97316', true));
+      enemies.forEach(e => pctHit(e, 4.2, 0.075, 0.04, '#f97316'));
       battle.vfx.push({ type: 'meteor_rain', life: 0.75, maxLife: 0.75, color: '#f97316' });
     } else if (u.id === 'mira') {
-      enemies.forEach(e => { e.freeze = Math.max(e.freeze || 0, 1.8); damageUnit(e, Math.round(u.atk * 1.45), '#818cf8', false); });
-      allies.forEach(a => { a.energy = Math.min(a.maxEnergy, a.energy + 28); });
-      addPopup(u.x, u.y - 48, '🌌 星海回能 +28!', '#c7d2fe', true);
+      enemies.forEach(e => { e.freeze = Math.max(e.freeze || 0, 2.0); pctHit(e, 2.6, 0.055, 0.03, '#818cf8'); });
+      allies.forEach(a => { a.energy = Math.min(a.maxEnergy, a.energy + 35); });
+      addPopup(u.x, u.y - 48, '🌌 星海冻结+回能35!', '#c7d2fe', true);
+    } else if (u.team === 'ally' && u.pctHpDmg > 0) {
+      // 其他英雄开大也触发装备百分比真伤
+      enemies.forEach(e => {
+        const extra = Math.round(e.maxHp * Math.min(e.isBoss ? 0.035 : 0.12, u.pctHpDmg * 1.4));
+        if (extra > 0) damageUnit(e, extra, '#e879f9', true);
+      });
     }
   };
 
