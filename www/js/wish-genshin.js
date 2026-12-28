@@ -291,12 +291,55 @@
     mat: null,
 
     videoEl: null,
+    _videoCache: {},
+    _preloaded: false,
+
+    _canTryVideo() {
+      return (typeof location !== 'undefined' && location.protocol !== 'about:' && location.protocol !== 'data:');
+    },
+
+    _createVideoEl(url) {
+      const vid = document.createElement('video');
+      vid.src = url;
+      vid.preload = 'auto';
+      vid.playsInline = true;
+      vid.setAttribute('playsinline', '');
+      vid.setAttribute('webkit-playsinline', '');
+      vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:12;background:#000;';
+      vid._failed = false;
+      vid._cached = true;
+      vid.addEventListener('error', () => { vid._failed = true; });
+      return vid;
+    },
+
+    preload() {
+      if (this._preloaded || !this._canTryVideo()) return;
+      this._preloaded = true;
+      const urls = ['./videos/wish_gold.mp4', './videos/wish_purple.mp4', './videos/wish_blue.mp4'];
+      urls.forEach(url => {
+        if (this._videoCache[url]) return;
+        try {
+          const vid = this._createVideoEl(url);
+          this._videoCache[url] = vid;
+          vid.load();
+        } catch (e) {}
+      });
+    },
 
     stop() {
       this.active = false;
       if (this.videoEl) {
-        try { this.videoEl.pause(); this.videoEl.src = ''; this.videoEl.remove(); } catch (e) {}
+        const v = this.videoEl;
         this.videoEl = null;
+        try {
+          v.onended = null;
+          v.oncanplay = null;
+          v.onerror = null;
+          v.pause();
+          v.currentTime = 0;
+          if (!v._cached || v._failed) v.src = '';
+          v.remove();
+        } catch (e) {}
       }
       if (this.rafId) {
         cancelAnimationFrame(this.rafId);
@@ -343,33 +386,40 @@
       const w = window.innerWidth, h = window.innerHeight;
       if (mount) mount.style.zIndex = '10';
 
-      // v8.5 Native Fullscreen MP4 Wish Video Drop-In Support!
+      // v8.5 Native Fullscreen MP4 Wish Video Drop-In Support (with preload & relaxed 3.5s timeout)!
       // Put your own wish_gold.mp4 / wish_purple.mp4 / wish_blue.mp4 into www/videos/ and it auto-plays in HD!
       const vidFile = maxRarity >= 2.0 ? './videos/wish_gold.mp4' : maxRarity >= 1.0 ? './videos/wish_purple.mp4' : './videos/wish_blue.mp4';
-      const canTryVideo = (typeof location !== 'undefined' && location.protocol !== 'about:' && location.protocol !== 'data:');
-      if (canTryVideo && mount) {
+      if (this._canTryVideo() && mount) {
+        this.preload();
         let settled = false;
-        const vid = document.createElement('video');
-        vid.src = vidFile;
-        vid.playsInline = true;
-        vid.setAttribute('playsinline', '');
-        vid.setAttribute('webkit-playsinline', '');
+        let vid = this._videoCache[vidFile];
+        if (!vid || vid._failed) {
+          vid = this._createVideoEl(vidFile);
+          vid._cached = false;
+        }
+        vid.muted = false;
         vid.autoplay = true;
-        vid.preload = 'auto';
-        vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:12;background:#000;';
+        try { vid.currentTime = 0; } catch (e) {}
         const fallbackToGL = () => {
           if (settled || !this.active) return;
           settled = true;
-          try { vid.pause(); vid.src = ''; vid.remove(); } catch (e) {}
+          try {
+            vid.onended = null;
+            vid.oncanplay = null;
+            vid.onerror = null;
+            vid.pause();
+            if (!vid._cached || vid._failed) vid.src = '';
+            vid.remove();
+          } catch (e) {}
           this.videoEl = null;
           this._playGLSL(results, maxRarity, isMulti, mount, w, h, onComplete);
         };
-        const timer = setTimeout(fallbackToGL, 550);
-        vid.onerror = () => { clearTimeout(timer); fallbackToGL(); };
-        vid.oncanplay = () => {
+        const timer = setTimeout(fallbackToGL, 3500);
+        const startPlay = () => {
           if (settled || !this.active) return;
           settled = true;
           clearTimeout(timer);
+          vid.oncanplay = null;
           mount.innerHTML = '';
           mount.appendChild(vid);
           this.videoEl = vid;
@@ -378,11 +428,24 @@
             vid.play().catch(() => fallbackToGL());
           });
         };
+        vid.onerror = () => {
+          vid._failed = true;
+          clearTimeout(timer);
+          fallbackToGL();
+        };
         vid.onended = () => {
           if (!this.active) return;
           this.stop();
           if (typeof onComplete === 'function') onComplete();
         };
+        if (vid.readyState >= 3) {
+          startPlay();
+        } else {
+          vid.oncanplay = startPlay;
+          if (vid.networkState === 0) {
+            try { vid.load(); } catch (e) {}
+          }
+        }
         return;
       }
       this._playGLSL(results, maxRarity, isMulti, mount, w, h, onComplete);
@@ -463,4 +526,9 @@
   };
 
   global.V83Wish = V83Wish;
+  if (typeof window !== 'undefined') {
+    const triggerPreload = () => setTimeout(() => V83Wish.preload(), 1200);
+    if (document.readyState === 'complete') triggerPreload();
+    else window.addEventListener('load', triggerPreload, { once: true });
+  }
 })(window);

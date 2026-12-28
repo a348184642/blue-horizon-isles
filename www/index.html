@@ -875,12 +875,12 @@
     </div>
 
     <!-- 10-Pull Vertical Pillar Summary Panel -->
-    <div id="wishResultPanel" class="hidden relative z-20 w-full max-w-4xl max-h-[88dvh] px-4 flex flex-col items-center">
-      <div class="text-center mb-3">
+    <div id="wishResultPanel" class="hidden relative z-20 w-full max-w-4xl max-h-[88dvh] px-4 py-2 flex flex-col items-center overflow-hidden">
+      <div class="text-center mb-3 shrink-0">
         <div id="wishResultTitle" class="text-xl sm:text-2xl font-black bg-gradient-to-r from-amber-100 via-yellow-300 to-orange-300 bg-clip-text text-transparent drop-shadow">✨ 沧海星愿 · 祈愿总览 ✨</div>
       </div>
-      <div id="wishCardsGrid" class="w-full grid grid-cols-2 sm:grid-cols-5 gap-2.5 overflow-y-auto scroll-thin p-1.5"></div>
-      <div class="mt-4 flex gap-3">
+      <div id="wishCardsGrid" class="w-full flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-5 gap-2.5 overflow-y-auto scroll-thin p-1.5 content-start"></div>
+      <div class="mt-4 flex gap-3 shrink-0">
         <button id="btnWishAgain10" class="genshin-wish-btn px-4 py-2.5 rounded-full font-black text-xs sm:text-sm">✦ 再抽 10 次</button>
         <button id="btnWishAgain100" class="genshin-wish-btn px-4 py-2.5 rounded-full font-black text-xs sm:text-sm border border-fuchsia-300/70">✦ 再抽 100 次</button>
         <button id="btnCloseWish" class="px-6 py-2.5 rounded-full bg-slate-900/85 border border-amber-300/50 text-amber-100 font-black text-xs sm:text-sm hover:bg-slate-800">收入船舱</button>

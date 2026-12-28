@@ -1322,11 +1322,18 @@
   }
 
   function showWishResultsUI() {
+    if (wishAnim.results && wishAnim.results.length > 10 && typeof v6Show100Results === 'function') {
+      v6Show100Results(wishAnim.results);
+      return;
+    }
     wishAnim.done = true;
     cleanupWishWebGL();
     document.getElementById('btnSkipWish').classList.add('hidden');
     document.getElementById('wishSplashStage').classList.add('hidden');
+    const title = document.getElementById('wishResultTitle');
+    if (title) title.innerHTML = '✨ 沧海星愿 · 祈愿总览 ✨';
     const grid = document.getElementById('wishCardsGrid');
+    grid.className = 'w-full flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-5 gap-2.5 overflow-y-auto scroll-thin p-1.5 content-start';
     grid.innerHTML = wishAnim.results.map((r, idx) => {
       const rar = r.hero.rarity;
       const badgeCls = rar === 'UR' ? 'bg-gradient-to-r from-orange-500 to-amber-300 text-slate-950' : rar === 'SSR' ? 'bg-amber-400 text-slate-950' : 'bg-purple-500 text-white';
@@ -7228,15 +7235,21 @@
     document.getElementById('btnSkipWish').classList.add('hidden');
     const title = document.getElementById('wishResultTitle');
     if (title) title.innerHTML = `✨ 百连祈愿 · 沧海星愿 ✨<div class="text-[10px] sm:text-xs text-amber-100/90 font-bold mt-1">共 100 抽 · UR <span class="text-orange-300">${tally.UR}</span> · SSR <span class="text-amber-300">${tally.SSR}</span> · SR <span class="text-purple-300">${tally.SR}</span> · 新解锁 <span class="text-emerald-300">${tally.newCount}</span> 名</div>`;
+    const rankOrder = { UR: 3, SSR: 2, SR: 1 };
+    const sorted = [...results].sort((a, b) => {
+      const dr = (rankOrder[b.hero.rarity] || 0) - (rankOrder[a.hero.rarity] || 0);
+      if (dr !== 0) return dr;
+      return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
+    });
     const grid = document.getElementById('wishCardsGrid');
-    grid.className = 'w-full v6-wish-mini overflow-y-auto scroll-thin p-1.5';
-    grid.innerHTML = results.map((r, idx) => {
+    grid.className = 'w-full flex-1 min-h-0 v6-wish-mini overflow-y-auto scroll-thin p-2';
+    grid.innerHTML = sorted.map((r, idx) => {
       const rar = r.hero.rarity;
-      return `<div style="animation-delay:${Math.min(600, idx * 8)}ms" class="wish-card-pop rounded-lg border v6-rar-${rar} bg-slate-900/70 p-1 flex flex-col items-center relative">
-        ${r.isNew ? '<span class="absolute -top-1 -left-1 px-1 rounded bg-emerald-400 text-slate-950 font-black text-[8px]">NEW</span>' : ''}
-        <img src="${ART_URLS[r.hero.id]}" class="w-9 h-9 rounded object-cover" />
-        <span class="text-[8px] font-black ${rar === 'UR' ? 'text-orange-300' : rar === 'SSR' ? 'text-amber-300' : 'text-purple-300'}">${rar}</span>
-        <span class="text-[8px] text-sky-100/85 truncate w-full text-center">${r.hero.name.replace(/^.*·/, '')}</span>
+      return `<div style="animation-delay:${Math.min(500, idx * 6)}ms" class="wish-card-pop shrink-0 rounded-xl border v6-rar-${rar} bg-slate-900/80 p-1.5 flex flex-col items-center justify-center relative">
+        ${r.isNew ? '<span class="absolute -top-1 -left-1 px-1 rounded bg-emerald-400 text-slate-950 font-black text-[8px] shadow z-10">NEW</span>' : ''}
+        <img src="${ART_URLS[r.hero.id]}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-lg object-cover shrink-0" />
+        <span class="text-[9px] font-black leading-tight mt-0.5 ${rar === 'UR' ? 'text-orange-300' : rar === 'SSR' ? 'text-amber-300' : 'text-purple-300'}">${rar}</span>
+        <span class="text-[9px] leading-tight text-sky-100/90 truncate w-full text-center">${r.hero.name.replace(/^.*·/, '')}</span>
       </div>`;
     }).join('');
     document.getElementById('wishResultPanel').classList.remove('hidden');
@@ -9024,7 +9037,7 @@
   const __v6OrigFinishSubRun = finishSubRun;
   finishSubRun = function (success) { __v6OrigFinishSubRun(success); if (success) v6Track('sub'); };
   const __v6OrigStartWishAnimation = startWishAnimation;
-  startWishAnimation = function (results) { __v6OrigStartWishAnimation(results); v6Track('recruit'); };
+  startWishAnimation = function (results, onDone) { __v6OrigStartWishAnimation(results, onDone); v6Track('recruit'); };
 
   function v6Init() {
     v6EnsurePositions();
