@@ -1,5 +1,5 @@
 /**
- * Blue Horizon Isles v8.0 — Tactile Game Feel, Haptics & Graphics Quality Controller
+ * Blue Horizon Isles v8.5 — Tactile Game Feel, Haptics & Graphics Quality Controller
  * Hooks cleanly into core gameplay events without polluting core simulation logic.
  */
 (function (global) {
@@ -128,11 +128,11 @@
         if (typeof global.openModal === 'function') {
           global.openModal('✨ WebGL 3D 画质与触觉反馈', `
             <div class="space-y-2.5">
-              <p class="text-[11px] text-sky-200/85 leading-relaxed">引擎已升级为 <strong>Three.js WebGL 3D 实时海浪着色器 + GPU 辉光粒子系统</strong>。按你的设备性能自由切换：</p>
+              <p class="text-[11px] text-sky-200/85 leading-relaxed">v8.5 引擎已升级为 <strong>单通道 WebGL 手绘贴图水波折射着色器 + AAA 战斗激光/闪电/冲击波 GPU 特效</strong>（智能 1.5x 渲染分辨率，网页与手机端均丝滑 60/120fps）：</p>
               <div class="grid grid-cols-1 gap-2">
-                <button data-v8-q="ultra" class="${btnCls('ultra')}">🌟 极致 3D（实时海浪 Shader + 2400 GPU 粒子 · 旗舰机推荐）</button>
-                <button data-v8-q="high" class="${btnCls('high')}">⚡ 流畅 3D（实时海浪 Shader + 轻量粒子 · 平衡省电）</button>
-                <button data-v8-q="lite" class="${btnCls('lite')}">🔋 省电 2D（关闭 WebGL 3D · 老机型零发热）</button>
+                <button data-v8-q="ultra" class="${btnCls('ultra')}">🌟 极致 3D（原画水波折射 + 战斗冲击波扭曲 + 2400 GPU 粒子）</button>
+                <button data-v8-q="high" class="${btnCls('high')}">⚡ 流畅 3D（原画水波折射 + 轻量粒子 · 平衡省电）</button>
+                <button data-v8-q="lite" class="${btnCls('lite')}">🔋 省电 2D（纯原生 2D 渲染 · 老机型零发热）</button>
               </div>
               <button id="btnV8HapticsToggle" class="w-full py-2 rounded-xl font-black text-xs ${this.haptics ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-sky-200'}">
                 📳 战斗/暴击微震动反馈：${this.haptics ? '已开启' : '已关闭'}

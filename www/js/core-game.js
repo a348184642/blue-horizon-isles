@@ -61,7 +61,7 @@
 
   const SFX = {
     ctx: null, master: null, comp: null, revIn: null, musicBus: null, sfxBus: null,
-    muted: false, voiceOn: true, surfOn: false, bgmOn: false, scene: 'base',
+    muted: false, voiceOn: false, surfOn: false, bgmOn: false, scene: 'base',
     onStateChange: null,
     _tracks: null, _music: { timer: null, step16: 0, bar: 0, next: 0, trackId: '', track: null },
     _amb: null, _white: null, _brown: null, _last: {}, _voices: [], _autoBound: false,
@@ -855,7 +855,8 @@
       return [...zh].sort((a, b) => sc(b) - sc(a))[0];
     },
     heroVoice(hero) {
-      if (!hero || !hero.voice) return;
+      if (!hero || !hero.voice || !this.voiceOn) return;
+      if (typeof activeTab !== 'undefined' && activeTab === 'battle' && typeof battle !== 'undefined' && !battle.running) return;
       this.speakLine(hero.voice, hero);
     },
     speak(text) { this.speakLine(text, null); },
@@ -1243,6 +1244,7 @@
   const wCtx = wishCanvas.getContext('2d');
 
   function cleanupWishWebGL() {
+    if (window.V83Wish) window.V83Wish.stop();
     if (wishAnim.renderer) {
       try { wishAnim.renderer.dispose(); } catch (e) {}
       wishAnim.renderer = null;
@@ -1261,193 +1263,31 @@
     return tex;
   }
 
-  function startWishAnimation(results) {
+  // ==================== v8.3 真·原神级 3D GLSL 体积云海流星祈愿入口 ====================
+  function startWishAnimation(results, onDone) {
     cleanupWishWebGL();
     wishAnim.active = true; wishAnim.done = false; wishAnim.t = 0; wishAnim.results = results;
+    wishAnim.onDone = onDone || null;
     wishAnim.maxRarity = results.some(r => r.hero.rarity === 'UR') ? 'UR' : results.some(r => r.hero.rarity === 'SSR') ? 'SSR' : 'SR';
-
-    const skyEl = document.getElementById('wishSkyBg');
-    if (skyEl) { skyEl.src = ART_URLS.bg_wish_sky; skyEl.style.transform = 'scale(1.06)'; }
-    document.getElementById('wishOverlay').classList.remove('hidden');
-    document.getElementById('wishSplashStage').classList.add('hidden');
-    document.getElementById('wishResultPanel').classList.add('hidden');
-    document.getElementById('btnSkipWish').classList.remove('hidden');
-
-    const w = window.innerWidth, h = window.innerHeight;
-    wishCanvas.width = w; wishCanvas.height = h;
-    wCtx.clearRect(0, 0, w, h);
-
-    SFX.gachaStart();
-
-    // Try Real Three.js 3D WebGL Renderer first!
-    let use3D = false;
-    let scene, camera, renderer, meteorGroup, cometSprite, haloSprite, ringMesh, trailGeo, trailPts, starPoints;
-    const TRAIL_COUNT = 260;
-    const trailPos = new Float32Array(TRAIL_COUNT * 3);
-    const trailVel = [];
-    let texBlue, texPurple, texGold;
-
-    if (typeof THREE !== 'undefined') {
-      try {
-        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.setSize(w, h);
-        document.getElementById('wishWebglMount').appendChild(renderer.domElement);
-        wishAnim.renderer = renderer;
-
-        scene = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(62, w / h, 0.1, 600);
-        camera.position.set(0, 4, 48);
-
-        texBlue = makeGlowTexture3D('#7dd3fc', 'rgba(14,165,233,0.45)');
-        texPurple = makeGlowTexture3D('#e879f9', 'rgba(147,51,234,0.45)');
-        texGold = makeGlowTexture3D('#fef08a', wishAnim.maxRarity === 'UR' ? 'rgba(249,115,22,0.55)' : 'rgba(234,179,8,0.55)');
-
-        // 3D Starfield flying past camera
-        const starGeo = new THREE.BufferGeometry();
-        const sArr = new Float32Array(500 * 3);
-        for (let i = 0; i < 500; i++) {
-          sArr[i * 3] = (Math.random() - 0.5) * 200;
-          sArr[i * 3 + 1] = (Math.random() - 0.5) * 120;
-          sArr[i * 3 + 2] = -Math.random() * 220 + 20;
+    if (window.V83Wish) {
+      window.V83Wish.play(results, () => {
+        if (!wishAnim.done) {
+          if (typeof wishAnim.onDone === 'function') wishAnim.onDone();
+          else showWishSplashReveal();
         }
-        starGeo.setAttribute('position', new THREE.BufferAttribute(sArr, 3));
-        starPoints = new THREE.Points(starGeo, new THREE.PointsMaterial({
-          map: texBlue, size: 2.6, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
-        }));
-        scene.add(starPoints);
-
-        // 3D Blazing Comet Group
-        meteorGroup = new THREE.Group();
-        cometSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texBlue, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
-        cometSprite.scale.set(16, 16, 1);
-        haloSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texBlue, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.65, depthWrite: false }));
-        haloSprite.scale.set(34, 34, 1);
-        meteorGroup.add(cometSprite, haloSprite);
-        scene.add(meteorGroup);
-
-        // 3D Expanding Celestial Astrolabe Torus Ring
-        ringMesh = new THREE.Mesh(
-          new THREE.TorusGeometry(12, 0.45, 12, 64),
-          new THREE.MeshBasicMaterial({ color: wishAnim.maxRarity === 'UR' ? 0xfb923c : wishAnim.maxRarity === 'SSR' ? 0xfacc15 : 0xc084fc, transparent: true, opacity: 0, blending: THREE.AdditiveBlending })
-        );
-        ringMesh.position.set(0, -2, 8);
-        scene.add(ringMesh);
-
-        // 3D GPU Additive Comet Spark Trail
-        trailGeo = new THREE.BufferGeometry();
-        for (let i = 0; i < TRAIL_COUNT; i++) {
-          trailPos[i * 3] = -999; trailPos[i * 3 + 1] = -999; trailPos[i * 3 + 2] = -999;
-          trailVel.push({ vx: 0, vy: 0, vz: 0, life: 0 });
-        }
-        trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
-        trailPts = new THREE.Points(trailGeo, new THREE.PointsMaterial({
-          map: texBlue, size: 4.5, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
-        }));
-        scene.add(trailPts);
-        use3D = true;
-      } catch (e) { use3D = false; }
+      });
+    } else {
+      if (typeof onDone === 'function') onDone();
+      else showWishSplashReveal();
     }
-
-    let last = performance.now(), trailIdx = 0;
-    function step(now) {
-      if (!wishAnim.active) return;
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now; wishAnim.t += dt;
-      const t = wishAnim.t;
-
-      wCtx.clearRect(0, 0, w, h);
-
-      if (use3D) {
-        // Subtle 3D sky zoom-in as meteor plunges
-        if (skyEl) skyEl.style.transform = `scale(${(1.05 + Math.min(0.18, t * 0.065)).toFixed(3)})`;
-
-        // Move 3D starfield toward camera for hyperspace feel
-        const sp = starPoints.geometry.attributes.position.array;
-        for (let i = 0; i < 500; i++) {
-          sp[i * 3 + 2] += dt * 42;
-          if (sp[i * 3 + 2] > 48) sp[i * 3 + 2] = -180;
-        }
-        starPoints.geometry.attributes.position.needsUpdate = true;
-
-        if (t < 2.25) {
-          const p = Math.min(1, t / 2.2);
-          // Dramatic 3D Curved Genshin Comet Path from deep upper-left toward glowing cloud horizon!
-          const mx = -42 + p * 46;
-          const my = 30 - p * p * 36 - p * 4;
-          const mz = -95 + p * 112;
-          meteorGroup.position.set(mx, my, mz);
-          camera.lookAt(mx * 0.35, my * 0.35, mz * 0.4);
-
-          // Suspenseful Genshin Color Shift in 3D!
-          let curTex = texBlue, scaleBoost = 1;
-          if (p > 0.36) { curTex = texPurple; scaleBoost = 1.25; }
-          if (p > 0.62 && (wishAnim.maxRarity === 'SSR' || wishAnim.maxRarity === 'UR')) {
-            curTex = texGold; scaleBoost = 1.75 + Math.sin((p - 0.62) * 18) * 0.25;
-          }
-          cometSprite.material.map = curTex; haloSprite.material.map = curTex; trailPts.material.map = curTex;
-          cometSprite.scale.set(16 * scaleBoost, 16 * scaleBoost, 1);
-          haloSprite.scale.set(38 * scaleBoost, 38 * scaleBoost, 1);
-
-          // Emit 3D additive stardust sparks behind comet
-          for (let k = 0; k < 7; k++) {
-            const idx = trailIdx % TRAIL_COUNT; trailIdx++;
-            trailPos[idx * 3] = mx + (Math.random() - 0.5) * 3.5;
-            trailPos[idx * 3 + 1] = my + (Math.random() - 0.5) * 3.5;
-            trailPos[idx * 3 + 2] = mz + (Math.random() - 0.5) * 3.5;
-            trailVel[idx] = { vx: -12 + (Math.random() - 0.5) * 8, vy: 8 + (Math.random() - 0.5) * 8, vz: -18, life: 1 };
-          }
-        } else if (t < 2.95) {
-          const p = (t - 2.25) / 0.70;
-          meteorGroup.visible = false;
-          ringMesh.material.opacity = Math.sin(p * Math.PI) * 0.95;
-          ringMesh.scale.setScalar(0.6 + p * 4.2);
-          ringMesh.rotation.z += dt * 4;
-          ringMesh.rotation.x = 0.5;
-          // Blinding Genshin Golden-White Horizon Flash on 2D overlay
-          const flash = Math.sin(p * Math.PI);
-          wCtx.fillStyle = `rgba(255, 250, 232, ${flash * 0.96})`;
-          wCtx.fillRect(0, 0, w, h);
-        } else if (!wishAnim.done) {
-          showWishSplashReveal();
-          return;
-        }
-
-        for (let i = 0; i < TRAIL_COUNT; i++) {
-          if (trailVel[i].life > 0) {
-            trailPos[i * 3] += trailVel[i].vx * dt;
-            trailPos[i * 3 + 1] += trailVel[i].vy * dt;
-            trailPos[i * 3 + 2] += trailVel[i].vz * dt;
-            trailVel[i].life -= dt * 1.3;
-          }
-        }
-        trailGeo.attributes.position.needsUpdate = true;
-        renderer.render(scene, camera);
-      } else {
-        // Clean 2D fallback if WebGL unavailable
-        if (t > 1.8 && !wishAnim.done) { showWishSplashReveal(); return; }
-        const p = Math.min(1, t / 1.7);
-        const mx = w * (0.12 + p * 0.44), my = h * (0.14 + p * p * 0.52);
-        const col = wishAnim.maxRarity === 'UR' ? '#fb923c' : wishAnim.maxRarity === 'SSR' ? '#facc15' : '#c084fc';
-        wCtx.globalCompositeOperation = 'lighter';
-        const g = wCtx.createRadialGradient(mx, my, 4, mx, my, 75);
-        g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, col); g.addColorStop(1, 'rgba(0,0,0,0)');
-        wCtx.fillStyle = g; wCtx.beginPath(); wCtx.arc(mx, my, 75, 0, Math.PI * 2); wCtx.fill();
-        wCtx.globalCompositeOperation = 'source-over';
-      }
-
-      if (wishAnim.active) wishAnim.rafId = requestAnimationFrame(step);
-    }
-    wishAnim.rafId = requestAnimationFrame(step);
   }
 
-  // Genshin-Style Full-Screen 5-Star Character Splash Showcase before the 10-Pull Grid!
+  // Genshin-Style Full-Screen Silhouette-to-Full-Art Splash Showcase before the 10-Pull Grid!
   function showWishSplashReveal() {
     wishAnim.done = true;
     cleanupWishWebGL();
     wCtx.clearRect(0, 0, wishCanvas.width, wishCanvas.height);
 
-    // Pick the best pulled hero to showcase full-screen!
     const rank = { UR: 3, SSR: 2, SR: 1 };
     const best = [...wishAnim.results].sort((a, b) => (rank[b.hero.rarity] || 0) - (rank[a.hero.rarity] || 0))[0];
     if (!best) { showWishResultsUI(); return; }
@@ -1457,22 +1297,24 @@
     const fullImg = ART_URLS[spKey] || ART_URLS[h.id];
     const starsCount = h.rarity === 'SR' ? 4 : 5;
     const starsHtml = Array.from({ length: starsCount }, (_, i) =>
-      `<span class="star-slam text-amber-300 text-2xl sm:text-3xl drop-shadow-[0_0_12px_rgba(251,191,36,0.9)]" style="animation-delay:${260 + i * 95}ms">★</span>`
+      `<span class="star-slam text-amber-300 text-2xl sm:text-3xl drop-shadow-[0_0_14px_rgba(251,191,36,0.95)]" style="animation-delay:${420 + i * 110}ms">★</span>`
     ).join('');
     const badgeCol = h.rarity === 'UR' ? 'from-orange-500 via-amber-400 to-yellow-200 text-slate-950' : h.rarity === 'SSR' ? 'from-amber-400 to-yellow-200 text-slate-950' : 'from-purple-500 to-fuchsia-300 text-white';
+    const rayCol = h.rarity === 'UR' ? 'rgba(253,224,71,0.28)' : h.rarity === 'SSR' ? 'rgba(192,132,252,0.26)' : 'rgba(56,189,248,0.24)';
 
     document.getElementById('wishSplashInner').innerHTML = `
       <div class="relative flex items-center justify-center w-64 h-64 sm:w-80 sm:h-80">
-        <div class="absolute inset-0 rounded-full blur-3xl opacity-55" style="background:radial-gradient(circle, ${h.color} 0%, transparent 70%)"></div>
-        <img src="${fullImg}" alt="${h.name}" class="genshin-hero-zoom relative z-10 max-h-full max-w-full object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.85)]" />
+        <div class="genshin-ray-spin pointer-events-none absolute -inset-12 rounded-full opacity-80" style="background:repeating-conic-gradient(from 0deg, ${rayCol} 0deg 12deg, transparent 12deg 30deg)"></div>
+        <div class="absolute inset-0 rounded-full blur-3xl opacity-60" style="background:radial-gradient(circle, ${h.color} 0%, transparent 70%)"></div>
+        <img src="${fullImg}" alt="${h.name}" class="genshin-silhouette-reveal relative z-10 max-h-full max-w-full object-contain" />
       </div>
-      <div class="mt-2 flex items-center gap-2">
+      <div class="mt-2 flex items-center gap-2 relative z-10">
         <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r ${badgeCol} font-black text-xs shadow-lg">${h.rarity}</span>
         <span class="text-xs sm:text-sm font-bold text-sky-200">${h.title}</span>
       </div>
-      <div class="text-2xl sm:text-4xl font-black text-white tracking-wider mt-1 drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">${h.name}</div>
-      <div class="mt-1 flex items-center justify-center gap-1">${starsHtml}</div>
-      <div class="mt-2 px-4 py-1 rounded-full bg-slate-950/75 border border-amber-300/45 text-xs text-amber-200 font-bold">「${h.voice || h.skillDesc}」</div>`;
+      <div class="text-2xl sm:text-4xl font-black text-white tracking-wider mt-1 relative z-10 drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">${h.name}</div>
+      <div class="mt-1 flex items-center justify-center gap-1 relative z-10">${starsHtml}</div>
+      <div class="mt-2 px-4 py-1 rounded-full bg-slate-950/75 border border-amber-300/45 text-xs text-amber-200 font-bold relative z-10">「${h.voice || h.skillDesc}」</div>`;
 
     SFX.gachaReveal(h.rarity);
     if (h.voice) { setTimeout(() => SFX.heroVoice(h), 520); }
@@ -1504,7 +1346,7 @@
   }
 
   document.getElementById('wishSplashStage').addEventListener('click', showWishResultsUI);
-  document.getElementById('btnSkipWish').addEventListener('click', () => { SFX.wishSkip(); showWishResultsUI(); });
+  document.getElementById('btnSkipWish').addEventListener('click', () => { SFX.wishSkip(); if (window.V83Wish) window.V83Wish.stop(); if (typeof wishAnim.onDone === 'function') { const fn = wishAnim.onDone; wishAnim.onDone = null; fn(); } else showWishResultsUI(); });
   document.getElementById('btnCloseWish').addEventListener('click', () => {
     wishAnim.active = false;
     if (wishAnim.rafId) cancelAnimationFrame(wishAnim.rafId);
@@ -2416,6 +2258,7 @@
   }
 
   function finishBattle(won) {
+    if (typeof SFX !== 'undefined' && SFX.stopVoice) SFX.stopVoice();
     battle.running = false;
     if (battle.mode === 'boss') {
       const dmg = battle.bossDmgTotal;
@@ -2630,9 +2473,6 @@
   function drawDeepSeaScene(dt) {
     if (window.V8WebGL && window.V8WebGL.isActive()) {
       ctx.clearRect(0, 0, cw, ch);
-      ctx.save(); ctx.globalAlpha = 0.24;
-      drawCoverImage(ART_IMGS.deepsea, 0, 1.03);
-      ctx.restore();
     } else if (!drawCoverImage(ART_IMGS.deepsea, 0, 1.03)) {
       ctx.fillStyle = '#082f49'; ctx.fillRect(0, 0, cw, ch);
     }
@@ -3212,6 +3052,7 @@
     }
 
     if (battle.camZoom > 1.001) battle.camZoom += (1 - battle.camZoom) * Math.min(1, dt * 6);
+    if (battle.ultDim > 0.001) battle.ultDim = Math.max(0, battle.ultDim - dt * 1.15);
     if (battle.running) {
       if (battle.hitStop > 0) { battle.hitStop -= dt; }
       const simDt = battle.hitStop > 0 ? dt * 0.12 : dt * battle.speed;
@@ -5205,23 +5046,28 @@
     const dir = u.team === 'ally' ? 1 : -1;
     const moveType = getUnitMoveType(u);
 
+    // v8.2 利落战术冲刺与受击反馈（彻底移除左右摇摆的“摇头晃脑”纸片晃动）
     let offsetY = 0, bodyLean = 0, strideTilt = 0, scaleX = 1, scaleY = 1;
     if (moveType === 'fly') {
-      offsetY = -16 + Math.sin(waveTime * 2.7 + u.x * 0.02) * 5.5;
-      bodyLean = u.isMoving ? dir * 0.14 : Math.sin(waveTime * 1.8 + u.x) * 0.03;
+      offsetY = -16 + Math.sin(waveTime * 2.6 + u.x * 0.02) * 4.5;
+      bodyLean = u.isMoving ? dir * 0.10 : 0;
     } else if (u.isMoving) {
       const ph = u.animPhase || 0;
       if (moveType === 'leap') {
         const vault = Math.max(0, Math.sin(ph * 0.65));
-        offsetY = -vault * 18; bodyLean = dir * (0.20 + vault * 0.12);
-        scaleX = 1 + vault * 0.06; scaleY = 1 - vault * 0.04;
+        offsetY = -vault * 16; bodyLean = dir * 0.12;
+        scaleX = 1 + vault * 0.05; scaleY = 1 - vault * 0.03;
       } else {
-        offsetY = -Math.abs(Math.sin(ph)) * 3.2; bodyLean = dir * 0.13; strideTilt = Math.sin(ph) * 0.065;
-        scaleY = 1 - Math.abs(Math.sin(ph)) * 0.035; scaleX = 1 + Math.abs(Math.sin(ph)) * 0.025;
+        const step = Math.abs(Math.sin(ph));
+        offsetY = -Math.pow(step, 0.72) * 5.2;
+        bodyLean = dir * 0.085;
+        strideTilt = 0; // 禁止左右摇头晃脑！保持稳定前倾冲刺姿态
+        scaleY = 1 + (step - 0.5) * 0.055;
+        scaleX = 1 - (step - 0.5) * 0.04;
       }
     } else {
-      const br = Math.sin(waveTime * 3.1 + u.x) * 0.024;
-      scaleY = 1 + br; scaleX = 1 - br * 0.5;
+      const br = Math.sin(waveTime * 2.8 + u.x * 0.05) * 0.016;
+      scaleY = 1 + br; scaleX = 1 - br * 0.4;
     }
 
     let atkOffsetX = 0, atkOffsetY = 0, atkLean = 0;
@@ -5282,8 +5128,7 @@
     const artCanvas = aiArt || u.bossArt || u.enemyArt;
     let mode = '';
     if (!artCanvas) {
-      if (u.hitFlash > 0) mode = 'white';
-      else if (u.freeze > 0) mode = 'frost';
+      if (u.freeze > 0) mode = 'frost';
       else if (isBoss && u.tintColor) mode = 'tint:' + u.tintColor;
     }
     let sp = artCanvas || gfxSprite(spKey, mode) || ART_IMGS[spKey];
@@ -5315,6 +5160,13 @@
         ctx.globalAlpha = 1;
       }
       ctx.drawImage(sp, -spriteW / 2, -spriteH, spriteW, spriteH);
+      if (u.hitFlash > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(0.55, u.hitFlash * 2.8);
+        ctx.drawImage(sp, -spriteW / 2, -spriteH, spriteW, spriteH);
+        ctx.restore();
+      }
     }
     ctx.restore();
 
@@ -5345,6 +5197,13 @@
     ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)'; ctx.lineWidth = 1.2; ctx.stroke();
 
     const hpRatio = Math.max(0, u.hp / u.maxHp);
+    if (u.dispHp === undefined || u.dispHp < u.hp) u.dispHp = u.hp;
+    else u.dispHp += (u.hp - u.dispHp) * 0.085;
+    const dispRatio = Math.max(hpRatio, Math.min(1, u.dispHp / u.maxHp));
+    if (dispRatio > hpRatio + 0.005) {
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.roundRect(-bw / 2, barY + 1.5, Math.max(3, bw * dispRatio), 6, 3); ctx.fill();
+    }
     ctx.fillStyle = u._preview ? '#38bdf8' : (u.team === 'ally' ? '#34d399' : (isBoss ? '#fb7185' : '#f43f5e'));
     if (hpRatio > 0) { ctx.beginPath(); ctx.roundRect(-bw / 2, barY + 1.5, Math.max(3, bw * hpRatio), 6, 3); ctx.fill(); }
     if (u.shield > 0) { ctx.fillStyle = '#38bdf8'; ctx.fillRect(-bw / 2, barY + 1.5, bw * Math.min(1, u.shield / u.maxHp), 3); }
@@ -5482,7 +5341,21 @@
         u.isMoving = true;
         const mt = u._mvType || (u._mvType = getUnitMoveType(u));
         const mv = (mt === 'leap' ? 92 : mt === 'fly' ? 80 : 74) * simDt * (u.moveMult || 1);
-        u.x += (dx / dist) * mv; u.y += (dy / dist) * mv;
+        let sepX = 0, sepY = 0;
+        for (let oi = 0; oi < units.length; oi++) {
+          if (oi === ui) continue;
+          const o = units[oi];
+          if (o.hp <= 0) continue;
+          const sdx = u.x - o.x, sdy = u.y - o.y;
+          const sd2 = sdx * sdx + sdy * sdy;
+          if (sd2 > 1 && sd2 < 2304) {
+            const sd = Math.sqrt(sd2);
+            const push = (48 - sd) / 48;
+            sepX += (sdx / sd) * push * 42 * simDt;
+            sepY += (sdy / sd) * push * 42 * simDt;
+          }
+        }
+        u.x += (dx / dist) * mv + sepX; u.y += (dy / dist) * mv + sepY;
         u.x = Math.max(24, Math.min(cw - 24, u.x)); u.y = Math.max(72, Math.min(ch - 56, u.y));
         u.animPhase = (u.animPhase || 0) + simDt * (mt === 'leap' ? 12 : 11);
         if (V6_PERF.level > 0 && Math.random() < simDt * 8) {
@@ -5502,7 +5375,11 @@
           }
           const dmg = Math.round(u.atk * (u.atkBuff > 0 ? 1.35 : 1) * (u.dmgBonus ? (1 + u.dmgBonus) : 1) * (isCrit ? (u.critDmg || 1.55) : (0.92 + Math.random() * 0.16))) + pctBonus;
           if (u.range > 100) {
-            spawnParticles(u.x + (u.team === 'ally' ? 24 : -24), u.y - 12, u.color, 5, 90);
+            const mx = u.x + (u.team === 'ally' ? 24 : -24), my = u.y - 12;
+            spawnParticles(mx, my, u.color, 5, 90);
+            if (window.V8FX && window.V8FX.isActive()) {
+              window.V8FX.burst(mx, my, u.color || '#38bdf8', isCrit ? 12 : 6, 125, isCrit ? 13 : 9);
+            }
             battle.projectiles.push({ x: u.x + (u.team === 'ally' ? 20 : -20), y: u.y - 12, tx: target.x, ty: target.y - 12, target, dmg, isCrit, color: u.color, t: 0, src: u });
           } else {
             if (V6_PERF.level > 0 && !u.bossArt && !u.enemyArt) battle.afterimages.push({ x: u.x, y: u.y, spKey: u._spKey || getUnitSpriteKey(u), flip: u.team === 'enemy' && !u.isBoss, life: 0.26, color: u.color });
@@ -5681,7 +5558,9 @@
     const q = V6_PERF.level;
     const biomeIdx = getBiomeIndex();
     const biome = BIOMES[biomeIdx];
-    if (!drawCoverImage(ART_IMGS[biome.artKey], 0, 1.02)) { ctx.fillStyle = '#0369a1'; ctx.fillRect(0, 0, cw, ch); }
+    if (window.V8WebGL && window.V8WebGL.isActive()) {
+      ctx.clearRect(0, 0, cw, ch);
+    } else if (!drawCoverImage(ART_IMGS[biome.artKey], 0, 1.02)) { ctx.fillStyle = '#0369a1'; ctx.fillRect(0, 0, cw, ch); }
 
     // 氛围粒子（用 fillRect 批量绘制，数量随画质调整）
     if (q > 0) {
@@ -5735,6 +5614,10 @@
         if (p.t >= 1) {
           if (p.target.hp > 0) {
             battle.effects.push({ x: p.tx, y: p.ty, r: 6, maxR: p.isCrit ? 46 : 28, color: p.color, life: 0.26 });
+            if (window.V8FX && window.V8FX.isActive()) {
+              window.V8FX.beam(p.x, p.y, p.tx, p.ty, p.color || '#38bdf8', p.isCrit ? 12 : 7, 0.16);
+              if (p.isCrit) window.V8FX.lightning(p.x, p.y, p.tx, p.ty, '#fde047', 0.20);
+            }
             damageUnit(p.target, p.dmg, p.isCrit ? '#fde047' : '#ffffff', p.isCrit);
             if (p.isCrit) SFX.impact(true); else SFX.impact(false);
           }
@@ -5801,46 +5684,89 @@
       }
     }
 
-    // 飞行剑气球
+    // v8.3 纯透明高清矢量剑气（彻底移除黑底 vfx_slash 贴图，零黑块！）
     for (let i = battle.waves.length - 1; i >= 0; i--) {
       const wv = battle.waves[i]; wv.life -= dt; wv.x += wv.vx * dt;
       if (wv.life <= 0) { battle.waves[i] = battle.waves[battle.waves.length - 1]; battle.waves.pop(); continue; }
-      const sp = ART_IMGS.vfx_slash;
-      if (sp && sp.complete && sp.naturalWidth) {
-        ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        ctx.translate(wv.x, wv.y); ctx.rotate(-0.35);
-        ctx.globalAlpha = Math.min(1, wv.life / wv.maxLife * 1.4);
-        const sz = 92 * wv.scale;
-        ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
-        ctx.restore();
-      }
+      const a = Math.min(1, (wv.life / (wv.maxLife || 0.34)) * 1.35);
+      const sz = 44 * (wv.scale || 1);
+      ctx.save();
+      ctx.translate(wv.x, wv.y);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = wv.color || '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(sz * 0.7, 0);
+      ctx.quadraticCurveTo(sz * 0.15, -sz * 0.85, -sz * 0.55, -sz * 0.65);
+      ctx.quadraticCurveTo(sz * 0.05, 0, -sz * 0.55, sz * 0.65);
+      ctx.quadraticCurveTo(sz * 0.15, sz * 0.85, sz * 0.7, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.globalAlpha = a * 0.88;
+      ctx.beginPath();
+      ctx.moveTo(sz * 0.62, 0);
+      ctx.quadraticCurveTo(sz * 0.18, -sz * 0.52, -sz * 0.28, -sz * 0.38);
+      ctx.quadraticCurveTo(sz * 0.12, 0, -sz * 0.28, sz * 0.38);
+      ctx.quadraticCurveTo(sz * 0.18, sz * 0.52, sz * 0.62, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     }
 
-    // 刀光
+    // v8.3 锐利动漫弯月刀光（纯透明 Bezier 刃弧 + 白热核心 + 十字斩击星芒，零黑块！）
     for (let i = battle.slashes.length - 1; i >= 0; i--) {
       const sl = battle.slashes[i]; sl.life -= dt;
       if (sl.life <= 0) { battle.slashes[i] = battle.slashes[battle.slashes.length - 1]; battle.slashes.pop(); continue; }
       const p = 1 - sl.life / (sl.maxLife || 0.34);
-      const sp = ART_IMGS.vfx_slash;
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      ctx.translate(sl.x, sl.y); ctx.rotate((sl.angle || 0) + p * 0.45);
-      ctx.globalAlpha = Math.sin(p * Math.PI);
-      const sz = (sl.big ? 145 : 98) * (0.75 + p * 0.45);
-      if (sp && sp.complete && sp.naturalWidth) ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
+      const a = Math.sin(p * Math.PI);
+      const r = (sl.big ? 68 : 46) * (0.78 + p * 0.42);
+      ctx.save();
+      ctx.translate(sl.x, sl.y);
+      ctx.rotate((sl.angle || 0) - 0.5 + p * 0.9);
+      ctx.globalAlpha = a * 0.88;
+      ctx.fillStyle = sl.color || '#fde047';
+      ctx.beginPath();
+      ctx.arc(0, 0, r, -1.25, 1.25);
+      ctx.arc(-r * 0.26, 0, r * 0.82, 1.15, -1.15, true);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.globalAlpha = a * 0.95;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.96, -1.05, 1.05);
+      ctx.arc(-r * 0.14, 0, r * 0.86, 0.98, -0.98, true);
+      ctx.closePath();
+      ctx.fill();
+      // 十字斩击星芒
+      if (sl.big) {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(r * 0.65, 0, r * 0.55, 2.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(r * 0.65, 0, 2.6, r * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
 
-    // 命中特效
+    // v8.3 纯透明命中冲击环 + 星芒爆发（彻底移除黑底 vfx_fire 贴图！）
     for (let i = battle.effects.length - 1; i >= 0; i--) {
       const ef = battle.effects[i]; ef.life -= dt;
       if (ef.life <= 0) { battle.effects[i] = battle.effects[battle.effects.length - 1]; battle.effects.pop(); continue; }
-      const p = 1 - ef.life / 0.65;
-      const sp = ART_IMGS.vfx_fire;
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      ctx.translate(ef.x, ef.y); ctx.rotate(p * 1.2);
-      ctx.globalAlpha = Math.min(1, ef.life * 2.4);
-      const sz = Math.max(48, ef.maxR * 1.9 * (0.45 + p * 0.85));
-      if (sp && sp.complete && sp.naturalWidth) ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
+      const maxL = ef.maxLife || 0.32;
+      const p = Math.min(1, 1 - ef.life / maxL);
+      const a = Math.max(0, 1 - p);
+      const rad = Math.max(14, (ef.maxR || 36) * (0.35 + p * 0.95));
+      ctx.save();
+      ctx.translate(ef.x, ef.y);
+      ctx.strokeStyle = ef.color || '#fde047';
+      ctx.globalAlpha = a * 0.85;
+      ctx.lineWidth = Math.max(1.2, 4.5 * a);
+      ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.globalAlpha = a * 0.72;
+      ctx.beginPath(); ctx.arc(0, 0, rad * 0.32, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
@@ -5863,62 +5789,82 @@
       ctx.restore();
     }
 
-    // 奥义全屏视效
+    // v8.3 纯透明高清奥义全屏视效（彻底移除全部黑底 vfx_* 贴图！）
     for (let i = battle.vfx.length - 1; i >= 0; i--) {
       const vf = battle.vfx[i]; vf.life -= dt;
       if (vf.life <= 0) { battle.vfx[i] = battle.vfx[battle.vfx.length - 1]; battle.vfx.pop(); continue; }
       const p = 1 - vf.life / vf.maxLife;
       const alpha = Math.sin(p * Math.PI);
+      const col = vf.color || '#38bdf8';
       ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = Math.min(1, alpha * 1.25);
-      if (vf.type === 'tsunami' || vf.type === 'thunder_laser') {
-        const sp = ART_IMGS.vfx_vortex;
-        const cx = cw * 0.62, cy = ch * 0.52;
-        const sz = Math.min(cw, ch) * (0.72 + p * 0.45);
-        ctx.translate(cx, cy); ctx.rotate(p * 2.8);
-        if (sp && sp.complete && sp.naturalWidth) ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
-        if (vf.type === 'thunder_laser' && vf.targets) {
-          ctx.setTransform(GFX.dpr, 0, 0, GFX.dpr, 0, 0);
+      ctx.globalAlpha = Math.min(1, alpha * 0.95);
+      if (vf.type === 'tsunami') {
+        // 怒涛海啸：多层弧形浪潮光带横扫战场
+        const waveX = cw * (0.12 + p * 0.88);
+        for (let w = 0; w < 3; w++) {
+          const ox = waveX - w * 46;
+          ctx.strokeStyle = w === 0 ? '#ffffff' : col;
+          ctx.lineWidth = 10 - w * 2.5;
+          ctx.beginPath();
+          ctx.moveTo(ox - 24, ch * 0.16);
+          ctx.quadraticCurveTo(ox + 58, ch * 0.50, ox - 24, ch * 0.84);
+          ctx.stroke();
+        }
+      } else if (vf.type === 'thunder_laser') {
+        if (vf.targets) {
           for (const tg of vf.targets) {
-            ctx.strokeStyle = vf.color; ctx.lineWidth = 12;
+            ctx.strokeStyle = col; ctx.lineWidth = 11 * alpha;
             ctx.beginPath(); ctx.moveTo(tg.x, 0); ctx.lineTo(tg.x - 18, tg.y * 0.35); ctx.lineTo(tg.x + 20, tg.y * 0.68); ctx.lineTo(tg.x, tg.y); ctx.stroke();
-            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.moveTo(tg.x, 0); ctx.lineTo(tg.x - 18, tg.y * 0.35); ctx.lineTo(tg.x + 20, tg.y * 0.68); ctx.lineTo(tg.x, tg.y); ctx.stroke();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5 * alpha;
+            ctx.stroke();
+            ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.ellipse(tg.x, tg.y + 18, 48 * p + 12, 16 * p + 5, 0, 0, Math.PI * 2); ctx.stroke();
           }
         }
       } else if (vf.type === 'shadow_cross') {
-        const sp = ART_IMGS.vfx_slash;
         ctx.translate(vf.x, vf.y);
         for (let k = -1; k <= 1; k++) {
-          ctx.save(); ctx.rotate(k * 1.05 + p * 0.6);
-          const sz = 220 * (0.65 + p * 0.55);
-          if (sp && sp.complete && sp.naturalWidth) ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
+          ctx.save(); ctx.rotate(k * 1.05 + p * 0.35);
+          const len = 145 * (0.65 + p * 0.55);
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.ellipse(0, 0, len, 11 * alpha, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(0, 0, len * 0.88, 3.8 * alpha, 0, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
       } else if (vf.type === 'meteor_rain') {
-        const sp = ART_IMGS.vfx_fire;
         for (let k = 0; k < 5; k++) {
-          const mp = Math.min(1, Math.max(0, p * 1.4 - k * 0.1));
+          const mp = Math.min(1, Math.max(0, p * 1.45 - k * 0.1));
           if (mp <= 0) continue;
-          const mx = cw * (0.48 + (k % 3) * 0.16), my = ch * (0.34 + Math.floor(k / 3) * 0.34);
-          const sz = 165 * Math.sin(mp * Math.PI);
-          if (sp && sp.complete && sp.naturalWidth && sz > 10) {
-            ctx.save(); ctx.translate(mx, my); ctx.rotate(mp * 2);
-            ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
-            ctx.restore();
+          const tx = cw * (0.48 + (k % 3) * 0.16), ty = ch * (0.34 + Math.floor(k / 3) * 0.34);
+          const sx = tx - 140 * (1 - mp), sy = ty - 220 * (1 - mp);
+          ctx.strokeStyle = col; ctx.lineWidth = 10 * (1 - mp * 0.4); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(sx - 45, sy - 70); ctx.lineTo(sx, sy); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.stroke();
+          if (mp > 0.72) {
+            const ep = (mp - 0.72) / 0.28;
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4 * (1 - ep);
+            ctx.beginPath(); ctx.ellipse(tx, ty + 14, 20 + ep * 75, 8 + ep * 28, 0, 0, Math.PI * 2); ctx.stroke();
           }
         }
       } else if (vf.type === 'frost_domain') {
-        const sp = ART_IMGS.vfx_frost;
-        const sz = Math.min(cw, ch) * (0.68 + p * 0.42);
-        ctx.translate(vf.x, vf.y); ctx.rotate(p * 1.6);
-        if (sp && sp.complete && sp.naturalWidth) ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
+        const rad = Math.min(cw, ch) * (0.24 + p * 0.18);
+        ctx.translate(vf.x, vf.y); ctx.rotate(p * 1.4);
+        ctx.strokeStyle = col; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, rad * 0.65, 0, Math.PI * 2); ctx.stroke();
+        for (let s = 0; s < 6; s++) {
+          const a = (s / 6) * Math.PI * 2;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); ctx.stroke();
+        }
       } else if (vf.type === 'aegis_dome') {
-        const sp = gfxSprite('vfx_vortex', 'tint:rgba(251,191,36,0.75)') || ART_IMGS.vfx_vortex;
-        const sz = Math.min(cw, ch) * (0.62 + p * 0.32);
-        ctx.translate(vf.x, vf.y); ctx.rotate(-p * 1.8);
-        if (sp && sp.complete && sp.naturalWidth) ctx.drawImage(sp, -sz / 2, -sz / 2, sz, sz);
+        const rad = Math.min(cw, ch) * (0.22 + p * 0.14);
+        ctx.translate(vf.x, vf.y);
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([10, 6]); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, rad * 0.82, -p * 3, Math.PI * 2 - p * 3); ctx.stroke();
+        ctx.setLineDash([]);
       }
       ctx.restore();
     }
@@ -5967,6 +5913,32 @@
         else if (V6_PERF.ema < 0.0185 && V6_PERF.level < 2 && (now - V6_PERF.lastUp) > 15000) { v6SetQuality(V6_PERF.level + 1); V6_PERF.lastUp = now; }
       }
     }
+    const _v8BiomeIdx = (typeof getBiomeIndex === 'function') ? getBiomeIndex() : 0;
+    if (window.V8WebGL && window.V8WebGL.isActive()) {
+      let _v8BgImg = null;
+      if (activeTab === 'deepsea') {
+        _v8BgImg = (typeof ART_IMGS !== 'undefined') ? ART_IMGS.deepsea : null;
+      } else if (activeTab === 'battle') {
+        const _b = (typeof BIOMES !== 'undefined' && BIOMES[_v8BiomeIdx]) ? BIOMES[_v8BiomeIdx] : null;
+        _v8BgImg = (_b && typeof ART_IMGS !== 'undefined') ? ART_IMGS[_b.artKey] : null;
+      } else {
+        const _wCfg = (typeof V82_WEATHERS !== 'undefined' && V82_WEATHERS[v82WeatherIdx]) ? V82_WEATHERS[v82WeatherIdx] : null;
+        const _wKey = _wCfg ? _wCfg.imgKey : 'bg_open_ocean';
+        _v8BgImg = (typeof V66_IMGS !== 'undefined') ? (V66_IMGS[_wKey] || V66_IMGS.bg_open_ocean) : null;
+      }
+      window.V8WebGL.render(dt, activeTab, {
+        bgImage: _v8BgImg,
+        biomeIdx: _v8BiomeIdx,
+        weatherIdx: typeof v82WeatherIdx !== 'undefined' ? v82WeatherIdx : 0,
+        zoom: typeof baseCam !== 'undefined' ? baseCam.zoom : 0.92,
+        panX: typeof baseCam !== 'undefined' ? baseCam.panX : 0,
+        panY: typeof baseCam !== 'undefined' ? baseCam.panY : 0,
+        storm: typeof stormActive !== 'undefined' ? !!stormActive : false,
+        depthRatio: (typeof subGame !== 'undefined' && ch > 0) ? (subGame.sub.y / ch) : 0.35,
+        camZoom: (typeof battle !== 'undefined' && battle.camZoom) ? battle.camZoom : 1.0,
+        ultDim: (typeof battle !== 'undefined' && battle.ultDim) ? battle.ultDim : 0.0
+      });
+    }
     ctx.save();
     if (screenShake > 0) {
       screenShake -= dt;
@@ -5977,6 +5949,7 @@
     else drawBaseScene(dt);
     drawParticlesAndPopups(dt);
     ctx.restore();
+    if (window.V8FX && window.V8FX.isActive()) window.V8FX.update(dt, activeTab, _v8BiomeIdx);
     requestAnimationFrame(gameLoop);
   }
 
@@ -6011,6 +5984,7 @@
     const chud = document.getElementById('comboHud'); if (chud) chud.classList.add('hidden');
   }
   function v6AfterBattleCleanup() {
+    if (typeof SFX !== 'undefined' && SFX.stopVoice) SFX.stopVoice();
     v6ResetBattleEntities();
     battle.running = false;
     battle._barSig = 'x'; v6SyncSkillBar(); // 清空技能栏
@@ -6212,15 +6186,17 @@
       const chud = document.getElementById('comboHud'), cnum = document.getElementById('comboCount');
       if (chud && cnum) { chud.classList.remove('hidden'); cnum.textContent = battle.combo; }
     }
-    const label = isSkill ? `暴击! -${amount}` : `-${amount}`;
+    const dispAmt = (amount >= 10000 && typeof v71FmtNum === 'function') ? v71FmtNum(amount) : amount;
+    const label = isSkill ? `暴击! -${dispAmt}` : `-${dispAmt}`;
     addPopup(target.x + (Math.random() * 22 - 11), target.y - 38, label, color, isSkill);
     spawnParticles(target.x, target.y - 10, color, isSkill ? 12 : 7, isSkill ? 140 : 90);
     if (window.V8FX && window.V8FX.isActive()) {
       if (isSkill) {
-        window.V8FX.burst(target.x, target.y - 12, color || '#fde047', 26, 230, 17);
-        window.V8FX.slashArc(target.x, target.y - 10, color || '#fde047', (Math.random() - 0.5) * 1.2);
+        window.V8FX.burst(target.x, target.y - 12, color || '#fde047', 28, 240, 18);
+        window.V8FX.slashArc(target.x, target.y - 10, color || '#fde047', (Math.random() - 0.5) * 1.3);
+        window.V8FX.shockwave(target.x, target.y - 8, color || '#fde047', 66, 0.26, 0.55);
       } else if (target.team === 'enemy') {
-        window.V8FX.burst(target.x, target.y - 10, color || '#7dd3fc', 9, 135, 11);
+        window.V8FX.burst(target.x, target.y - 10, color || '#7dd3fc', 10, 140, 11);
       }
     }
   }
@@ -7237,7 +7213,7 @@
       else { const frags = hero.rarity === 'UR' ? 12 : 10; h.frags += frags; results.push({ hero, text: `碎片 ×${frags}`, isNew: false }); }
     }
     saveState(); updateHUD(); renderPanel();
-    v6Show100Results(results);
+    startWishAnimation(results, () => v6Show100Results(results));
   };
 
   function v6Show100Results(results) {
@@ -8129,6 +8105,18 @@
     const atk = boss.atk;
     const alive = allies.filter(a => a.hp > 0);
     addPopup(boss.x, boss.y - 86, skill.name + '！', color, true);
+    if (window.V8WebGL && window.V8WebGL.isActive() && cw > 0 && ch > 0) {
+      window.V8WebGL.triggerShockwave(boss.x / cw, 1 - boss.y / ch, skill.kind === 'annihilate' ? 0.062 : 0.038);
+    }
+    if (window.V8FX && window.V8FX.isActive()) {
+      window.V8FX.ultNova(boss.x, boss.y - 20, color);
+      if (skill.kind === 'beam' || skill.kind === 'chain' || skill.kind === 'aoe') {
+        alive.slice(0, 3).forEach(a => {
+          window.V8FX.beam(boss.x, boss.y - 22, a.x, a.y - 10, color, 14, 0.28);
+          window.V8FX.lightning(boss.x, boss.y - 22, a.x, a.y - 10, '#fde047', 0.30);
+        });
+      }
+    }
     const hit = (a, dmg) => { if (a && a.hp > 0) damageUnit(a, Math.round(dmg), color, false); };
     if (skill.kind === 'aoe') {
       alive.forEach(a => hit(a, atk * skill.mult));
@@ -9366,6 +9354,9 @@
   // ==================== v6.6 破木筏起家 · AI建筑多阶蜕变 · 广阔海洋与自由缩放 ====================
   const V66_ART_FILES = {
     bg_open_ocean: './assets/bg_open_ocean.webp',
+    bg_ocean_sunset: './assets/bg_ocean_sunset.webp',
+    bg_ocean_aurora: './assets/bg_ocean_aurora.webp',
+    bg_ocean_storm: './assets/bg_ocean_storm.webp',
     base_raft_t0: './assets/base_raft_t0.webp',
     base_raft_t1: './assets/base_raft_t1.webp',
     base_raft_t2: './assets/base_raft_t2.webp',
@@ -9589,7 +9580,8 @@
     if (window.V8WebGL && window.V8WebGL.isActive()) {
       ctx.clearRect(0, 0, cw, ch);
     } else {
-      const seaImg = V66_IMGS.bg_open_ocean;
+      const _wCfg2D = (typeof V82_WEATHERS !== 'undefined' && V82_WEATHERS[v82WeatherIdx]) ? V82_WEATHERS[v82WeatherIdx] : null;
+      const seaImg = (_wCfg2D && V66_IMGS[_wCfg2D.imgKey]) ? V66_IMGS[_wCfg2D.imgKey] : V66_IMGS.bg_open_ocean;
       if (seaImg && seaImg.complete && seaImg.naturalWidth) {
         const parallaxZoom = 1.06 + (baseCam.zoom - 0.92) * 0.28;
         const ir = seaImg.naturalWidth / seaImg.naturalHeight;
@@ -9720,47 +9712,181 @@
       }
     }
 
-    // 屏幕空间阳光斜射光束
-    ctx.save();
-    const rayG = ctx.createLinearGradient(cw * 0.15, 0, cw * 0.65, ch * 0.8);
-    rayG.addColorStop(0, 'rgba(254, 249, 195, 0.11)');
-    rayG.addColorStop(1, 'rgba(254, 249, 195, 0)');
-    ctx.fillStyle = rayG;
-    ctx.beginPath(); ctx.moveTo(cw * 0.08, 0); ctx.lineTo(cw * 0.42, 0); ctx.lineTo(cw * 0.82, ch); ctx.lineTo(cw * 0.36, ch); ctx.closePath(); ctx.fill();
-    ctx.restore();
+    // ==================== v8.2 四大海面场景 + 五种真实动态天气系统 ====================
+    if (typeof window.__v82WeatherInit === 'undefined') {
+      window.__v82WeatherInit = true;
+      window.V82_WEATHERS = [
+        { id: 'sunny',   name: '☀️ 碧蓝晴海 ▾', imgKey: 'bg_open_ocean',   cls: 'px-2 py-0.5 rounded-full bg-sky-500/35 border border-sky-300/50 text-sky-100 text-[10px] cursor-pointer hover:bg-sky-400/45 transition' },
+        { id: 'sunset',  name: '🌅 落日熔金 ▾', imgKey: 'bg_ocean_sunset', cls: 'px-2 py-0.5 rounded-full bg-amber-500/35 border border-amber-300/60 text-amber-100 text-[10px] cursor-pointer hover:bg-amber-400/45 transition' },
+        { id: 'rain',    name: '🌧️ 暴雨狂风 ▾', imgKey: 'bg_ocean_storm',  cls: 'px-2 py-0.5 rounded-full bg-slate-600/55 border border-sky-300/45 text-sky-100 text-[10px] cursor-pointer hover:bg-slate-500/60 transition' },
+        { id: 'thunder', name: '⛈️ 雷暴飓风 ▾', imgKey: 'bg_ocean_storm',  cls: 'px-2 py-0.5 rounded-full bg-rose-500/45 border border-rose-300/65 text-rose-100 text-[10px] cursor-pointer hover:bg-rose-400/55 transition' },
+        { id: 'aurora',  name: '🌌 极光飘雪 ▾', imgKey: 'bg_ocean_aurora', cls: 'px-2 py-0.5 rounded-full bg-emerald-500/35 border border-emerald-300/55 text-emerald-100 text-[10px] cursor-pointer hover:bg-emerald-400/45 transition' }
+      ];
+      window.v82WeatherIdx = 0;
+      window.v82Ripples = [];
+      window.v82Bolts = [];
+      window.v82Snow = Array.from({ length: 78 }, () => ({
+        x: Math.random() * 1400, y: Math.random() * 900,
+        r: 1.4 + Math.random() * 2.8, spd: 28 + Math.random() * 48, ph: Math.random() * 6.28
+      }));
+      window.v82Rain = Array.from({ length: 135 }, () => ({
+        x: Math.random() * 1600, y: Math.random() * 900,
+        len: 14 + Math.random() * 22, spd: 520 + Math.random() * 380, depth: 0.45 + Math.random() * 0.55
+      }));
+      window.v82ApplyWeather = (idx, manual) => {
+        window.v82WeatherIdx = ((idx % 5) + 5) % 5;
+        const w = window.V82_WEATHERS[window.v82WeatherIdx];
+        stormActive = (window.v82WeatherIdx === 2 || window.v82WeatherIdx === 3);
+        stormTimer = manual ? 55 : 38;
+        const wb = document.getElementById('weatherBadge'), rb = document.getElementById('btnStormRepair');
+        if (wb) { wb.textContent = w.name; wb.className = w.cls; wb.title = '点击切换海面场景与天气'; }
+        if (rb) {
+          if (window.v82WeatherIdx === 3) rb.classList.remove('hidden');
+          else rb.classList.add('hidden');
+        }
+        if (manual && typeof showToast === 'function') showToast(`🌊 已切换海面天气：${w.name.replace(' ▾', '')}`);
+        else if (window.v82WeatherIdx === 3 && typeof showToast === 'function') showToast('⛈️ 雷暴飓风来袭！点击左上角加固浮岛得 💎150');
+      };
+      const wbInit = document.getElementById('weatherBadge');
+      if (wbInit) {
+        wbInit.style.pointerEvents = 'auto';
+        wbInit.addEventListener('click', (e) => { e.stopPropagation(); window.v82ApplyWeather(window.v82WeatherIdx + 1, true); });
+        window.v82ApplyWeather(0, false);
+      }
+    }
 
-    // 热带风暴天气事件
     stormTimer -= dt;
-    if (stormTimer <= 0) {
-      stormActive = !stormActive; stormTimer = stormActive ? 22 : 45;
-      const wb = document.getElementById('weatherBadge'), rb = document.getElementById('btnStormRepair');
-      if (stormActive) {
-        wb.textContent = '⛈️ 热带风暴预警';
-        wb.className = 'px-1.5 py-0.5 rounded-full bg-rose-500/40 border border-rose-300/60 text-rose-100 text-[10px]';
-        rb.classList.remove('hidden'); showToast('⛈️ 热带风暴来袭！点击左上角加固浮岛得 💎150');
+    if (stormTimer <= 0) window.v82ApplyWeather(window.v82WeatherIdx + 1, false);
+    const wIdx = window.v82WeatherIdx || 0;
+
+    // 1) 晴朗微风 / 落日熔金：斜射体积光束
+    if (wIdx === 0 || wIdx === 1) {
+      ctx.save();
+      const rayG = ctx.createLinearGradient(cw * 0.15, 0, cw * 0.68, ch * 0.85);
+      if (wIdx === 1) {
+        rayG.addColorStop(0, 'rgba(251, 146, 60, 0.22)');
+        rayG.addColorStop(0.55, 'rgba(253, 186, 116, 0.08)');
+        rayG.addColorStop(1, 'rgba(251, 146, 60, 0)');
       } else {
-        wb.textContent = '☀️ 晴朗微风';
-        wb.className = 'px-1.5 py-0.5 rounded-full bg-sky-500/30 border border-sky-300/40 text-sky-100 text-[10px]';
-        rb.classList.add('hidden');
+        rayG.addColorStop(0, 'rgba(254, 249, 195, 0.13)');
+        rayG.addColorStop(1, 'rgba(254, 249, 195, 0)');
       }
+      ctx.fillStyle = rayG;
+      ctx.beginPath(); ctx.moveTo(cw * 0.08, 0); ctx.lineTo(cw * 0.45, 0); ctx.lineTo(cw * 0.86, ch); ctx.lineTo(cw * 0.34, ch); ctx.closePath(); ctx.fill();
+      ctx.restore();
     }
-    if (stormActive) {
-      ctx.fillStyle = 'rgba(2, 12, 27, 0.28)'; ctx.fillRect(0, 0, cw, ch);
-      ctx.strokeStyle = 'rgba(186, 230, 253, 0.5)'; ctx.lineWidth = 1.5;
-      for (const d of rainDrops) {
-        d.y += d.spd * dt; d.x -= d.spd * 0.25 * dt;
-        if (d.y > ch) { d.y = -15; d.x = Math.random() * (cw + 150); }
-        ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 4, d.y + 14); ctx.stroke();
+
+    // 2) 暴雨狂风 / 雷暴飓风：多景深斜风骤雨 + 海面雨滴涟漪环 + 真实分叉落雷
+    if (wIdx === 2 || wIdx === 3) {
+      ctx.fillStyle = wIdx === 3 ? 'rgba(2, 10, 24, 0.28)' : 'rgba(4, 16, 32, 0.18)';
+      ctx.fillRect(0, 0, cw, ch);
+
+      // 雨滴击打海面扩散涟漪环
+      if (window.v82Ripples.length < 36 && Math.random() < dt * (wIdx === 3 ? 32 : 20)) {
+        window.v82Ripples.push({ x: Math.random() * cw, y: Math.random() * ch, r: 2, maxR: 16 + Math.random() * 18, life: 0.55, maxLife: 0.55 });
+      }
+      ctx.save();
+      for (let i = window.v82Ripples.length - 1; i >= 0; i--) {
+        const rp = window.v82Ripples[i];
+        rp.life -= dt;
+        if (rp.life <= 0) { window.v82Ripples.splice(i, 1); continue; }
+        const p = 1 - rp.life / rp.maxLife;
+        const rad = rp.r + (rp.maxR - rp.r) * p;
+        ctx.strokeStyle = `rgba(186, 230, 253, ${(1 - p) * 0.42})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, rad, rad * 0.42, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 多景深倾斜暴雨线
+      const rainCount = wIdx === 3 ? window.v82Rain.length : 88;
+      ctx.save();
+      for (let i = 0; i < rainCount; i++) {
+        const d = window.v82Rain[i];
+        d.y += d.spd * dt * (wIdx === 3 ? 1.18 : 0.92);
+        d.x -= d.spd * dt * (wIdx === 3 ? 0.34 : 0.22);
+        if (d.y > ch + 25 || d.x < -40) { d.y = -20 - Math.random() * 60; d.x = Math.random() * (cw + 240); }
+        ctx.strokeStyle = `rgba(204, 238, 255, ${(0.22 + d.depth * 0.42).toFixed(2)})`;
+        ctx.lineWidth = 0.8 + d.depth * 1.1;
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - d.len * (wIdx === 3 ? 0.34 : 0.22), d.y + d.len);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 雷暴专属：真实分叉天穹落雷 + 闪电映海 + 雷鸣音效
+      if (wIdx === 3 && Math.random() < dt * 0.42) {
+        const bx = cw * (0.14 + Math.random() * 0.72);
+        const byEnd = ch * (0.45 + Math.random() * 0.38);
+        const pts = [{ x: bx, y: 0 }];
+        let curX = bx, curY = 0;
+        const segs = 9;
+        for (let s = 1; s <= segs; s++) {
+          curX += (Math.random() - 0.5) * 46;
+          curY = (byEnd / segs) * s;
+          pts.push({ x: curX, y: curY });
+        }
+        window.v82Bolts.push({ pts, life: 0.34, maxLife: 0.34 });
+        if (window.V8WebGL && window.V8WebGL.triggerLightning) window.V8WebGL.triggerLightning(1.0);
+        if (window.V8FX && window.V8FX.isActive()) {
+          window.V8FX.lightning(bx, 0, curX, byEnd, '#bae6fd', 0.32);
+          window.V8FX.shockwave(curX, byEnd, '#7dd3fc', 72, 0.38, 0.42);
+        }
+        screenShake = Math.max(screenShake, 0.16);
+        if (typeof SFX !== 'undefined' && SFX.thunder) SFX.thunder();
+      }
+      if (window.v82Bolts.length) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = window.v82Bolts.length - 1; i >= 0; i--) {
+          const b = window.v82Bolts[i];
+          b.life -= dt;
+          if (b.life <= 0) { window.v82Bolts.splice(i, 1); continue; }
+          const a = b.life / b.maxLife;
+          ctx.strokeStyle = `rgba(125, 211, 252, ${a * 0.75})`;
+          ctx.lineWidth = 6 * a;
+          ctx.beginPath();
+          b.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(255, 255, 255, ${a})`;
+          ctx.lineWidth = 2.2 * a;
+          ctx.stroke();
+        }
+        ctx.restore();
       }
     }
 
-    // 飞翔海鸥
-    ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.lineWidth = 2;
-    for (const g of gulls) {
-      g.x += g.vx * dt; g.phase += dt * 6;
-      if (g.x > cw + 30) g.x = -30; if (g.x < -30) g.x = cw + 30;
-      const flap = Math.sin(g.phase) * 5;
-      ctx.beginPath(); ctx.moveTo(g.x - 9, g.y + flap); ctx.quadraticCurveTo(g.x - 4, g.y - 4, g.x, g.y); ctx.quadraticCurveTo(g.x + 4, g.y - 4, g.x + 9, g.y + flap); ctx.stroke();
+    // 3) 极光飘雪：多景深立体飘雪 + 冰晶微光
+    if (wIdx === 4) {
+      ctx.save();
+      for (const sf of window.v82Snow) {
+        sf.ph += dt * 1.8;
+        sf.y += sf.spd * dt;
+        sf.x += Math.sin(sf.ph) * 26 * dt - 12 * dt;
+        if (sf.y > ch + 12) { sf.y = -10; sf.x = Math.random() * cw; }
+        if (sf.x < -12) sf.x = cw + 10;
+        if (sf.x > cw + 12) sf.x = -10;
+        ctx.fillStyle = `rgba(224, 242, 254, ${(0.35 + sf.r * 0.16).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(sf.x, sf.y, sf.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 飞翔海鸥（晴天/落日出现）
+    if (wIdx === 0 || wIdx === 1) {
+      ctx.strokeStyle = wIdx === 1 ? 'rgba(254,215,170,0.85)' : 'rgba(255,255,255,0.78)';
+      ctx.lineWidth = 2;
+      for (const g of gulls) {
+        g.x += g.vx * dt; g.phase += dt * 6;
+        if (g.x > cw + 30) g.x = -30; if (g.x < -30) g.x = cw + 30;
+        const flap = Math.sin(g.phase) * 5;
+        ctx.beginPath(); ctx.moveTo(g.x - 9, g.y + flap); ctx.quadraticCurveTo(g.x - 4, g.y - 4, g.x, g.y); ctx.quadraticCurveTo(g.x + 4, g.y - 4, g.x + 9, g.y + flap); ctx.stroke();
+      }
     }
   };
 
@@ -10064,9 +10190,25 @@
   castHeroUltimate = function (u) {
     __v67OrigCastUlt(u);
     if (!u) return;
-    if (window.V8FX && window.V8FX.isActive()) window.V8FX.ultNova(u.x, u.y - 16, u.color || '#fde047');
-    if (window.V8Feel) window.V8Feel.vibrate(18);
     const enemies = battle.enemies.filter(e => e.hp > 0);
+    if (u.rarity === 'UR') {
+      battle.hitStop = Math.max(battle.hitStop || 0, 0.06);
+      battle.camZoom = Math.max(battle.camZoom || 1, 1.07);
+      battle.ultDim = Math.max(battle.ultDim || 0, 0.65);
+    }
+    if (window.V8FX && window.V8FX.isActive()) {
+      const uc = u.color || '#fde047';
+      window.V8FX.ultNova(u.x, u.y - 16, uc);
+      if (enemies.length) {
+        const primary = enemies[0];
+        window.V8FX.beam(u.x, u.y - 18, primary.x, primary.y - 14, uc, u.rarity === 'UR' ? 18 : 12, 0.28);
+        enemies.slice(0, u.rarity === 'UR' ? 4 : 2).forEach(e => {
+          window.V8FX.lightning(u.x, u.y - 18, e.x, e.y - 14, uc, 0.34);
+          window.V8FX.burst(e.x, e.y - 12, '#ffffff', 16, 210, 14);
+        });
+      }
+    }
+    if (window.V8Feel) window.V8Feel.vibrate(u.rarity === 'UR' ? [18, 28, 22] : 16);
     const allies = battle.allies.filter(a => a.hp > 0);
     // v8.0 全UR终极奥义大幅强化 + 百分比最大生命值真实伤害（破局后期高血量无尽层与世界BOSS！）
     const pctHit = (e, baseAtkMul, pctNormal, pctBoss, col) => {

@@ -291,3 +291,15 @@
       padding-left: max(10px, var(--safe-left, 0px), env(safe-area-inset-left, 0px)) !important;
       padding-right: max(10px, var(--safe-right, 0px), env(safe-area-inset-right, 0px)) !important;
     }
+
+    /* v8.2 Zero-Artifact GPU VFX Screen Blend & Genshin Silhouette Splash Reveal */
+    #v8FxCanvas { mix-blend-mode: screen; pointer-events: none; }
+    @keyframes genshinSilhouetteReveal {
+      0%   { filter: brightness(0) contrast(1.4) drop-shadow(0 0 28px rgba(253,224,71,0.95)); transform: scale(1.22); opacity: 0.92; }
+      38%  { filter: brightness(0.05) contrast(1.3) drop-shadow(0 0 36px rgba(253,224,71,1)); transform: scale(1.04); opacity: 1; }
+      52%  { filter: brightness(2.4) drop-shadow(0 0 42px rgba(255,255,255,1)); transform: scale(1.0); }
+      100% { filter: brightness(1) drop-shadow(0 14px 30px rgba(0,0,0,0.85)); transform: scale(1.0); opacity: 1; }
+    }
+    .genshin-silhouette-reveal { animation: genshinSilhouetteReveal 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes genshinRaySpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .genshin-ray-spin { animation: genshinRaySpin 18s linear infinite; }
