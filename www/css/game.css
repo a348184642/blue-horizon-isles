@@ -1,0 +1,293 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #0b2d4d 0%, #041526 55%, #020b16 100%);
+      color: #f0f9ff; overflow: hidden; user-select: none;
+    }
+    @supports (height: 100dvh) { html, body { height: 100dvh; } }
+    .safe-top { padding-top: max(7px, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(7px, env(safe-area-inset-bottom)); }
+
+    /* AAA Nautical-Gold Glass Panels */
+    .glass {
+      background: linear-gradient(165deg, rgba(14, 58, 98, 0.90) 0%, rgba(6, 28, 52, 0.94) 100%);
+      backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(251, 191, 36, 0.42);
+      box-shadow: 0 8px 26px rgba(2, 8, 22, 0.58), inset 0 1px 0 rgba(254, 240, 138, 0.28), inset 0 -1px 0 rgba(14, 165, 233, 0.2);
+    }
+    .glass-dark {
+      background: linear-gradient(180deg, rgba(9, 34, 60, 0.96) 0%, rgba(4, 18, 36, 0.98) 100%);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      box-shadow: 0 12px 32px rgba(2, 6, 20, 0.68), inset 0 1px 0 rgba(186, 230, 253, 0.14);
+    }
+    .aaa-header {
+      background: linear-gradient(180deg, rgba(12, 46, 78, 0.97) 0%, rgba(5, 22, 42, 0.98) 100%);
+      border-bottom: 1.5px solid rgba(251, 191, 36, 0.42);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(254, 243, 199, 0.18);
+    }
+    .aaa-dock {
+      background: linear-gradient(180deg, rgba(8, 32, 58, 0.97) 0%, rgba(3, 14, 28, 0.99) 100%);
+      border-top: 1.5px solid rgba(251, 191, 36, 0.42);
+      box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(254, 243, 199, 0.15);
+    }
+
+    /* Tactile 3D Glossy Jewel Buttons */
+    .game-btn-gold {
+      position: relative; overflow: hidden;
+      background: linear-gradient(180deg, #fef9c3 0%, #facc15 35%, #d97706 85%, #b45309 100%);
+      color: #2b1102; border: 1.5px solid #fef08a;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.45);
+      box-shadow: 0 3.5px 0 #78350f, 0 7px 18px rgba(245, 158, 11, 0.48), inset 0 1.5px 1px rgba(255,255,255,0.85);
+    }
+    .game-btn-gold:active { transform: translateY(2px); box-shadow: 0 1px 0 #78350f; }
+
+    .game-btn-cyan {
+      position: relative; overflow: hidden;
+      background: linear-gradient(180deg, #cffafe 0%, #22d3ee 38%, #0284c7 85%, #0369a1 100%);
+      color: #031c2c; border: 1.5px solid #a5f3fc;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.35);
+      box-shadow: 0 3.5px 0 #075985, 0 7px 18px rgba(6, 182, 212, 0.44), inset 0 1.5px 1px rgba(255,255,255,0.75);
+    }
+    .game-btn-cyan:active { transform: translateY(2px); box-shadow: 0 1px 0 #075985; }
+
+    .game-btn-rose {
+      position: relative; overflow: hidden;
+      background: linear-gradient(180deg, #fecdd3 0%, #f43f5e 40%, #be123c 88%, #881337 100%);
+      color: #ffffff; border: 1.5px solid #ffe4e6;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+      box-shadow: 0 3.5px 0 #881337, 0 7px 18px rgba(225, 29, 72, 0.48), inset 0 1.5px 1px rgba(255,255,255,0.5);
+    }
+    .game-btn-rose:active { transform: translateY(2px); box-shadow: 0 1px 0 #881337; }
+
+    .game-btn-emerald {
+      position: relative; overflow: hidden;
+      background: linear-gradient(180deg, #a7f3d0 0%, #10b981 42%, #047857 90%);
+      color: #022c22; border: 1.5px solid #d1fae5;
+      box-shadow: 0 3.5px 0 #065f46, 0 7px 18px rgba(16, 185, 129, 0.42), inset 0 1.5px 1px rgba(255,255,255,0.65);
+    }
+    .game-btn-emerald:active { transform: translateY(2px); box-shadow: 0 1px 0 #065f46; }
+
+    .scroll-thin::-webkit-scrollbar { width: 5px; height: 5px; }
+    .scroll-thin::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); }
+    .scroll-thin::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #fbbf24, #0284c7); border-radius: 999px; }
+
+    .toast-anim { animation: fadeInOut 2.6s ease forwards; }
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translate(-50%, -10px) scale(0.92); }
+      12% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -12px) scale(0.94); }
+    }
+    @keyframes cutInSlide {
+      0% { opacity: 0; transform: translateX(-80px) skewX(-8deg) scale(0.92); }
+      16% { opacity: 1; transform: translateX(0) skewX(-4deg) scale(1); }
+      84% { opacity: 1; transform: translateX(0) skewX(-4deg) scale(1); }
+      100% { opacity: 0; transform: translateX(70px) skewX(-8deg) scale(0.95); }
+    }
+    .cutin-anim { animation: cutInSlide 1.55s ease forwards; }
+
+    @keyframes urShimmer {
+      0% { box-shadow: 0 0 14px rgba(251, 146, 60, 0.45), inset 0 1px 0 rgba(254, 240, 138, 0.55); }
+      50% { box-shadow: 0 0 24px rgba(250, 204, 21, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.75); }
+      100% { box-shadow: 0 0 14px rgba(251, 146, 60, 0.45), inset 0 1px 0 rgba(254, 240, 138, 0.55); }
+    }
+
+    .nav-btn {
+      min-height: 44px; position: relative;
+      border: 1px solid transparent;
+    }
+    .nav-btn.active {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 65%, #0369a1 100%);
+      color: #ffffff; border: 1.5px solid #fde047;
+      transform: translateY(-2px);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+      box-shadow: 0 3px 0 #075985, 0 6px 18px rgba(56, 189, 248, 0.5), inset 0 1px 0 rgba(255,255,255,0.65);
+    }
+
+    .rarity-UR {
+      border-color: rgba(251, 191, 36, 0.95);
+      background: linear-gradient(135deg, rgba(194, 65, 12, 0.62) 0%, rgba(146, 64, 14, 0.52) 45%, rgba(12, 26, 48, 0.95) 100%);
+      animation: urShimmer 2.8s ease-in-out infinite;
+    }
+    .rarity-SSR {
+      border-color: rgba(251, 191, 36, 0.78);
+      background: linear-gradient(135deg, rgba(146, 64, 14, 0.48) 0%, rgba(12, 28, 52, 0.94) 72%);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.22), inset 0 1px 0 rgba(254, 240, 138, 0.3);
+    }
+    .rarity-SR {
+      border-color: rgba(192, 132, 252, 0.72);
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.48) 0%, rgba(12, 26, 48, 0.94) 72%);
+      box-shadow: 0 4px 14px rgba(168, 85, 247, 0.2), inset 0 1px 0 rgba(233, 213, 255, 0.25);
+    }
+    .portrait-ring-UR { border: 2.5px solid #fde047; box-shadow: 0 0 16px rgba(251, 146, 60, 0.85); }
+    .portrait-ring-SSR { border: 2px solid #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.55); }
+    .portrait-ring-SR { border: 2px solid #c084fc; box-shadow: 0 0 10px rgba(192, 132, 252, 0.48); }
+
+    .res-pill {
+      background: linear-gradient(180deg, rgba(10, 32, 58, 0.94) 0%, rgba(4, 16, 32, 0.98) 100%);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    @keyframes wishCardPop {
+      0% { opacity: 0; transform: translateY(26px) scale(0.72); filter: brightness(2.2); }
+      60% { opacity: 1; transform: translateY(-4px) scale(1.04); filter: brightness(1.25); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
+    }
+    .wish-card-pop { opacity: 0; animation: wishCardPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .pillar-UR { background: linear-gradient(180deg, rgba(251,146,60,0) 0%, rgba(251,191,36,0.45) 50%, rgba(234,88,12,0.85) 100%); }
+    .pillar-SSR { background: linear-gradient(180deg, rgba(250,204,21,0) 0%, rgba(253,224,71,0.38) 50%, rgba(217,119,6,0.75) 100%); }
+    .pillar-SR { background: linear-gradient(180deg, rgba(192,132,252,0) 0%, rgba(168,85,247,0.34) 50%, rgba(107,33,168,0.72) 100%); }
+    .aaa-card {
+      background: linear-gradient(160deg, rgba(14, 48, 82, 0.88) 0%, rgba(6, 22, 42, 0.95) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      box-shadow: 0 6px 18px rgba(2, 8, 22, 0.5), inset 0 1px 0 rgba(254, 240, 138, 0.16);
+    }
+
+    @keyframes genshinHeroZoom {
+      0% { opacity: 0; transform: scale(1.65) translateY(12px); filter: brightness(0.05) contrast(2); }
+      38% { opacity: 1; transform: scale(1.06) translateY(0); filter: brightness(1.8); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: brightness(1); }
+    }
+    @keyframes starSlam {
+      0% { opacity: 0; transform: scale(2.8) rotate(-35deg); }
+      70% { opacity: 1; transform: scale(0.92) rotate(5deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .genshin-hero-zoom { animation: genshinHeroZoom 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .star-slam { opacity: 0; display: inline-block; animation: starSlam 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .genshin-wish-btn {
+      background: linear-gradient(180deg, #fffdf5 0%, #f5ebd1 100%);
+      color: #4a3b2c; border: 2px solid #e2cfa4;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4), inset 0 1px 0 #ffffff;
+    }
+    .genshin-wish-btn:active { transform: scale(0.97); }
+
+    /* =========================================================================
+       v8.0 主流全面屏/挖孔屏全屏适配（OPPO Find X9 Pro / 20:9 / 21:9）+ 竖屏沉浸支持
+       ========================================================================= */
+    html, body {
+      background-color: #041226 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+    }
+    /* 全面屏横屏：画布 100% 铺满挖孔边缘，仅 UI 控件安全避让摄像头挖孔 */
+    html[data-device="phone"][data-orient="landscape"] header {
+      padding-left: max(10px, env(safe-area-inset-left)) !important;
+      padding-right: max(10px, env(safe-area-inset-right)) !important;
+      padding-top: max(2px, env(safe-area-inset-top)) !important;
+    }
+    html[data-device="phone"][data-orient="landscape"] nav {
+      padding-left: max(8px, env(safe-area-inset-left)) !important;
+      padding-right: max(8px, env(safe-area-inset-right)) !important;
+      padding-bottom: max(2px, env(safe-area-inset-bottom)) !important;
+    }
+    html[data-device="phone"][data-orient="landscape"] #baseOverlay,
+    html[data-device="phone"][data-orient="landscape"] #deepseaOverlay,
+    html[data-device="phone"][data-orient="landscape"] #battleOverlay {
+      padding-left: max(10px, env(safe-area-inset-left)) !important;
+      padding-right: max(10px, env(safe-area-inset-right)) !important;
+    }
+
+    /* 手机竖屏（含 19.5:9 / 20:9 / 21:9 旗舰长屏）：顶部单行紧凑 + 上下分屏 + 支持一键全屏视野 */
+    html[data-device="phone"][data-orient="portrait"] #btnTogglePanel {
+      display: inline-flex !important;
+      height: 28px !important;
+      padding: 0 8px !important;
+      font-size: 10.5px !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] header {
+      padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 5px max(8px, env(safe-area-inset-left)) !important;
+      flex-wrap: nowrap !important;
+      gap: 4px !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] header > div:last-child {
+      overflow-x: auto !important;
+      scrollbar-width: none !important;
+      flex-wrap: nowrap !important;
+      gap: 4px !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] header > div:last-child::-webkit-scrollbar { display: none; }
+    html[data-device="phone"][data-orient="portrait"] .res-pill {
+      padding: 2px 6px !important; font-size: 10.5px !important; white-space: nowrap !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] #canvasSection {
+      flex: 1 1 56% !important; min-height: 46% !important;
+      transition: flex-basis 0.22s ease !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] aside {
+      width: 100% !important; height: 44% !important;
+      border-top: 1.5px solid rgba(251,191,36,0.42) !important;
+      transition: height 0.22s ease, opacity 0.2s ease !important;
+    }
+    html[data-device="phone"][data-orient="portrait"][data-panel="closed"] #canvasSection {
+      flex: 1 1 100% !important; height: 100% !important;
+    }
+    html[data-device="phone"][data-orient="portrait"][data-panel="closed"] aside {
+      height: 0 !important; min-height: 0 !important; overflow: hidden !important;
+      border: 0 !important; padding: 0 !important; opacity: 0 !important; pointer-events: none !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] nav {
+      padding-bottom: max(6px, env(safe-area-inset-bottom)) !important;
+      padding-left: max(4px, env(safe-area-inset-left)) !important;
+      padding-right: max(4px, env(safe-area-inset-right)) !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] #headerToolsGroup {
+      top: max(48px, calc(env(safe-area-inset-top) + 42px)) !important;
+      right: max(8px, env(safe-area-inset-right)) !important;
+      flex-wrap: wrap !important;
+      max-width: 92vw !important;
+    }
+
+    /* v8.0 顶部打孔屏精准像素避让（原生 DisplayCutout --safe-top + env 兜底）& 竖屏顶栏防换行防挤出 */
+    :root { --safe-top: 0px; --safe-bottom: 0px; --safe-left: 0px; --safe-right: 0px; }
+    html[data-device="phone"][data-orient="portrait"] header {
+      padding-top: max(6px, var(--safe-top, 0px), env(safe-area-inset-top, 0px)) !important;
+      padding-left: max(8px, var(--safe-left, 0px), env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(8px, var(--safe-right, 0px), env(safe-area-inset-right, 0px)) !important;
+      padding-bottom: 5px !important;
+      gap: 6px !important;
+    }
+    /* 竖屏顶栏隐藏冗长游戏名与关卡文字，只保留紧凑等级+格式化战力，绝不换行或挤出齿轮按钮 */
+    html[data-device="phone"][data-orient="portrait"] header .leading-tight > div:first-child,
+    html[data-device="phone"][data-orient="portrait"] header .leading-tight .opacity-40,
+    html[data-device="phone"][data-orient="portrait"] header .leading-tight > div:last-child > span:nth-child(3) {
+      display: none !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] #hudLevelBadge {
+      width: 30px !important; height: 30px !important; font-size: 10px !important; border-radius: 9px !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] header .leading-tight > div:last-child {
+      font-size: 10.5px !important; white-space: nowrap !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] header > div:nth-child(2) {
+      flex: 1 1 auto !important; min-width: 0 !important;
+      overflow-x: auto !important; scrollbar-width: none !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] header > div:nth-child(2)::-webkit-scrollbar { display: none; }
+    html[data-device="phone"][data-orient="portrait"] #headerToolsGroup {
+      top: calc(max(6px, var(--safe-top, 0px), env(safe-area-inset-top, 0px)) + 42px) !important;
+    }
+    html[data-device="phone"][data-orient="portrait"] nav {
+      padding-bottom: max(6px, var(--safe-bottom, 0px), env(safe-area-inset-bottom, 0px)) !important;
+    }
+    html[data-device="phone"][data-orient="landscape"] header {
+      padding-left: max(10px, var(--safe-left, 0px), env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(10px, var(--safe-right, 0px), env(safe-area-inset-right, 0px)) !important;
+      padding-top: max(2px, var(--safe-top, 0px), env(safe-area-inset-top, 0px)) !important;
+    }
+    html[data-device="phone"][data-orient="landscape"] nav {
+      padding-left: max(8px, var(--safe-left, 0px), env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(8px, var(--safe-right, 0px), env(safe-area-inset-right, 0px)) !important;
+      padding-bottom: max(2px, var(--safe-bottom, 0px), env(safe-area-inset-bottom, 0px)) !important;
+    }
+    html[data-device="phone"][data-orient="landscape"] #baseOverlay,
+    html[data-device="phone"][data-orient="landscape"] #deepseaOverlay,
+    html[data-device="phone"][data-orient="landscape"] #battleOverlay {
+      padding-left: max(10px, var(--safe-left, 0px), env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(10px, var(--safe-right, 0px), env(safe-area-inset-right, 0px)) !important;
+    }
