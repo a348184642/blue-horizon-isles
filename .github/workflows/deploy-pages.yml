@@ -23,6 +23,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Static syntax gate
+        run: |
+          for f in www/js/*.js; do node --check "$f"; done
+      - name: Logic regression gate
+        run: npm test
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload www directory as Pages artifact

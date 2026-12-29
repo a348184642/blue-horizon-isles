@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "preview": "npx serve www",
-    "cap:sync": "npx cap sync android"
+    "cap:sync": "npx cap sync android",
+    "test": "node tests/logic-tests.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",

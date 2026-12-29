@@ -23,6 +23,10 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
+      - name: Static syntax & logic regression gate
+        run: |
+          for f in www/js/*.js; do node --check "$f"; done
+          npm test
       - name: Install dependencies
         run: npm install
       - name: Generate Android project via Capacitor

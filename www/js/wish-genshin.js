@@ -291,6 +291,8 @@
     mat: null,
 
     videoEl: null,
+    _stallTimer: null,
+    _maxTimer: null,
     _videoCache: {},
     _preloaded: false,
 
@@ -328,6 +330,8 @@
 
     stop() {
       this.active = false;
+      if (this._stallTimer) { clearInterval(this._stallTimer); this._stallTimer = null; }
+      if (this._maxTimer) { clearTimeout(this._maxTimer); this._maxTimer = null; }
       if (this.videoEl) {
         const v = this.videoEl;
         this.videoEl = null;
@@ -403,6 +407,8 @@
         const fallbackToGL = () => {
           if (settled || !this.active) return;
           settled = true;
+          if (this._stallTimer) { clearInterval(this._stallTimer); this._stallTimer = null; }
+          if (this._maxTimer) { clearTimeout(this._maxTimer); this._maxTimer = null; }
           try {
             vid.onended = null;
             vid.oncanplay = null;
@@ -423,9 +429,32 @@
           mount.innerHTML = '';
           mount.appendChild(vid);
           this.videoEl = vid;
+          // D6: Stall & hard max-duration watchdogs so playback never freezes on a black screen
+          let lastT = -1, stalledTicks = 0;
+          const recoverToGL = () => {
+            if (!this.active) return;
+            settled = false;
+            fallbackToGL();
+          };
+          if (this._stallTimer) clearInterval(this._stallTimer);
+          this._stallTimer = setInterval(() => {
+            if (!this.active || !this.videoEl || vid.ended) {
+              clearInterval(this._stallTimer); this._stallTimer = null; return;
+            }
+            const curT = Number(vid.currentTime) || 0;
+            if (Math.abs(curT - lastT) < 0.01) {
+              stalledTicks++;
+              if (stalledTicks >= 3) recoverToGL();
+            } else {
+              lastT = curT;
+              stalledTicks = 0;
+            }
+          }, 1000);
+          if (this._maxTimer) clearTimeout(this._maxTimer);
+          this._maxTimer = setTimeout(recoverToGL, 12000);
           vid.play().catch(() => {
             vid.muted = true;
-            vid.play().catch(() => fallbackToGL());
+            vid.play().catch(() => recoverToGL());
           });
         };
         vid.onerror = () => {
@@ -526,9 +555,4 @@
   };
 
   global.V83Wish = V83Wish;
-  if (typeof window !== 'undefined') {
-    const triggerPreload = () => setTimeout(() => V83Wish.preload(), 1200);
-    if (document.readyState === 'complete') triggerPreload();
-    else window.addEventListener('load', triggerPreload, { once: true });
-  }
 })(window);

@@ -1149,23 +1149,77 @@
 
   let state = createDefaultState();
 
+  function isPlainObj(x) { return !!(x && typeof x === 'object' && !Array.isArray(x)); }
+  function toFiniteNum(v, fallback, minVal) {
+    const n = Number(v);
+    const out = Number.isFinite(n) ? n : fallback;
+    return minVal !== undefined ? Math.max(minVal, out) : out;
+  }
+  function heroShortName(name) {
+    const s = String(name || '');
+    const idx = s.lastIndexOf('·');
+    return (idx >= 0 ? s.slice(idx + 1) : s).slice(0, 4);
+  }
   function loadState() {
+    const def = createDefaultState();
+    let next = def;
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        const def = createDefaultState();
-        state = Object.assign(def, parsed);
-        state.res = Object.assign(def.res, parsed.res || {});
-        state.buildings = Object.assign(def.buildings, parsed.buildings || {});
-        state.assignments = Object.assign(def.assignments, parsed.assignments || {});
-        state.beasts = Object.assign(def.beasts, parsed.beasts || {});
-        state.heroes = Object.assign({}, def.heroes, parsed.heroes || {});
-        const elapsedSec = Math.min(3600, Math.max(0, Math.floor((Date.now() - (state.lastSaveTime || Date.now())) / 1000)));
-        if (elapsedSec > 10) state.idleGold += Math.floor(elapsedSec * (0.5 + state.stage * 0.35));
+        if (isPlainObj(parsed)) {
+          next = Object.assign({}, def, parsed);
+          // Non-aliasing numeric merge for res, buildings, beasts
+          const pRes = isPlainObj(parsed.res) ? parsed.res : {};
+          next.res = {};
+          Object.keys(def.res).forEach(k => { next.res[k] = toFiniteNum(pRes[k], def.res[k], 0); });
+          const pBld = isPlainObj(parsed.buildings) ? parsed.buildings : {};
+          next.buildings = {};
+          Object.keys(def.buildings).forEach(k => { next.buildings[k] = toFiniteNum(pBld[k], def.buildings[k], 0); });
+          next.assignments = Object.assign({}, def.assignments, isPlainObj(parsed.assignments) ? parsed.assignments : {});
+          const pBeasts = isPlainObj(parsed.beasts) ? parsed.beasts : {};
+          next.beasts = {};
+          Object.keys(def.beasts).forEach(k => { next.beasts[k] = toFiniteNum(pBeasts[k], def.beasts[k], 0); });
+          next.level = toFiniteNum(parsed.level, def.level, 1);
+          next.exp = toFiniteNum(parsed.exp, def.exp, 0);
+          next.stage = toFiniteNum(parsed.stage, def.stage, 1);
+          next.idleGold = toFiniteNum(parsed.idleGold, def.idleGold, 0);
+          // Heroes normalization (ensures every catalog hero has finite lv/star/frags)
+          const pHeroes = isPlainObj(parsed.heroes) ? parsed.heroes : {};
+          next.heroes = {};
+          HERO_CATALOG.forEach(h => {
+            const dh = def.heroes[h.id] || { owned: false, lv: 1, star: 1, frags: 0 };
+            const ph = isPlainObj(pHeroes[h.id]) ? pHeroes[h.id] : {};
+            next.heroes[h.id] = {
+              owned: ph.owned !== undefined ? Boolean(ph.owned) : Boolean(dh.owned),
+              lv: toFiniteNum(ph.lv, dh.lv || 1, 1),
+              star: toFiniteNum(ph.star !== undefined ? ph.star : ph.stars, dh.star || 1, 1),
+              frags: toFiniteNum(ph.frags !== undefined ? ph.frags : ph.shards, dh.frags || 0, 0)
+            };
+          });
+          // Sanitize lineup: keep only valid unique owned heroes
+          const rawLineup = Array.isArray(parsed.lineup) ? parsed.lineup : def.lineup;
+          const validIds = new Set(HERO_CATALOG.map(h => h.id));
+          next.lineup = [...new Set(rawLineup.filter(id => typeof id === 'string' && validIds.has(id) && next.heroes[id] && next.heroes[id].owned))].slice(0, 5);
+          // Sanitize pets structure
+          const pPets = isPlainObj(parsed.pets) ? parsed.pets : {};
+          next.pets = {
+            active: Array.isArray(pPets.active) ? pPets.active.filter(x => typeof x === 'string') : [],
+            owned: isPlainObj(pPets.owned) ? pPets.owned : {}
+          };
+          next.redeemedCodes = Array.isArray(parsed.redeemedCodes) ? parsed.redeemedCodes : [];
+          next.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
+          next.equipped = isPlainObj(parsed.equipped) ? parsed.equipped : {};
+          next.lastSaveTime = toFiniteNum(parsed.lastSaveTime, Date.now(), 0);
+          const elapsedSec = Math.min(3600, Math.max(0, Math.floor((Date.now() - next.lastSaveTime) / 1000)));
+          if (elapsedSec > 10) next.idleGold += Math.floor(elapsedSec * (0.5 + next.stage * 0.35));
+        }
       }
-    } catch (e) {}
-    if (!state.orders || state.orders.length === 0) state.orders = [generateOrder(), generateOrder(), generateOrder()];
+    } catch (e) {
+      next = def;
+    }
+    state = next;
+    if (!Array.isArray(state.orders) || state.orders.length === 0) state.orders = [generateOrder(), generateOrder(), generateOrder()];
   }
 
   function saveState() {
@@ -1187,7 +1241,7 @@
   function getHeroStats(heroId, customState = state) {
     const def = HERO_CATALOG.find(h => h.id === heroId);
     const h = customState.heroes[heroId];
-    const cmdBonus = 1 + ((customState.buildings && customState.buildings.command) || 1) * 0.12;
+    const cmdBonus = 1 + Math.max(0, Number((customState.buildings && customState.buildings.command) || 0)) * 0.12;
     const dolphinHp = 1 + ((customState.beasts && customState.beasts.dolphin) || 0) * 0.10;
     const octopusAtk = 1 + ((customState.beasts && customState.beasts.octopus) || 0) * 0.10;
     const relicBonus = 1 + Math.min(1.8, ((customState.res && customState.res.relics) || 0) * 0.03);
@@ -1388,12 +1442,41 @@
   function exportFleetCode() {
     try { return 'BH1:' + btoa(unescape(encodeURIComponent(JSON.stringify(buildMyFleetSnapshot())))); } catch (e) { return ''; }
   }
+  function v6ValidateFleet(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+    if (!Array.isArray(data.lineup) || data.lineup.length < 1 || data.lineup.length > 5) return null;
+    const validIds = new Set(HERO_CATALOG.map(h => h.id));
+    const cleanLineup = [];
+    for (const u of data.lineup) {
+      if (!u || typeof u !== 'object' || Array.isArray(u)) return null;
+      if (typeof u.id !== 'string' || !validIds.has(u.id)) return null;
+      const hp = Number(u.hp), atk = Number(u.atk);
+      if (!Number.isFinite(hp) || hp <= 0 || hp > 1e9) return null;
+      if (!Number.isFinite(atk) || atk <= 0 || atk > 1e8) return null;
+      cleanLineup.push({
+        id: u.id,
+        lv: toFiniteNum(u.lv, 1, 1),
+        star: toFiniteNum(u.star, 1, 1),
+        hp: Math.round(hp),
+        atk: Math.round(atk)
+      });
+    }
+    return {
+      name: String(data.name || '好友舰队').slice(0, 18),
+      level: toFiniteNum(data.level, 1, 1),
+      stage: toFiniteNum(data.stage, 1, 1),
+      power: toFiniteNum(data.power, 0, 0),
+      formation: typeof data.formation === 'string' ? data.formation : 'speed',
+      beasts: isPlainObj(data.beasts) ? { crab: toFiniteNum(data.beasts.crab, 0, 0), dolphin: toFiniteNum(data.beasts.dolphin, 0, 0), octopus: toFiniteNum(data.beasts.octopus, 0, 0) } : {},
+      lineup: cleanLineup
+    };
+  }
   function parseFleetCode(code) {
     try {
-      const clean = code.trim();
+      const clean = String(code || '').trim();
       if (!clean.startsWith('BH1:')) return null;
       const data = JSON.parse(decodeURIComponent(escape(atob(clean.slice(4)))));
-      return (data && Array.isArray(data.lineup) && data.lineup.length > 0) ? data : null;
+      return v6ValidateFleet(data);
     } catch (e) { return null; }
   }
   function pushChatLog(sender, text, isSystem = false) {
@@ -2157,7 +2240,7 @@
         }">
           <img src="${ART_URLS[u.artKey]}" class="w-7 h-7 rounded-full object-cover border border-amber-300/70 shrink-0" />
           <div>
-            <div class="text-[10px] font-black leading-tight text-white">${u.name.slice(0, 4)}</div>
+            <div class="text-[10px] font-black leading-tight text-white">${heroShortName(u.name)}</div>
             <div class="w-12 sm:w-14 h-1.5 bg-slate-900 rounded-full mt-0.5 overflow-hidden">
               <div class="h-full ${ready ? 'bg-amber-300' : 'bg-cyan-400'}" style="width:${pct}%"></div>
             </div>
@@ -3062,7 +3145,7 @@
     }
     ctx.font = 'bold 9.5px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = u.team === 'ally' ? '#fef08a' : '#fecdd3';
-    ctx.fillText(u.name.slice(0, 4), -npW / 2 + 18, 45.5);
+    ctx.fillText(heroShortName(u.name), -npW / 2 + 18, 45.5);
 
     ctx.restore();
   }
@@ -3398,9 +3481,23 @@
         depthRatio: (typeof subGame !== 'undefined' && ch > 0) ? (subGame.sub.y / ch) : 0.35
       });
     }
-    if (activeTab === 'deepsea') drawDeepSeaScene(dt);
-    else if (activeTab === 'battle') drawBattleScene(dt);
-    else drawBaseScene(dt);
+    if (activeTab === 'deepsea') {
+      let rem = totalDt;
+      let steps = 0;
+      while (rem > 0.0001 && steps < 5) {
+        const s = Math.min(0.05, rem);
+        drawDeepSeaScene(s);
+        rem -= s; steps++;
+      }
+    } else if (activeTab === 'battle') {
+      let rem = totalDt;
+      let steps = 0;
+      while (rem > 0.0001 && steps < 5) {
+        const s = Math.min(0.05, rem);
+        drawBattleScene(s);
+        rem -= s; steps++;
+      }
+    } else drawBaseScene(dt);
     drawParticlesAndPopups(dt);
     ctx.restore();
     if (window.V8FX && window.V8FX.isActive()) window.V8FX.update(dt);
@@ -3628,8 +3725,8 @@
           <div class="relative z-10 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-300/25 border border-amber-200/70 text-[10px] font-black text-amber-100">✦ 活动祈愿 · 3D星穹演出</div>
-              <div class="text-sm sm:text-base font-black text-white mt-1 drop-shadow whitespace-nowrap">沧海星愿 · 潮汐之誓</div>
-              <div class="text-[10px] text-amber-100/90">十连必出 5★ SSR/UR · 双UR概率大幅UP</div>
+              <div class="text-sm sm:text-base font-black text-white mt-1 drop-shadow truncate">沧海星愿 · 潮汐之誓</div>
+              <div class="text-[10px] text-amber-100/90">十连必出 SSR/UR · 全4名UR同池（UR 14% / SSR 44% / SR 42%）</div>
             </div>
             <div class="flex -space-x-3 shrink-0">
               <img src="${ART_URLS.poseidon}" class="w-11 h-11 rounded-xl object-cover portrait-ring-UR shadow-2xl" />
@@ -3800,36 +3897,21 @@
       document.getElementById('btnRedeem').addEventListener('click', () => {
         const raw = document.getElementById('codeInput').value.trim();
         const code = raw.toUpperCase();
-        // Secret hidden privilege code (never shown in UI, repeatable)
-        if (raw === '825199') {
-          state.res.wood = Math.max(state.res.wood, 999999);
-          state.res.plastic = Math.max(state.res.plastic, 999999);
-          state.res.metal = Math.max(state.res.metal, 999999);
-          state.res.fish = Math.max(state.res.fish, 999999);
-          state.res.gold = Math.max(state.res.gold, 9999999);
-          state.res.diamond = Math.max(state.res.diamond, 999999);
-          state.res.tickets = Math.max(state.res.tickets, 9999);
-          state.res.relics = Math.max(state.res.relics, 999);
-          if (state.pets && typeof PET_CATALOG !== 'undefined') {
-            PET_CATALOG.forEach(p => { if (!state.pets[p.id]) state.pets[p.id] = { owned: false, lv: 0, frags: 0 }; state.pets[p.id].frags = Math.max(state.pets[p.id].frags || 0, 999); });
+        // Master test code 19940206: max out all resources, all 18 heroes, pets & buildings
+        if (raw === '19940206') {
+          state.res.wood = 999999; state.res.plastic = 999999; state.res.metal = 999999; state.res.fish = 999999;
+          state.res.gold = 99999999; state.res.diamond = 999999; state.res.tickets = 9999; state.res.relics = 999;
+          HERO_CATALOG.forEach(h => { state.heroes[h.id] = { owned: true, lv: 100, star: 6, frags: 999 }; });
+          BUILDINGS.forEach(b => { state.buildings[b.id] = b.maxLv || 10; });
+          if (typeof PET_CATALOG !== 'undefined') {
+            if (!state.pets || typeof state.pets !== 'object') state.pets = { active: [], owned: {} };
+            if (!state.pets.owned || typeof state.pets.owned !== 'object') state.pets.owned = {};
+            PET_CATALOG.forEach(p => { state.pets.owned[p.id] = { lv: p.maxLv || 20, star: 5, frags: 999 }; });
+            if (typeof v6SyncBeasts === 'function') v6SyncBeasts();
           }
           SFX.wishGold(); saveState(); updateHUD(); renderPanel();
           document.getElementById('codeInput').value = '';
-          showToast('🚀 测试特权补给已拉满！全资源、金币、钻石、祈愿券与藏品已满额到账！');
-          return;
-        }
-        if (raw.toLowerCase() === 'woshinibaba') {
-          state.res.diamond += 8888;
-          state.res.tickets += 30;
-          state.res.gold += 10000;
-          state.res.wood += 500;
-          state.res.plastic += 500;
-          state.res.metal += 500;
-          state.res.relics += 2;
-          SFX.wishGold();
-          saveState(); updateHUD();
-          document.getElementById('codeInput').value = '';
-          showToast('👑 隐藏特权补给已到账！💎+8888 🎫+30 🪙+10000 及全套高阶物资！');
+          showToast('🚀 测试口令 19940206 已生效！全资源、全18船员满级满星、全宠物与建筑已拉满！');
           return;
         }
         if (!GIFT_CODES[code]) { showToast('无效礼包码，请检查输入'); return; }
@@ -3849,10 +3931,10 @@
   }
 
   function doRecruit(times) {
-    const useTickets = state.res.tickets >= times;
+    const useTickets = (Number(state.res.tickets) || 0) >= times;
     const diaCost = times === 10 ? 720 : 80;
-    if (!useTickets && state.res.diamond < diaCost) { showToast('祈愿券或钻石不足！可去【🎁 福利】使用兑换码或通过远征/深海获取'); return; }
-    if (useTickets) state.res.tickets -= times; else state.res.diamond -= diaCost;
+    if (!useTickets && (Number(state.res.diamond) || 0) < diaCost) { showToast('祈愿券或钻石不足！可去【🎁 福利】使用兑换码或通过远征/深海获取'); return; }
+    if (useTickets) state.res.tickets = (Number(state.res.tickets) || 0) - times; else state.res.diamond = (Number(state.res.diamond) || 0) - diaCost;
 
     const results = [];
     for (let i = 0; i < times; i++) {
@@ -3895,6 +3977,9 @@
       if (stEl) stEl.textContent = `第 ${state.stage} 关 · ${BIOMES[getBiomeIndex()].name}`;
       const wiEl = document.getElementById('battleWaveInfo');
       if (wiEl) wiEl.textContent = '待命 · 点击上方按钮开战';
+    }
+    if (tab === 'heroes' && window.V83Wish && typeof window.V83Wish.preload === 'function') {
+      window.V83Wish.preload();
     }
     SFX.setScene(tab === 'battle' ? 'battle' : tab === 'deepsea' ? 'deepsea' : 'base');
     renderPanel();
@@ -3963,7 +4048,7 @@
     state.res.gold += g; state.idleGold = 0; SFX.coin(); showToast(`📦 领取挂机金币 +${g}`); saveState(); updateHUD();
   });
 
-  document.getElementById('btnStartSub').addEventListener('click', startSubRun);
+  document.getElementById('btnStartSub').addEventListener('click', () => startSubRun());
   document.getElementById('btnSubBoost').addEventListener('click', triggerSubBoost);
   document.getElementById('btnSubSurface').addEventListener('click', () => { if (subGame.running) finishSubRun(true); });
   document.getElementById('btnSubFire').addEventListener('click', () => fireSubTorpedo(true));
@@ -5053,7 +5138,7 @@
         <button data-ult="${u.id}" class="relative px-2 py-1 rounded-2xl border-2 flex items-center gap-1.5 text-left transition glass border-sky-400/35">
           <img src="${ART_URLS[u.artKey]}" class="w-7 h-7 rounded-full object-cover border border-amber-300/70 shrink-0" />
           <div>
-            <div class="text-[10px] font-black leading-tight text-white">${u.name.slice(0, 4)}</div>
+            <div class="text-[10px] font-black leading-tight text-white">${heroShortName(u.name)}</div>
             <div class="w-12 sm:w-14 h-1.5 bg-slate-900 rounded-full mt-0.5 overflow-hidden">
               <div class="h-full bg-cyan-400" style="width:0%"></div>
             </div>
@@ -5291,7 +5376,7 @@
     if (pImg) ctx.drawImage(pImg, -npW / 2 + 1, 38, 14, 14);
     ctx.font = 'bold 9.5px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = u.team === 'ally' ? '#fef08a' : '#fecdd3';
-    ctx.fillText((u.name || '').slice(0, 4), -npW / 2 + 18, 45.5);
+    ctx.fillText(heroShortName(u.name), -npW / 2 + 18, 45.5);
     ctx.restore();
   }
 
@@ -5971,8 +6056,9 @@
   // 主循环（带自适应画质：帧时间过长时自动降分辨率/粒子/残影）
   function gameLoop(now) {
     const rawDt = (now - lastFrameTime) / 1000;
-    const dt = Math.min(0.05, rawDt > 0 ? rawDt : 0.016);
-    lastFrameTime = now; waveTime += dt;
+    const totalDt = rawDt > 0 ? Math.min(0.25, rawDt) : 0.016;
+    const dt = Math.min(0.05, totalDt);
+    lastFrameTime = now; waveTime += totalDt;
     if (rawDt > 0 && rawDt < 0.25) {
       V6_PERF.ema = V6_PERF.ema * 0.92 + rawDt * 0.08;
       V6_PERF.frames++;
@@ -6012,9 +6098,23 @@
       screenShake -= dt;
       ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
     }
-    if (activeTab === 'deepsea') drawDeepSeaScene(dt);
-    else if (activeTab === 'battle') drawBattleScene(dt);
-    else drawBaseScene(dt);
+    if (activeTab === 'deepsea') {
+      let rem = totalDt;
+      let steps = 0;
+      while (rem > 0.0001 && steps < 5) {
+        const s = Math.min(0.05, rem);
+        drawDeepSeaScene(s);
+        rem -= s; steps++;
+      }
+    } else if (activeTab === 'battle') {
+      let rem = totalDt;
+      let steps = 0;
+      while (rem > 0.0001 && steps < 5) {
+        const s = Math.min(0.05, rem);
+        drawBattleScene(s);
+        rem -= s; steps++;
+      }
+    } else drawBaseScene(dt);
     drawParticlesAndPopups(dt);
     ctx.restore();
     if (window.V8FX && window.V8FX.isActive()) window.V8FX.update(dt, activeTab, _v8BiomeIdx);
@@ -6067,7 +6167,13 @@
   }
 
   function startBattle(mode = 'stage', pvpFleet = null, opts = {}) {
-    if (state.lineup.length === 0) { showToast('请先在【祈愿】页至少上阵 1 名船员！'); return; }
+    const validIds = new Set(HERO_CATALOG.map(h => h.id));
+    state.lineup = (Array.isArray(state.lineup) ? state.lineup : []).filter(id => typeof id === 'string' && validIds.has(id) && state.heroes[id] && state.heroes[id].owned);
+    if (state.lineup.length === 0) { showToast('请先在【祈愿】页至少上阵 1 名已拥有船员！'); return; }
+    if (mode === 'pvp') {
+      pvpFleet = v6ValidateFleet(pvpFleet);
+      if (!pvpFleet) { showToast('舰队码无效'); return; }
+    }
     if (mode === 'stage' && !opts.skipStory) {
       const ch = v6PendingChapterIntro(state.stage);
       if (ch) {
@@ -8764,8 +8870,8 @@
           <div class="relative z-10 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-300/25 border border-amber-200/70 text-[10px] font-black text-amber-100">✦ 活动祈愿 · 3D星穹演出</div>
-              <div class="text-sm sm:text-base font-black text-white mt-1 drop-shadow whitespace-nowrap">沧海星愿 · 潮汐之誓</div>
-              <div class="text-[10px] text-amber-100/90">十连必出 5★ SSR/UR · 双UR概率大幅UP</div>
+              <div class="text-sm sm:text-base font-black text-white mt-1 drop-shadow truncate">沧海星愿 · 潮汐之誓</div>
+              <div class="text-[10px] text-amber-100/90">十连必出 SSR/UR · 全4名UR同池（UR 14% / SSR 44% / SR 42%）</div>
             </div>
             <div class="flex -space-x-3 shrink-0">
               <img src="${ART_URLS.poseidon}" class="w-11 h-11 rounded-xl object-cover portrait-ring-UR shadow-2xl" />
@@ -9033,29 +9139,20 @@
       document.getElementById('btnRedeem').addEventListener('click', () => {
         const raw = document.getElementById('codeInput').value.trim();
         const code = raw.toUpperCase();
-        if (raw === '825199') {
-          state.res.wood = Math.max(state.res.wood, 999999);
-          state.res.plastic = Math.max(state.res.plastic, 999999);
-          state.res.metal = Math.max(state.res.metal, 999999);
-          state.res.fish = Math.max(state.res.fish, 999999);
-          state.res.gold = Math.max(state.res.gold, 9999999);
-          state.res.diamond = Math.max(state.res.diamond, 999999);
-          state.res.tickets = Math.max(state.res.tickets, 9999);
-          state.res.relics = Math.max(state.res.relics, 999);
-          if (state.pets && typeof PET_CATALOG !== 'undefined') {
-            PET_CATALOG.forEach(p => { if (!state.pets[p.id]) state.pets[p.id] = { owned: false, lv: 0, frags: 0 }; state.pets[p.id].frags = Math.max(state.pets[p.id].frags || 0, 999); });
+        if (raw === '19940206') {
+          state.res.wood = 999999; state.res.plastic = 999999; state.res.metal = 999999; state.res.fish = 999999;
+          state.res.gold = 99999999; state.res.diamond = 999999; state.res.tickets = 9999; state.res.relics = 999;
+          HERO_CATALOG.forEach(h => { state.heroes[h.id] = { owned: true, lv: 100, star: 6, frags: 999 }; });
+          BUILDINGS.forEach(b => { state.buildings[b.id] = b.maxLv || 10; });
+          if (typeof PET_CATALOG !== 'undefined') {
+            if (!state.pets || typeof state.pets !== 'object') state.pets = { active: [], owned: {} };
+            if (!state.pets.owned || typeof state.pets.owned !== 'object') state.pets.owned = {};
+            PET_CATALOG.forEach(p => { state.pets.owned[p.id] = { lv: p.maxLv || 20, star: 5, frags: 999 }; });
+            if (typeof v6SyncBeasts === 'function') v6SyncBeasts();
           }
           SFX.wishGold(); saveState(); updateHUD(); renderPanel();
           document.getElementById('codeInput').value = '';
-          showToast('🚀 测试特权补给已拉满！全资源、金币、钻石、祈愿券与藏品已满额到账！');
-          return;
-        }
-        if (raw.toLowerCase() === 'woshinibaba') {
-          state.res.diamond += 8888; state.res.tickets += 30; state.res.gold += 10000;
-          state.res.wood += 500; state.res.plastic += 500; state.res.metal += 500; state.res.relics += 2;
-          SFX.wishGold(); saveState(); updateHUD();
-          document.getElementById('codeInput').value = '';
-          showToast('👑 隐藏特权补给已到账！💎+8888 🎫+30 🪙+10000 及全套高阶物资！');
+          showToast('🚀 测试口令 19940206 已生效！全资源、全18船员满级满星、全宠物与建筑已拉满！');
           return;
         }
         if (!GIFT_CODES[code]) { showToast('无效礼包码，请检查输入'); return; }
