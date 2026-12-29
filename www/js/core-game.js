@@ -1066,10 +1066,14 @@
     el.classList.remove('v5-go'); void el.offsetWidth; el.classList.add('v5-go');
   }
 
+  let _lastPanelTab = null;
   function fxAfterPanelRender() {
     const body = document.getElementById('panelBody'); if (!body) return;
-    body.classList.remove('v5-panel-enter'); void body.offsetWidth; body.classList.add('v5-panel-enter');
-    const hdr = document.getElementById('panelTitle'); if (hdr) { hdr.classList.remove('v5-title-flash'); void hdr.offsetWidth; hdr.classList.add('v5-title-flash'); }
+    if (_lastPanelTab !== activeTab) {
+      _lastPanelTab = activeTab;
+      body.classList.remove('v5-panel-enter'); void body.offsetWidth; body.classList.add('v5-panel-enter');
+      const hdr = document.getElementById('panelTitle'); if (hdr) { hdr.classList.remove('v5-title-flash'); void hdr.offsetWidth; hdr.classList.add('v5-title-flash'); }
+    }
   }
 
   function spawnBtnRipple(el, ev) {
@@ -1478,7 +1482,16 @@
   const particles = [];
   const gulls = [{ x: 110, y: 65, vx: 26, phase: 0 }, { x: 420, y: 92, vx: 20, phase: 2.2 }, { x: 640, y: 55, vx: -24, phase: 4.1 }];
 
-  function addPopup(x, y, text, color = '#fde047', big = false) { popups.push({ x, y, text, color, life: 1.0, big }); }
+  function addPopup(x, y, text, color = '#fde047', big = false) {
+    let px = x + (Math.random() - 0.5) * 26;
+    let py = y;
+    for (let k = 0; k < 4; k++) {
+      const hit = popups.some(p => p.life > 0.6 && Math.abs(p.x - px) < 48 && Math.abs(p.y - py) < 22);
+      if (!hit) break;
+      py -= 20;
+    }
+    popups.push({ x: px, y: py, text, color, life: 1.0, big });
+  }
   function spawnParticles(x, y, color, count = 10, speed = 85) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2, sp = speed * (0.35 + Math.random() * 0.85);
@@ -2858,6 +2871,7 @@
     if (u.isBoss) return 'sp_boss';
     if (u.team === 'enemy' && !u.id.startsWith('pvp_')) return 'sp_enemy_raider';
     const baseId = u.artKey;
+    if (['poseidon', 'valkyrie', 'kuro', 'coral', 'drake', 'mira'].includes(baseId)) return baseId;
     if (baseId === 'xiyue' || baseId === 'murphy') return 'sp_hero_mage';
     if (baseId === 'blade' || baseId === 'hawk') return 'sp_hero_assassin';
     if (baseId === 'buck' || baseId === 'odin') return 'sp_hero_tank';
@@ -2869,8 +2883,8 @@
   function getUnitMoveType(u) {
     if (u.isBoss) return 'fly';
     const id = u.artKey;
-    if (id === 'xiyue' || id === 'murphy' || id === 'luna') return 'fly';
-    if (id === 'blade' || id === 'kevin' || id === 'hawk') return 'leap';
+    if (id === 'xiyue' || id === 'murphy' || id === 'luna' || id === 'valkyrie' || id === 'coral') return 'fly';
+    if (id === 'blade' || id === 'kevin' || id === 'hawk' || id === 'kuro') return 'leap';
     return 'run';
   }
 
@@ -2979,7 +2993,7 @@
 
     ctx.save();
     ctx.translate(0, 36 + offsetY + atkOffsetY);
-    const needsFlip = (u.team === 'enemy' && spKey.startsWith('sp_hero_'));
+    const needsFlip = (u.team === 'enemy' && (spKey.startsWith('sp_hero_') || ['poseidon', 'valkyrie', 'kuro', 'coral', 'drake', 'mira'].includes(spKey)));
     ctx.rotate(bodyLean + strideTilt + atkLean);
     ctx.scale((needsFlip ? -1 : 1) * scaleX, scaleY);
 
@@ -3838,14 +3852,23 @@
   // ==================== Navigation & Top Bar Wiring ====================
   function switchTab(tab) {
     activeTab = tab;
+    popups.length = 0;
+    particles.length = 0;
     document.querySelectorAll('.nav-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.tab === tab);
       b.classList.toggle('text-sky-200', b.dataset.tab !== tab);
+      b.blur();
     });
     document.getElementById('baseOverlay').classList.toggle('hidden', tab === 'deepsea' || tab === 'battle');
     document.getElementById('deepseaOverlay').classList.toggle('hidden', tab !== 'deepsea');
     document.getElementById('battleOverlay').classList.toggle('hidden', tab !== 'battle');
     if (tab !== 'deepsea' && subGame.running) { subGame.running = false; document.getElementById('subStartBanner').classList.remove('hidden'); }
+    if (tab === 'battle' && !battle.running) {
+      const stEl = document.getElementById('battleStageTitle');
+      if (stEl) stEl.textContent = `第 ${state.stage} 关 · ${BIOMES[getBiomeIndex()].name}`;
+      const wiEl = document.getElementById('battleWaveInfo');
+      if (wiEl) wiEl.textContent = '待命 · 点击上方按钮开战';
+    }
     SFX.setScene(tab === 'battle' ? 'battle' : tab === 'deepsea' ? 'deepsea' : 'base');
     renderPanel();
   }
@@ -5148,7 +5171,7 @@
 
     ctx.save();
     ctx.translate(0, 36 + offsetY + atkOffsetY);
-    const needsFlip = (u.team === 'enemy' && spKey.startsWith('sp_hero_'));
+    const needsFlip = (u.team === 'enemy' && (spKey.startsWith('sp_hero_') || ['poseidon', 'valkyrie', 'kuro', 'coral', 'drake', 'mira'].includes(spKey)));
     ctx.rotate(bodyLean + strideTilt + atkLean);
     ctx.scale((needsFlip ? -1 : 1) * scaleX, scaleY);
     if (sp && (sp.complete === undefined || sp.complete) && (sp.naturalWidth || sp.width)) {
@@ -5222,6 +5245,13 @@
     if (u._preview) {
       ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(0, 34, 36, 12, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (isBoss && !u._preview) {
+      ctx.font = 'bold 9.5px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(2,6,23,0.92)';
+      const bossHpTxt = `${Math.max(0, Math.ceil(u.hp)).toLocaleString()} / ${Math.ceil(u.maxHp).toLocaleString()}`;
+      ctx.strokeText(bossHpTxt, 0, barY - 2);
+      ctx.fillStyle = '#fef3c7'; ctx.fillText(bossHpTxt, 0, barY - 2);
     }
 
     // 名牌 + 头像徽章（头像使用离屏圆形缓存）
@@ -5584,54 +5614,58 @@
     if (battle.camZoom > 1.001) battle.camZoom += (1 - battle.camZoom) * Math.min(1, dt * 6);
 
     if (battle.running) {
-      if (battle.hitStop > 0) battle.hitStop -= dt;
-      const simDt = battle.hitStop > 0 ? dt * 0.12 : dt * battle.speed;
-      if (battle.mode === 'boss') {
-        battle.bossTimer -= simDt;
-        if (battle.bossTimer <= 0) { finishBattle(battle.bossDmgTotal >= battle.bossMaxHp); return; }
-      }
-      const dolphinLv = v6PetActiveLv('dolphin');
-      if (dolphinLv > 0) {
-        battle.healTick += simDt;
-        if (battle.healTick >= 5) {
-          battle.healTick = 0;
-          battle.allies.forEach(a => { if (a.hp > 0) { const h = Math.round(a.maxHp * (0.04 + dolphinLv * 0.02)); a.hp = Math.min(a.maxHp, a.hp + h); addPopup(a.x, a.y - 30, `🐬+${h}`, '#5eead4'); } });
+      if (battle.bossIntro > 0) {
+        // 出场演出期间冻结战斗与倒计时，避免吞输出时间
+      } else {
+        if (battle.hitStop > 0) battle.hitStop -= dt;
+        const simDt = battle.hitStop > 0 ? dt * 0.12 : dt * battle.speed;
+        if (battle.mode === 'boss') {
+          battle.bossTimer -= simDt;
+          if (battle.bossTimer <= 0) { finishBattle(battle.bossDmgTotal >= battle.bossMaxHp); return; }
         }
-      }
-
-      const aliveAllies = [], aliveEnemies = [];
-      for (const a of battle.allies) if (a.hp > 0) aliveAllies.push(a);
-      for (const e of battle.enemies) if (e.hp > 0) aliveEnemies.push(e);
-      if (aliveEnemies.length === 0) { finishBattle(true); return; }
-      if (aliveAllies.length === 0) { finishBattle(false); return; }
-
-      // 无尽词缀：敌方回血
-      if (battle.enemyRegen > 0) {
-        battle._enemyRegenT = (battle._enemyRegenT || 0) + simDt;
-        if (battle._enemyRegenT >= 4) { battle._enemyRegenT = 0; aliveEnemies.forEach(e => { e.hp = Math.min(e.maxHp, e.hp + Math.round(e.maxHp * battle.enemyRegen)); }); }
-      }
-      if (battle.mode === 'boss' && battle.bossCfg) v6TickBoss(simDt, aliveAllies);
-      v6TickPets(simDt, aliveAllies, aliveEnemies);
-      v6SimStepSide(aliveAllies, aliveEnemies, simDt);
-      v6SimStepSide(aliveEnemies, aliveAllies, simDt);
-
-      // 弹道推进
-      for (let i = battle.projectiles.length - 1; i >= 0; i--) {
-        const p = battle.projectiles[i]; p.t += simDt * 4.8;
-        if (p.t >= 1) {
-          if (p.target.hp > 0) {
-            battle.effects.push({ x: p.tx, y: p.ty, r: 6, maxR: p.isCrit ? 46 : 28, color: p.color, life: 0.26 });
-            if (window.V8FX && window.V8FX.isActive()) {
-              window.V8FX.beam(p.x, p.y, p.tx, p.ty, p.color || '#38bdf8', p.isCrit ? 12 : 7, 0.16);
-              if (p.isCrit) window.V8FX.lightning(p.x, p.y, p.tx, p.ty, '#fde047', 0.20);
-            }
-            damageUnit(p.target, p.dmg, p.isCrit ? '#fde047' : '#ffffff', p.isCrit);
-            if (p.isCrit) SFX.impact(true); else SFX.impact(false);
+        const dolphinLv = v6PetActiveLv('dolphin');
+        if (dolphinLv > 0) {
+          battle.healTick += simDt;
+          if (battle.healTick >= 5) {
+            battle.healTick = 0;
+            battle.allies.forEach(a => { if (a.hp > 0) { const h = Math.round(a.maxHp * (0.04 + dolphinLv * 0.02)); a.hp = Math.min(a.maxHp, a.hp + h); addPopup(a.x, a.y - 30, `🐬+${h}`, '#5eead4'); } });
           }
-          battle.projectiles[i] = battle.projectiles[battle.projectiles.length - 1]; battle.projectiles.pop();
         }
+
+        const aliveAllies = [], aliveEnemies = [];
+        for (const a of battle.allies) if (a.hp > 0) aliveAllies.push(a);
+        for (const e of battle.enemies) if (e.hp > 0) aliveEnemies.push(e);
+        if (aliveEnemies.length === 0) { finishBattle(true); return; }
+        if (aliveAllies.length === 0) { finishBattle(false); return; }
+
+        // 无尽词缀：敌方回血
+        if (battle.enemyRegen > 0) {
+          battle._enemyRegenT = (battle._enemyRegenT || 0) + simDt;
+          if (battle._enemyRegenT >= 4) { battle._enemyRegenT = 0; aliveEnemies.forEach(e => { e.hp = Math.min(e.maxHp, e.hp + Math.round(e.maxHp * battle.enemyRegen)); }); }
+        }
+        if (battle.mode === 'boss' && battle.bossCfg) v6TickBoss(simDt, aliveAllies);
+        v6TickPets(simDt, aliveAllies, aliveEnemies);
+        v6SimStepSide(aliveAllies, aliveEnemies, simDt);
+        v6SimStepSide(aliveEnemies, aliveAllies, simDt);
+
+        // 弹道推进
+        for (let i = battle.projectiles.length - 1; i >= 0; i--) {
+          const p = battle.projectiles[i]; p.t += simDt * 4.8;
+          if (p.t >= 1) {
+            if (p.target.hp > 0) {
+              battle.effects.push({ x: p.tx, y: p.ty, r: 6, maxR: p.isCrit ? 46 : 28, color: p.color, life: 0.26 });
+              if (window.V8FX && window.V8FX.isActive()) {
+                window.V8FX.beam(p.x, p.y, p.tx, p.ty, p.color || '#38bdf8', p.isCrit ? 12 : 7, 0.16);
+                if (p.isCrit) window.V8FX.lightning(p.x, p.y, p.tx, p.ty, '#fde047', 0.20);
+              }
+              damageUnit(p.target, p.dmg, p.isCrit ? '#fde047' : '#ffffff', p.isCrit);
+              if (p.isCrit) SFX.impact(true); else SFX.impact(false);
+            }
+            battle.projectiles[i] = battle.projectiles[battle.projectiles.length - 1]; battle.projectiles.pop();
+          }
+        }
+        v6SyncSkillBar();
       }
-      v6SyncSkillBar();
     } else if (battle.allies.length === 0) {
       // 空闲：显示可拖动的阵容站位预览
       v6DrawFormationIdle();
@@ -5996,6 +6030,12 @@
     battle.running = false;
     battle._barSig = 'x'; v6SyncSkillBar(); // 清空技能栏
     v6InvalidatePreview();
+    if (activeTab === 'battle') {
+      const stEl = document.getElementById('battleStageTitle');
+      if (stEl) stEl.textContent = `第 ${state.stage} 关 · ${BIOMES[getBiomeIndex()].name}`;
+      const wiEl = document.getElementById('battleWaveInfo');
+      if (wiEl) wiEl.textContent = '待命 · 点击上方按钮开战';
+    }
     if (typeof v6RenderCoach === 'function') v6RenderCoach();
   }
 
@@ -6044,7 +6084,7 @@
     (state.pets.active || []).forEach((pid, i) => {
       const def = PET_MAP[pid], own = state.pets.owned[pid]; if (!def || !own) return;
       const cdMul = (state.islandForm === 'sanctuary') ? 0.8 : 1;
-      battle.pets.push({ id: pid, def, lv: own.lv || 1, star: own.star || 1, x: cw * 0.115, y: ch * (0.30 + i * 0.16), ph: Math.random() * 6, cd: Math.max(1.5, def.cd * 0.55 * cdMul), cdMax: def.cd * cdMul });
+      battle.pets.push({ id: pid, def, lv: own.lv || 1, star: own.star || 1, x: cw * 0.115, y: ch * (0.44 + i * 0.17), ph: Math.random() * 6, cd: Math.max(1.5, def.cd * 0.55 * cdMul), cdMax: def.cd * cdMul });
     });
 
     const biome = BIOMES[getBiomeIndex()];
@@ -6054,7 +6094,7 @@
       const bs = (typeof v6BossStats === 'function') ? v6BossStats(cfg) : { hp: Math.round(cfg.hpBase * (1 + 0.10 * Math.max(0, state.stage - cfg.unlock))), atk: Math.round(cfg.atkBase * (1 + 0.10 * Math.max(0, state.stage - cfg.unlock))) };
       const bossHp = bs.hp, bossAtk = bs.atk;
       battle.bossCfg = { cfg, unlock: cfg.unlock };
-      battle.bossMaxHp = bossHp; battle.bossDmgTotal = 0; battle.bossTimer = (cfg.time || 30) + 8;
+      battle.bossMaxHp = bossHp; battle.bossDmgTotal = 0; battle.bossTimer = cfg.time || 30;
       battle.enemies.push({
         id: 'wb_' + cfg.id, artKey: 'corsair', name: cfg.name, color: cfg.color, tintColor: cfg.color, role: 'front', weapon: 'anchor', isBoss: true,
         x: cw * 0.69, y: ch * 0.72, maxHp: bossHp, hp: bossHp, atk: bossAtk, energy: 0, maxEnergy: 100, atkCd: 0.9, speed: 1.0, range: 118, dodge: 0,
@@ -7544,7 +7584,12 @@
     ctx.fillStyle = '#ffffff'; ctx.fillText(cfg.name, 18, ch * 0.395);
     ctx.font = '700 11px Inter, "Microsoft YaHei", sans-serif';
     ctx.fillStyle = 'rgba(226,232,240,0.92)';
-    ctx.fillText('推荐战力 ' + (cfg.recPower || 0).toLocaleString() + ' · 限时 ' + cfg.time + 's', 18, ch * 0.44);
+    const introBs = (typeof v6BossStats === 'function') ? v6BossStats(cfg) : { recPower: cfg.recPower || 0 };
+    ctx.fillText('推荐战力 ' + (introBs.recPower || 0).toLocaleString() + ' · 限时 ' + cfg.time + 's', 18, ch * 0.44);
+    ctx.textAlign = 'center';
+    ctx.font = '700 11px Inter, "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = 'rgba(253,224,71,0.9)';
+    ctx.fillText('点击屏幕跳过出场动画', cw * 0.5, ch - Math.max(18, barH * 0.45));
     ctx.restore();
   }
   const __v6OrigDrawBattleScene2 = drawBattleScene;
@@ -7709,28 +7754,16 @@
     active.forEach((pid, i) => {
       const def = PET_MAP[pid], own = state.pets.owned[pid];
       if (!def || !own) return;
-      v6DrawBattlePet({ def, lv: own.lv || 1, star: own.star || 1, x: cw * 0.115, y: ch * (0.30 + i * 0.16), ph: i, cd: 0, cdMax: 1 });
+      v6DrawBattlePet({ def, lv: own.lv || 1, star: own.star || 1, x: cw * 0.115, y: ch * (0.44 + i * 0.17), ph: i, cd: 0, cdMax: 1 });
     });
   }
-  // 战斗 HUD 宠物条
+  // 战斗 HUD 宠物条（画布宠物已自带图标/等级/冷却环，隐藏重复 HTML 条避免遮挡 COMBO）
   let v6PetHudLast = 0;
   function v6SyncPetHud(force) {
     const box = document.getElementById('battlePetHud'); if (!box) return;
-    const now = performance.now();
-    if (!force && now - v6PetHudLast < 220) return;
-    v6PetHudLast = now;
-    if (!battle.running || !battle.pets || !battle.pets.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
-    box.classList.remove('hidden');
-    box.innerHTML = battle.pets.map(p => {
-      const pct = Math.round((1 - Math.max(0, p.cd) / p.cdMax) * 100);
-      return `<div class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-950/80 border border-teal-300/50">
-        <span class="text-base leading-none">${p.def.icon}</span>
-        <div class="leading-tight">
-          <div class="text-[9px] font-black text-teal-100">${p.def.name.slice(0, 3)} Lv.${p.lv}</div>
-          <div class="w-16 h-1 rounded-full bg-slate-800 overflow-hidden mt-0.5"><div class="h-full" style="width:${pct}%;background:${p.def.color}"></div></div>
-        </div>
-      </div>`;
-    }).join('');
+    box.innerHTML = '';
+    box.classList.add('hidden');
+    return;
   }
 
   // ---------- 深潜：每日限次 + 随进度放大 ----------
@@ -8532,7 +8565,7 @@
           const r = V6_RARITY[item.rarity];
           return `<div class="v6-slot-box v6-rar-${item.rarity} ${filtOn ? 'on' : ''}">
             <button data-gear-slot="${slot}" class="w-full text-left"><div class="text-[10px] font-black text-slate-300">${sd.icon} ${sd.name}</div><div class="text-[11px] font-black leading-tight" style="color:${r.color}">${v6EquipName(item)}${item.enh ? ' +' + item.enh : ''}</div><div class="text-[9px] text-sky-200/80 leading-snug mt-0.5">${v6EquipStatLine(item)}</div></button>
-            <div class="flex gap-1 mt-1"><button data-gear-enh="${slot}" class="v6-btn-xs bg-amber-500/90 text-slate-950 font-black">强化 ${item.enh || 0}/${v6EquipEnhCap(item)}</button><button data-gear-enh-max="${slot}" class="v6-btn-xs bg-cyan-400/95 text-slate-950 font-black" title="一键强化到当前可强化最高级">⚡一键满</button><button data-gear-unequip="${slot}" class="v6-btn-xs bg-slate-800 text-sky-200 border border-sky-400/25">卸下</button></div>
+            <div class="flex flex-wrap gap-1 mt-1"><button data-gear-enh="${slot}" class="v6-btn-xs bg-amber-500/90 text-slate-950 font-black whitespace-nowrap">强化 ${item.enh || 0}/${v6EquipEnhCap(item)}</button><button data-gear-enh-max="${slot}" class="v6-btn-xs font-black whitespace-nowrap" style="background:#22d3ee;color:#020617;" title="一键强化到当前可强化最高级">⚡一键满</button><button data-gear-unequip="${slot}" class="v6-btn-xs bg-slate-800 text-sky-200 border border-sky-400/25 whitespace-nowrap">卸下</button></div>
           </div>`;
         }).join('');
         const setRows = Object.keys(eqb.setCounts).map(k => {
@@ -8551,7 +8584,7 @@
             <div class="min-w-0">
               <div class="text-[11px] font-black flex items-center gap-1 flex-wrap"><span style="color:${r.color}">${v6EquipName(it)}${it.enh ? ' +' + it.enh : ''}</span><span class="v6-rar-tag v6-rt-${it.rarity}">${r.name}</span><span class="text-[9px] text-slate-400">${V6_SLOTS[it.slot].icon}${V6_SLOTS[it.slot].name} · ${set.name}</span></div>
               <div class="text-[10px] text-sky-200/85">${v6EquipStatLine(it)}</div>
-              <div class="text-[9px] text-slate-400">契合 <span class="${fit >= 0.75 ? 'text-emerald-300' : fit >= 0.6 ? 'text-amber-300' : 'text-slate-400'}">${v6FitGrade(fit)}</span> · 评分 ${sc}${onThis ? ' · <span class="text-amber-300">当前穿戴</span>' : owner ? ` · <span class="text-rose-300">${ownName} 穿戴中</span>` : diff > 0 ? ` · <span class="text-emerald-300">较当前 +${diff}</span>` : ` · <span class="text-slate-500">${diff === 0 ? '与当前持平' : '低于当前'}</span>`}</div>
+              <div class="text-[9px] text-slate-400">契合 <span class="${fit >= 0.75 ? 'text-emerald-300' : fit >= 0.6 ? 'text-amber-300' : 'text-slate-400'}">${v6FitGrade(fit)}</span> · 评分 ${v6EquipScore(it)}${onThis ? ' · <span class="text-amber-300">当前穿戴</span>' : owner ? ` · <span class="text-rose-300">${ownName} 穿戴中</span>` : diff > 0 ? ` · <span class="text-emerald-300">较当前 +${diff}</span>` : ` · <span class="text-slate-500">${diff === 0 ? '与当前持平' : '低于当前'}</span>`}</div>
             </div>
             <div class="flex flex-col gap-1 shrink-0">
               <button data-eq-equip="${it.uid}" class="v6-btn-xs ${onThis ? 'bg-slate-800 text-slate-500' : 'bg-cyan-500 text-slate-950 font-black'}">${onThis ? '已穿' : '装备'}</button>
@@ -8584,7 +8617,7 @@
             <div class="flex items-center justify-between gap-1 flex-wrap"><span class="text-xs font-black text-amber-300">🎒 背包装备（${state.inventory.length}/80）</span><div class="flex gap-1 flex-wrap">${filterBtns}</div></div>
             ${invFiltered.length > 36 ? '<div class="text-[10px] text-slate-400">按品质与评分排序，仅显示前 36 件</div>' : ''}
             <div class="space-y-1.5">${invHtml}</div>
-            <p class="text-[10px] text-sky-300/70 leading-relaxed">强化上限 +15（每级属性 +12%）；分解返还金币与钛合金；装备随机附带 沧海 / 烬火 / 极光 / 王冠 套装效果。</p>
+            <p class="text-[10px] text-sky-300/70 leading-relaxed">强化上限按品质：R +5 / SR +10 / SSR +15 / UR +20（每级属性 +12%）；分解返还金币与钛合金；装备随机附带 沧海 / 烬火 / 极光 / 王冠 套装效果。</p>
           </div>`;
       } else {
         const petActive = state.pets.active || [];
@@ -9087,6 +9120,11 @@
 
     // 海面打捞点击（含空点 +1 木材）计入教程「收集」进度
     canvas.addEventListener('pointerdown', (e) => {
+      if (activeTab === 'battle' && battle.bossIntro > 0) {
+        battle.bossIntro = 0;
+        v6RestoreBattleUI();
+        return;
+      }
       if (activeTab === 'deepsea' || activeTab === 'battle') return;
       SFX.init();
       v6Track('collect');
