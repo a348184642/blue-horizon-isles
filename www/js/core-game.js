@@ -959,7 +959,7 @@
     <div class="space-y-2 text-xs text-sky-100 leading-relaxed">
       <p class="font-bold text-amber-300">《蔚蓝浮岛：大航海纪元》原创与非商业免责声明</p>
       <p>1. <strong>个人学习与非商业用途</strong>：本项目为个人兴趣制作、技术学习与好友联机娱乐用途的纯免费开源 H5/安卓示例项目，<strong>不包含任何付费充值、商业广告或盈利机制</strong>。</p>
-      <p>2. <strong>完全原创与独立性声明</strong>：本游戏的名称、世界观、12名原创船员设定、程序代码与 AI 辅助生成的阳光海洋美术素材均为独立创作，与《疯狂水世界》及其开发/发行方广州益玩网络科技有限公司（益世界）或任何其他商业游戏均<strong>无任何官方关联、合作或授权关系</strong>。</p>
+      <p>2. <strong>完全原创与独立性声明</strong>：本游戏的名称、世界观、18名原创船员设定、程序代码与 AI 辅助生成的阳光海洋美术素材均为独立创作，与《疯狂水世界》及其开发/发行方广州益玩网络科技有限公司（益世界）或任何其他商业游戏均<strong>无任何官方关联、合作或授权关系</strong>。</p>
       <p>3. <strong>免费联机说明</strong>：内置「好友联机」基于浏览器 WebRTC P2P（PeerJS 公共信令）点对点直连，不收集或存储任何个人隐私数据；亦支持离线舰队码切磋。</p>
       <p>4. <strong>权利保护</strong>：严禁将本项目用于任何商业运营或侵权传播。如涉及任何权益疑问，请联系仓库维护者第一时间修改或下架。</p>
     </div>`;
@@ -3402,11 +3402,28 @@
   }
 
   // ==================== Passive Production & Canvas Inputs ====================
+  const V6_ASSIGN_AFFINITY = {
+    collector: ['buck', 'hawk', 'drake', 'odin'],
+    fishing: ['coral', 'mira', 'xiyue', 'shelly'],
+    fishFactory: ['coral', 'mira', 'xiyue', 'shelly'],
+    purifier: ['luna', 'alan', 'murphy', 'raine'],
+    subDock: ['luna', 'alan', 'murphy', 'raine'],
+    command: ['poseidon', 'valkyrie', 'blade', 'kuro', 'kevin', 'lina']
+  };
+  function v6AssignIsMatch(heroId, bId) {
+    return !!(heroId && V6_ASSIGN_AFFINITY[bId] && V6_ASSIGN_AFFINITY[bId].includes(heroId));
+  }
+  function v6AssignBonusPct(heroId, bId) {
+    if (!heroId) return 0;
+    const def = HERO_CATALOG.find(h => h.id === heroId);
+    const base = !def ? 25 : (def.rarity === 'UR' ? 45 : def.rarity === 'SSR' ? 35 : 25);
+    return base + (v6AssignIsMatch(heroId, bId) ? 15 : 0);
+  }
   setInterval(() => {
-    const purMult = 1 + (state.buildings.purifier || 0) * 0.2 + (state.assignments.purifier ? 0.25 : 0);
-    const colLv = state.buildings.collector || 0, colB = state.assignments.collector ? 1.3 : 1;
-    const fishLv = state.buildings.fishing || 0, fishB = state.assignments.fishing ? 1.3 : 1;
-    const facLv = state.buildings.fishFactory || 0, facB = state.assignments.fishFactory ? 1.3 : 1;
+    const purMult = 1 + (state.buildings.purifier || 0) * 0.2 + v6AssignBonusPct(state.assignments.purifier, 'purifier') / 100;
+    const colLv = state.buildings.collector || 0, colB = 1 + v6AssignBonusPct(state.assignments.collector, 'collector') / 100;
+    const fishLv = state.buildings.fishing || 0, fishB = 1 + v6AssignBonusPct(state.assignments.fishing, 'fishing') / 100;
+    const facLv = state.buildings.fishFactory || 0, facB = 1 + v6AssignBonusPct(state.assignments.fishFactory, 'fishFactory') / 100;
     if (colLv > 0) {
       state.res.wood += Math.round(colLv * 0.65 * purMult * colB);
       state.res.plastic += Math.round(colLv * 0.5 * purMult * colB);
@@ -3523,7 +3540,7 @@
               <button data-build="${b.id}" ${max ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-black shrink-0 ${max ? 'bg-slate-800 text-slate-500' : ok ? 'game-btn-cyan' : 'bg-slate-800 text-slate-400'}">${lv === 0 ? '建造' : max ? '满级' : '升级'}</button>
             </div>
             ${lv > 0 ? `<div class="flex items-center justify-between pt-1.5 border-t border-white/10 text-[11px]">
-              <span class="text-emerald-300/90">${assignedDef ? `👷 ${assignedDef.name} (+30%产速)` : '未委任船员'}</span>
+              <span class="text-emerald-300/90">${assignedDef ? `👷 ${assignedDef.name} (+${v6AssignBonusPct(assignedDef.id, b.id)}%产速${v6AssignIsMatch(assignedDef.id, b.id) ? '·专长' : ''})` : '未委任船员'}</span>
               <button data-assign="${b.id}" class="px-2 py-0.5 rounded-lg bg-emerald-900/70 border border-emerald-400/40 text-emerald-200 font-bold">${assignedDef ? '更换' : '委任'}</button></div>` : ''}
           </div>`;
       }).join('');
@@ -3544,9 +3561,13 @@
       }));
       body.querySelectorAll('[data-assign]').forEach(btn => btn.addEventListener('click', () => {
         const bId = btn.dataset.assign;
-        const opts = ownedHeroes.map(h => `<button data-pick-hero="${h.id}" class="w-full flex items-center justify-between p-2 rounded-xl border rarity-${h.rarity}">
-          <div class="flex items-center gap-2"><img src="${ART_URLS[h.id]}" class="w-9 h-9 rounded-lg object-cover" /><span class="font-bold text-xs">${h.name}</span></div>
-          <span class="text-[11px] text-emerald-300 font-bold">派驻 +30%</span></button>`).join('');
+        const opts = ownedHeroes.slice().sort((a, b) => v6AssignBonusPct(b.id, bId) - v6AssignBonusPct(a.id, bId)).map(h => {
+          const pct = v6AssignBonusPct(h.id, bId);
+          const match = v6AssignIsMatch(h.id, bId);
+          return `<button data-pick-hero="${h.id}" class="w-full flex items-center justify-between p-2 rounded-xl border rarity-${h.rarity}">
+          <div class="flex items-center gap-2"><img src="${ART_URLS[h.id]}" class="w-9 h-9 rounded-lg object-cover" /><div class="text-left"><div class="font-bold text-xs">${h.name}</div><div class="text-[9px] text-sky-300/80">${h.rarity}${match ? ' · ✨该设施专长 +15%' : ''}</div></div></div>
+          <span class="text-[11px] font-black ${match ? 'text-amber-300' : 'text-emerald-300'}">派驻 +${pct}%</span></button>`;
+        }).join('');
         openModal('👷 选择委任船员', `<div class="space-y-2">${opts}</div>`, [{ label: '取消委任', primary: false, onClick: () => { state.assignments[bId] = null; saveState(); renderPanel(); } }]);
         document.querySelectorAll('[data-pick-hero]').forEach(p => p.addEventListener('click', () => {
           state.assignments[bId] = p.dataset.pickHero; saveState(); closeModal(); renderPanel(); showToast('👷 船员委任成功！');
@@ -3592,7 +3613,7 @@
     }
 
     else if (activeTab === 'heroes') {
-      title.textContent = '🌟 沧海祈愿 (12名原创船员) & 海兽';
+      title.textContent = '🌟 沧海祈愿 (18名原创船员) & 海兽';
       sub.textContent = `祈愿券: ${state.res.tickets} 🎫`;
       const gachaBar = `
         <div class="rounded-2xl relative overflow-hidden border-2 border-amber-300/80 p-3.5 space-y-3 shadow-2xl">
@@ -3601,7 +3622,7 @@
           <div class="relative z-10 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-300/25 border border-amber-200/70 text-[10px] font-black text-amber-100">✦ 活动祈愿 · 3D星穹演出</div>
-              <div class="text-base font-black text-white mt-1 drop-shadow">沧海星愿 · 潮汐之誓</div>
+              <div class="text-sm sm:text-base font-black text-white mt-1 drop-shadow whitespace-nowrap">沧海星愿 · 潮汐之誓</div>
               <div class="text-[10px] text-amber-100/90">十连必出 5★ SSR/UR · 双UR概率大幅UP</div>
             </div>
             <div class="flex -space-x-3 shrink-0">
@@ -3648,7 +3669,7 @@
         </div>`;
       }).join('');
 
-      body.innerHTML = gachaBar + `<div class="space-y-1.5"><div class="text-xs font-black text-teal-300">🐬 海兽伙伴</div>${beastHtml}</div><div class="space-y-2"><div class="text-xs font-black text-amber-300">🦸 12名原创船员</div>${listHtml}</div>`;
+      body.innerHTML = gachaBar + `<div class="space-y-1.5"><div class="text-xs font-black text-teal-300">🐬 海兽伙伴</div>${beastHtml}</div><div class="space-y-2"><div class="text-xs font-black text-amber-300">🦸 18名原创船员</div>${listHtml}</div>`;
 
       document.getElementById('btnRecruit1').addEventListener('click', () => doRecruit(1));
       document.getElementById('btnRecruit10').addEventListener('click', () => doRecruit(10));
@@ -3692,7 +3713,7 @@
             <input id="inputPlayerName" type="text" value="${state.playerName}" maxlength="12" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-sky-400/35 text-xs text-white w-36 text-right" /></div>
           <div class="grid grid-cols-2 gap-2">
             <button id="btnCreateRoom" class="game-btn-cyan py-2 rounded-xl font-black text-xs">🏠 创建联机房间</button>
-            <button id="btnCopyRoom" class="px-2 py-2 rounded-xl bg-slate-800 border border-sky-400/30 text-sky-200 font-bold text-xs">${coop.myRoomId ? `复制: ${coop.myRoomId}` : '未创建房间'}</button>
+            <button id="btnCopyRoom" ${coop.myRoomId ? '' : 'disabled'} class="px-2 py-2 rounded-xl border font-bold text-xs ${coop.myRoomId ? 'bg-slate-800 border-sky-400/40 text-sky-100 hover:bg-slate-700' : 'bg-slate-900/60 border-slate-700 text-slate-500 cursor-default'}">${coop.myRoomId ? `复制: ${coop.myRoomId}` : '未创建房间'}</button>
           </div>
           <div class="flex gap-2">
             <input id="inputJoinCode" type="text" placeholder="输入好友房间码（如 BH1234）" class="flex-1 px-3 py-1.5 rounded-xl bg-slate-950 border border-sky-400/35 text-xs text-white uppercase" />
@@ -5189,11 +5210,33 @@
         ctx.drawImage(gl, -spriteW * 0.72, -spriteH * 1.18, spriteW * 1.44, spriteH * 1.44);
         ctx.globalAlpha = 1;
       }
-      ctx.drawImage(sp, -spriteW / 2, -spriteH, spriteW, spriteH);
+      const isPortraitToken = !artCanvas && ['poseidon', 'valkyrie', 'kuro', 'coral', 'drake', 'mira'].includes(spKey);
+      if (isPortraitToken) {
+        const rad = 12;
+        const borderCol = u.rarity === 'UR' ? '#fbbf24' : (u.rarity === 'SSR' ? '#38bdf8' : '#c084fc');
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(-spriteW / 2, -spriteH, spriteW, spriteH, rad);
+        ctx.clip();
+        ctx.drawImage(sp, -spriteW / 2, -spriteH, spriteW, spriteH);
+        ctx.restore();
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = u.rarity === 'UR' ? 2.4 : 1.8;
+        ctx.beginPath();
+        ctx.roundRect(-spriteW / 2, -spriteH, spriteW, spriteH, rad);
+        ctx.stroke();
+      } else {
+        ctx.drawImage(sp, -spriteW / 2, -spriteH, spriteW, spriteH);
+      }
       if (u.hitFlash > 0) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = Math.min(0.55, u.hitFlash * 2.8);
+        if (isPortraitToken) {
+          ctx.beginPath();
+          ctx.roundRect(-spriteW / 2, -spriteH, spriteW, spriteH, 12);
+          ctx.clip();
+        }
         ctx.drawImage(sp, -spriteW / 2, -spriteH, spriteW, spriteH);
         ctx.restore();
       }
@@ -7360,11 +7403,12 @@
     saveState(); updateHUD(); v6AfterBattleCleanup(); v6Track('boss');
     if (grade === 'S' || grade === 'A') SFX.win(); else SFX.hurt();
     const best = state.boss.best[cfg.id];
+    const settleBs = (typeof v6BossStats === 'function') ? v6BossStats(cfg) : { recPower: cfg.recPower || 0 };
     const html = `
       <div class="space-y-2 text-xs">
         <div class="flex items-center gap-2">
           <span class="text-2xl">${cfg.icon}</span>
-          <div class="min-w-0"><div class="font-black text-amber-200">${cfg.name}</div><div class="text-[10px] text-sky-300/80">${cfg.element} · T${tier} · 推荐战力 ${(cfg.recPower || 0).toLocaleString()}</div></div>
+          <div class="min-w-0"><div class="font-black text-amber-200">${cfg.name}</div><div class="text-[10px] text-sky-300/80">${cfg.element} · T${tier} · 推荐战力 ${(settleBs.recPower || 0).toLocaleString()}</div></div>
           <span class="v6-grade v6-grade-${grade} ml-auto">${g.label}</span>
         </div>
         <div class="rounded-xl bg-slate-900/75 border border-sky-400/25 p-2 space-y-1">
@@ -7871,7 +7915,7 @@
   setInterval(() => {
     const fx = v6IslandEffects();
     if (!fx.prod) return;
-    const purMult = 1 + (state.buildings.purifier || 0) * 0.2 + (state.assignments.purifier ? 0.25 : 0);
+    const purMult = 1 + (state.buildings.purifier || 0) * 0.2 + v6AssignBonusPct(state.assignments.purifier, 'purifier') / 100;
     const colLv = state.buildings.collector || 0, fishLv = state.buildings.fishing || 0, facLv = state.buildings.fishFactory || 0;
     const extra = fx.prod - 1;
     if (colLv > 0) {
@@ -8358,7 +8402,7 @@
               <button data-build="${b.id}" ${max ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-black shrink-0 ${max ? 'bg-slate-800 text-slate-500' : ok ? 'game-btn-cyan' : 'bg-slate-800 text-slate-400'}">${lv === 0 ? '建造' : max ? '满级' : '升级'}</button>
             </div>
             ${lv > 0 ? `<div class="flex items-center justify-between pt-1.5 border-t border-white/10 text-[11px]">
-              <span class="text-emerald-300/90">${assignedDef ? `👷 ${assignedDef.name} (+30%产速)` : '未委任船员'}</span>
+              <span class="text-emerald-300/90">${assignedDef ? `👷 ${assignedDef.name} (+${v6AssignBonusPct(assignedDef.id, b.id)}%产速${v6AssignIsMatch(assignedDef.id, b.id) ? '·专长' : ''})` : '未委任船员'}</span>
               <button data-assign="${b.id}" class="px-2 py-0.5 rounded-lg bg-emerald-900/70 border border-emerald-400/40 text-emerald-200 font-bold">${assignedDef ? '更换' : '委任'}</button></div>` : ''}
           </div>`;
       }).join('');
@@ -8391,9 +8435,13 @@
       }));
       body.querySelectorAll('[data-assign]').forEach(btn => btn.addEventListener('click', () => {
         const bId = btn.dataset.assign;
-        const opts = ownedHeroes.map(h => `<button data-pick-hero="${h.id}" class="w-full flex items-center justify-between p-2 rounded-xl border rarity-${h.rarity}">
-          <div class="flex items-center gap-2"><img src="${ART_URLS[h.id]}" class="w-9 h-9 rounded-lg object-cover" /><span class="font-bold text-xs">${h.name}</span></div>
-          <span class="text-[11px] text-emerald-300 font-bold">派驻 +30%</span></button>`).join('');
+        const opts = ownedHeroes.slice().sort((a, b) => v6AssignBonusPct(b.id, bId) - v6AssignBonusPct(a.id, bId)).map(h => {
+          const pct = v6AssignBonusPct(h.id, bId);
+          const match = v6AssignIsMatch(h.id, bId);
+          return `<button data-pick-hero="${h.id}" class="w-full flex items-center justify-between p-2 rounded-xl border rarity-${h.rarity}">
+          <div class="flex items-center gap-2"><img src="${ART_URLS[h.id]}" class="w-9 h-9 rounded-lg object-cover" /><div class="text-left"><div class="font-bold text-xs">${h.name}</div><div class="text-[9px] text-sky-300/80">${h.rarity}${match ? ' · ✨该设施专长 +15%' : ''}</div></div></div>
+          <span class="text-[11px] font-black ${match ? 'text-amber-300' : 'text-emerald-300'}">派驻 +${pct}%</span></button>`;
+        }).join('');
         openModal('👷 选择委任船员', `<div class="space-y-2">${opts}</div>`, [{ label: '取消委任', primary: false, onClick: () => { state.assignments[bId] = null; saveState(); renderPanel(); } }]);
         document.querySelectorAll('[data-pick-hero]').forEach(p => p.addEventListener('click', () => {
           state.assignments[bId] = p.dataset.pickHero; saveState(); closeModal(); renderPanel(); showToast('👷 船员委任成功！');
@@ -8732,7 +8780,7 @@
           <div class="relative z-10 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-300/25 border border-amber-200/70 text-[10px] font-black text-amber-100">✦ 活动祈愿 · 3D星穹演出</div>
-              <div class="text-base font-black text-white mt-1 drop-shadow">沧海星愿 · 潮汐之誓</div>
+              <div class="text-sm sm:text-base font-black text-white mt-1 drop-shadow whitespace-nowrap">沧海星愿 · 潮汐之誓</div>
               <div class="text-[10px] text-amber-100/90">十连必出 5★ SSR/UR · 双UR概率大幅UP</div>
             </div>
             <div class="flex -space-x-3 shrink-0">
@@ -8823,7 +8871,7 @@
         </div>`;
       }).join('');
 
-      body.innerHTML = gachaBar + petLink + `<div class="space-y-2"><div class="flex items-center justify-between gap-2"><div class="text-xs font-black text-amber-300">🦸 12名原创船员</div><button id="v6LevelAll" class="v6-btn-xs bg-amber-400 text-slate-950 font-black">⚡ 一键全队升级</button></div>${listHtml}</div>`;
+      body.innerHTML = gachaBar + petLink + `<div class="space-y-2"><div class="flex items-center justify-between gap-2"><div class="text-xs font-black text-amber-300">🦸 18名原创船员</div><button id="v6LevelAll" class="v6-btn-xs bg-amber-400 text-slate-950 font-black">⚡ 一键全队升级</button></div>${listHtml}</div>`;
 
       document.getElementById('btnRecruit1').addEventListener('click', () => doRecruit(1));
       document.getElementById('btnRecruit10').addEventListener('click', () => doRecruit(10));
@@ -8874,7 +8922,7 @@
             <input id="inputPlayerName" type="text" value="${state.playerName}" maxlength="12" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-sky-400/35 text-xs text-white w-36 text-right" /></div>
           <div class="grid grid-cols-2 gap-2">
             <button id="btnCreateRoom" class="game-btn-cyan py-2 rounded-xl font-black text-xs">🏠 创建联机房间</button>
-            <button id="btnCopyRoom" class="px-2 py-2 rounded-xl bg-slate-800 border border-sky-400/30 text-sky-200 font-bold text-xs">${coop.myRoomId ? `复制: ${coop.myRoomId}` : '未创建房间'}</button>
+            <button id="btnCopyRoom" ${coop.myRoomId ? '' : 'disabled'} class="px-2 py-2 rounded-xl border font-bold text-xs ${coop.myRoomId ? 'bg-slate-800 border-sky-400/40 text-sky-100 hover:bg-slate-700' : 'bg-slate-900/60 border-slate-700 text-slate-500 cursor-default'}">${coop.myRoomId ? `复制: ${coop.myRoomId}` : '未创建房间'}</button>
           </div>
           <div class="flex gap-2">
             <input id="inputJoinCode" type="text" placeholder="输入好友房间码（如 BH1234）" class="flex-1 px-3 py-1.5 rounded-xl bg-slate-950 border border-sky-400/35 text-xs text-white uppercase" />
@@ -8926,12 +8974,41 @@
     }
 
     else if (activeTab === 'welfare') {
-      title.textContent = '🎁 福利兑换与免责声明';
-      sub.textContent = '礼包兑换 · 原创声明';
+      title.textContent = '🎁 福利签到与礼包兑换';
+      sub.textContent = '7日签到 · 礼包兑换 · 原创声明';
+      const V6_CHECKIN_REWARDS = [
+        { day: 1, label: '💎500 · 🪙2000', diamond: 500, gold: 2000, tickets: 0, metal: 0 },
+        { day: 2, label: '🎫5 · 🔩80', diamond: 0, gold: 0, tickets: 5, metal: 80 },
+        { day: 3, label: '💎800 · 🪙4000', diamond: 800, gold: 4000, tickets: 0, metal: 0 },
+        { day: 4, label: '🎫8 · 🔩120', diamond: 0, gold: 0, tickets: 8, metal: 120 },
+        { day: 5, label: '💎1200 · 🪙6000', diamond: 1200, gold: 6000, tickets: 0, metal: 0 },
+        { day: 6, label: '🎫12 · 🔩180', diamond: 0, gold: 0, tickets: 12, metal: 180 },
+        { day: 7, label: '💎2000 · 🎫20', diamond: 2000, gold: 0, tickets: 20, metal: 0 }
+      ];
+      if (!state.checkIn) state.checkIn = { day: 0, lastDate: '' };
+      const todayKey = (typeof v6TodayKey === 'function') ? v6TodayKey() : new Date().toISOString().slice(0, 10);
+      const claimedToday = state.checkIn.lastDate === todayKey;
+      const curDayIdx = claimedToday ? ((state.checkIn.day - 1) % 7) : (state.checkIn.day % 7);
+      const checkInGrid = V6_CHECKIN_REWARDS.map((r, i) => {
+        const done = claimedToday ? i <= curDayIdx : i < curDayIdx;
+        const isToday = i === curDayIdx;
+        return `<div class="rounded-xl p-1.5 text-center border ${done ? 'bg-emerald-950/50 border-emerald-400/50 opacity-75' : isToday ? 'bg-amber-500/20 border-amber-300' : 'bg-slate-900/70 border-sky-400/20'}">
+          <div class="text-[9px] font-black ${done ? 'text-emerald-300' : isToday ? 'text-amber-200' : 'text-sky-300/80'}">第${r.day}天</div>
+          <div class="text-[9px] text-white/95 font-bold mt-0.5 leading-tight">${done ? '✅ 已领' : r.label}</div>
+        </div>`;
+      }).join('');
       body.innerHTML = `
         <button id="v6WelfareQuest" class="w-full rounded-2xl bg-amber-500/15 border border-amber-300/50 p-2.5 flex items-center justify-between text-left">
           <div><div class="text-xs font-black text-amber-200">📜 主线任务 · 剧情进度 · 新手教程</div><div class="text-[10px] text-sky-200/80 mt-0.5">查看 6 章主线、无尽之路纪录与教程完成情况</div></div>
           <span class="text-[11px] font-black text-amber-200 shrink-0">查看 →</span></button>
+        <div class="rounded-2xl glass p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-black text-amber-200">📅 每日签到（7日轮回）</div>
+            <span class="text-[10px] text-emerald-300 font-bold">已累签 ${state.checkIn.day} 天</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">${checkInGrid}</div>
+          <button id="btnDailyCheckIn" ${claimedToday ? 'disabled' : ''} class="w-full py-2 rounded-xl font-black text-xs ${claimedToday ? 'bg-slate-800 text-slate-400 border border-slate-700 cursor-default' : 'game-btn-gold'}">${claimedToday ? '✅ 今日已签到（明日可领下一天）' : `🎁 领取第 ${curDayIdx + 1} 天签到奖励`}</button>
+        </div>
         <div class="rounded-2xl glass p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <div class="text-xs font-black text-amber-200">🎁 豪华福利兑换码</div>
@@ -8955,6 +9032,19 @@
         </div>`;
 
       document.getElementById('v6WelfareQuest').addEventListener('click', openQuestModal);
+      const ciBtn = document.getElementById('btnDailyCheckIn');
+      if (ciBtn && !claimedToday) ciBtn.addEventListener('click', () => {
+        const rw = V6_CHECKIN_REWARDS[curDayIdx];
+        state.res.diamond += rw.diamond || 0;
+        state.res.gold += rw.gold || 0;
+        state.res.tickets += rw.tickets || 0;
+        state.res.metal += rw.metal || 0;
+        state.checkIn.day = (state.checkIn.day || 0) + 1;
+        state.checkIn.lastDate = todayKey;
+        SFX.win();
+        showToast(`🎁 第 ${rw.day} 天签到成功！${rw.label}`);
+        saveState(); updateHUD(); renderPanel();
+      });
       body.querySelectorAll('[data-fill-code]').forEach(btn => btn.addEventListener('click', () => { document.getElementById('codeInput').value = btn.dataset.fillCode; }));
       document.getElementById('btnRedeem').addEventListener('click', () => {
         const raw = document.getElementById('codeInput').value.trim();

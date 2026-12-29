@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="蔚蓝浮岛">
   <script src="./vendor/peerjs.min.js"></script>
   <script src="./vendor/three.min.js"></script>
-  <link rel="stylesheet" href="./css/game.css?v=8.5.2" />
+  <link rel="stylesheet" href="./css/game.css?v=8.5.3" />
   <!-- 本地预编译的 Tailwind CSS（原 cdn.tailwindcss.com 运行时生成，已离线化；放在自定义样式之后以保持原有层叠顺序） -->
   <link rel="stylesheet" href="./tailwind.css">
   <!-- v5.0 Cinematic UI FX & Lore Codex Styles -->
@@ -253,7 +253,18 @@
     #btnAsideClose { display: none; }
     #drawerHandle { display: none; }
     #drawerBackdrop { display: none; }
-    #headerToolsGroup { display: flex; align-items: center; gap: 4px; }
+    #btnHeaderMore { display: flex !important; }
+    #headerToolsGroup {
+      display: none;
+      position: fixed; top: 48px; right: max(12px, env(safe-area-inset-right)); z-index: 48;
+      padding: 7px 9px; border-radius: 14px; gap: 6px;
+      align-items: center;
+      background: rgba(8, 22, 42, 0.96);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(14px);
+    }
+    #headerToolsGroup.v65-open { display: flex !important; }
 
     /* 公共抽屉把手样式（手机横屏） */
     #drawerHandle {
@@ -925,7 +936,7 @@
   </div>
 
   <!-- Toast Container -->
-  <div id="toastRoot" class="pointer-events-none fixed top-16 left-1/2 z-50 flex flex-col items-center gap-2"></div>
+  <div id="toastRoot" class="pointer-events-none fixed left-1/2 z-50 flex flex-col items-center gap-2" style="bottom:76px;transform:translateX(-50%);"></div>
 
   <!-- Modal Container -->
   <div id="modalRoot" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -939,10 +950,10 @@
     </div>
   </div>
 
-<script src="./js/webgl-ocean.js?v=8.5.2"></script>
-<script src="./js/webgl-fx.js?v=8.5.2"></script>
-<script src="./js/wish-genshin.js?v=8.5.2"></script>
-<script src="./js/core-game.js?v=8.5.2"></script>
-<script src="./js/game-feel.js?v=8.5.2"></script>
+<script src="./js/webgl-ocean.js?v=8.5.3"></script>
+<script src="./js/webgl-fx.js?v=8.5.3"></script>
+<script src="./js/wish-genshin.js?v=8.5.3"></script>
+<script src="./js/core-game.js?v=8.5.3"></script>
+<script src="./js/game-feel.js?v=8.5.3"></script>
 </body>
 </html>
